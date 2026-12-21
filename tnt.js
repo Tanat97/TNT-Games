@@ -1,0 +1,39 @@
+/* TNT Games — oyunlarla platforma arasında körpü.
+   Həm platforma (index.html), həm də hər oyun bu faylı yükləyir.
+   Oyunlar yalnız platformanın içində (qeydiyyatdan keçmiş oyunçu üçün) açılır;
+   oyun bitəndə TNT.report(...), otaq yarananda TNT.room(...) platformaya xəbər verir. */
+(function () {
+  'use strict';
+  var GAMES = {
+    sahmat:  { id: 'sahmat',  name: 'Şahmat',            cx: 4, min: 20, pl: '2',     desc: 'Klassik qaydalar, gedişə 1 dəqiqə. Dostu dəvət edin və ya 3 səviyyəli bota qarşı oynayın.', added: 3 },
+    sashki:  { id: 'sashki',  name: 'Şaşki',             cx: 2, min: 15, pl: '2',     desc: 'Rus şaşkisi, uçan damalarla. Vurmamağın cəzası, gedişə 20 saniyə.', added: 2 },
+    domino:  { id: 'domino',  name: 'Domino Telefon 3D', cx: 2, min: 25, pl: '2 - 4', desc: 'Beşlərlə hesab, 365 xala qədər. 2×2 komanda və ya hər kəs özü üçün.', added: 1 },
+    bilyard: { id: 'bilyard', name: '8 Ball Bilyard',    cx: 3, min: 10, pl: '2',     desc: 'Real fizika və fırlanma. Siçanla nişan al, kiyi arxaya çəkib burax.', added: 4 },
+    nerd:    { id: 'nerd',    name: 'Nərd',              cx: 3, min: 15, pl: '2',     desc: 'Uzun nərd: 15 daş başdan, vurmaq yoxdur. Dostu dəvət edin və ya kompüterə qarşı oynayın.', added: 5 }
+  };
+  var RANKS = [[1, 'Yeni başlayan'], [3, 'Həvəskar'], [5, 'Təcrübəli'], [8, 'Usta'], [12, 'Qrossmeyster']];
+  function levelOf(xp) { return 1 + Math.floor(Math.sqrt((xp || 0) / 40)); }
+  function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
+  function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
+
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd)\/(index\.html)?$/);
+  var gameId = m ? m[1] : null;
+
+  /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */
+  if (gameId && window.parent === window) {
+    var suffix = location.search + location.hash;
+    location.replace(location.pathname.replace(/[^/]*\/(index\.html)?$/, '') + '#/oyna/' + gameId + (suffix ? '/' + encodeURIComponent(suffix) : ''));
+  }
+
+  function post(msg) {
+    if (window.parent !== window) { try { window.parent.postMessage(msg, location.origin); } catch (e) {} }
+  }
+
+  window.TNT = {
+    GAMES: GAMES, levelOf: levelOf, xpFor: xpFor, rankOf: rankOf, game: gameId,
+    /* r = { result: 'win'|'loss'|'draw', mode: 'bot'|'online', level: 0|1|2 } */
+    report: function (game, r) { post({ type: 'tnt-result', game: game, result: r.result, mode: r.mode, level: r.level | 0 }); },
+    /* suffix: oyunun öz dəvət hissəsi, məs. '#AB12C' və ya '?otaq=AB12C' */
+    room: function (suffix) { if (gameId) post({ type: 'tnt-room', game: gameId, suffix: suffix }); }
+  };
+})();

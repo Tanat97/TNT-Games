@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Şaşki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Same family as Domino Telefon 3D: felt green room, walnut plates, ivory and ebony pieces, brass accent; Rubik */
+:root{--ivory:#f4eddb;--brass:#d9a441;--coral:#e2674f;--ink:#f4eddb;--mute:#c9bfa8;--plate:rgba(24,16,11,.82);--light:#ead8b1;--dark:#6e4a2c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#0d1512;color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif}
+body{background:radial-gradient(ellipse at top,#1d4a37,#0d1512 75%) fixed;min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit}
+.plate{background:var(--plate);border:1px solid rgba(217,164,65,.3);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(40,28,20,.9);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--brass)}
+.btn.pri{background:var(--brass);color:#1d140c;border-color:var(--brass);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.hide{display:none!important}
+
+#app{--S:min(94vw,calc(100dvh - 190px),680px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+@supports not (height:100dvh){#app{--S:min(94vw,calc(100vh - 190px),680px)}}
+#bar{width:var(--S);display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 12px;transition:box-shadow .2s,border-color .2s}
+.pl.r{flex-direction:row-reverse;text-align:right}
+.pl.turn{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 20px rgba(217,164,65,.4)}
+.chip{flex:none;width:26px;height:26px;border-radius:50%}
+.chip.w{background:radial-gradient(circle at 35% 30%,#fffaf0,#e7d9bb 55%,#bca77c)}
+.chip.b{background:radial-gradient(circle at 35% 30%,#5d4838,#2a1d15 60%,#140d09);box-shadow:inset 0 0 0 2px rgba(217,164,65,.5)}
+.pn{flex:1;overflow:hidden}
+.pn b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn small{color:var(--mute);font-size:12px}
+.cnt{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+#mid{display:flex;align-items:center;padding:0 4px}
+#mid .btn{padding:0 12px}
+
+#wrap{position:relative;width:var(--S);height:var(--S);padding:calc(var(--S)*.028);border-radius:14px;background:linear-gradient(145deg,#4a301c,#2b1a0e);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(217,164,65,.35)}
+#board{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sq{position:relative}
+.sq.l{background:var(--light)}
+.sq.d{background:var(--dark);background-image:linear-gradient(135deg,rgba(255,255,255,.04),rgba(0,0,0,.08))}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(217,164,65,.28)}
+.sq.dest::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,211,107,.55);box-shadow:0 0 12px rgba(255,211,107,.7)}
+.sq.dest{cursor:pointer}
+.sq .cf,.sq .cr{position:absolute;font-size:calc(var(--S)*.022);font-weight:700;line-height:1;pointer-events:none;opacity:.8}
+.sq .cf{right:3px;bottom:2px}.sq .cr{left:3px;top:3px}
+.sq.l .cf,.sq.l .cr{color:var(--dark)}.sq.d .cf,.sq.d .cr{color:var(--light)}
+#pcs{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center}
+.disc{position:relative;width:80%;height:80%;border-radius:50%;transition:transform .15s,box-shadow .15s}
+.pc.w .disc{background:radial-gradient(circle at 35% 30%,#fffaf0,#ece0c4 50%,#bfa97c);box-shadow:0 4px 6px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.12),inset 0 0 0 calc(var(--S)*.008) rgba(150,120,70,.35)}
+.pc.b .disc{background:radial-gradient(circle at 35% 30%,#5d4838,#2a1d15 55%,#130c08);box-shadow:0 4px 6px rgba(0,0,0,.55),inset 0 0 0 calc(var(--S)*.008) rgba(217,164,65,.45)}
+.disc::before{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid rgba(0,0,0,.14)}
+.pc.b .disc::before{border-color:rgba(217,164,65,.28)}
+.disc svg{position:absolute;inset:22%;width:56%;height:56%}
+.pc.can .disc{box-shadow:0 0 0 3px rgba(255,211,107,.75),0 4px 6px rgba(0,0,0,.45)}
+.pc.sel .disc{transform:translateY(-6%) scale(1.06);box-shadow:0 0 0 4px #ffd36b,0 0 22px rgba(255,211,107,.8),0 10px 14px rgba(0,0,0,.5)}
+.pc.cap{opacity:.35}
+.pc.drag{z-index:5}
+.pc.drag .disc{transform:scale(1.12)}
+
+#foot{width:var(--S);display:flex;flex-direction:column;gap:8px;align-items:center}
+#status{padding:6px 16px;font-weight:500;text-align:center;max-width:100%}
+#status.me{background:var(--brass);color:#1d140c;border-color:var(--brass)}
+#timer{display:flex;align-items:center;gap:10px;width:min(340px,86%)}
+#tbar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+#tbar i{display:block;height:100%;width:100%;background:var(--mute);transition:width .2s linear}
+#timer.me #tbar i{background:var(--brass)}
+#timer.low #tbar i{background:#e0533d}
+#tsec{min-width:2ch;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+#timer.low #tsec{color:#ff8a73}
+#msg{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:8;padding:8px 16px;max-width:92vw;text-align:center;border-color:var(--coral);box-shadow:0 0 0 1px var(--coral),0 10px 30px rgba(0,0,0,.45)}
+.pc.must .disc{box-shadow:0 0 0 3px var(--coral),0 0 14px rgba(226,103,79,.7),0 4px 6px rgba(0,0,0,.45)}
+.sq.huff::after{background:rgba(226,103,79,.7);box-shadow:0 0 12px rgba(226,103,79,.8)}
+.sq.pen{box-shadow:inset 0 0 0 100px rgba(226,103,79,.35)}
+#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(6,10,8,.6);padding:16px;z-index:10}
+.modal.on{display:grid}
+.card{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px}
+h1{font-size:46px;line-height:1.05;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+h1 span{color:var(--brass)}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 18px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+input.t{width:100%;height:46px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(0,0,0,.35);color:var(--ink);font:16px Rubik,sans-serif;padding:0 14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(217,164,65,.35);background:rgba(0,0,0,.3);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brass);color:#1d140c;border-color:var(--brass);font-weight:700}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1}
+.sep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:20px 0 4px}
+.sep:before,.sep:after{content:"";flex:1;height:1px;background:rgba(217,164,65,.3)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;min-height:1.2em}
+.code{font-size:44px;font-weight:800;letter-spacing:.18em;color:var(--brass);text-align:center;margin:4px 0}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.seat{min-height:58px;border-radius:12px;border:1px solid rgba(217,164,65,.35);background:rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;padding:6px 12px}
+.seat.empty{border-style:dashed;color:var(--mute)}
+.seat div{overflow:hidden}.seat b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat small{font-size:12px;color:var(--mute)}
+.big{font-size:40px;font-weight:800;margin:0 0 6px}
+ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
+#err{position:fixed;left:50%;top:16px;transform:translateX(-50%);display:none;z-index:20;width:min(560px,94vw);color:#ffb4a4;font-size:13px;padding:10px 14px}
+@media(max-width:560px){
+  #app{--S:min(96vw,calc(100dvh - 200px));padding-top:6px}
+  #bar{grid-template-columns:1fr 1fr}#mid{display:none}
+  .pl{padding:5px 8px;gap:6px}.cnt{font-size:18px}.chip{width:20px;height:20px}
+  h1{font-size:38px}.card{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.disc{transition:none}}
+</style>
+</head>
+<body>
+<div id="app" class="hide">
+  <div id="bar">
+    <div class="pl plate" id="pA"></div>
+    <div id="mid"><button class="btn" id="bRules2" aria-label="Qaydalar">?</button></div>
+    <div class="pl plate r" id="pB"></div>
+  </div>
+  <div id="wrap"><div id="board" role="grid" aria-label="Şaşki taxtası"></div><div id="pcs" style="inset:calc(var(--S)*.028)"></div></div>
+  <div id="foot">
+    <div id="status" class="plate" aria-live="polite">—</div>
+    <div id="timer" class="hide" aria-label="Gediş vaxtı"><div id="tbar"><i></i></div><span id="tsec">20</span></div>
+    <div id="tools">
+      <button class="btn" id="bUndo">Geri al</button>
+      <button class="btn" id="bResign">Təslim ol</button>
+      <button class="btn" id="bRules">Qaydalar</button>
+      <button class="btn" id="bMenu">Menyu</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal on" id="mStart"><div class="card plate">
+  <h1>Şaş<span>ki</span></h1>
+  <p class="sub">Rus şaşkisi · uçan damalar · gediş 20 saniyə</p>
+  <label class="f" for="iName">Adınız</label>
+  <input class="t" id="iName" maxlength="14" autocomplete="off" placeholder="Məs. Ilkin">
+  <div class="sep">Bota qarşı</div>
+  <label class="f">Çətinlik</label>
+  <div class="seg" id="sLvl"><button data-v="0" aria-pressed="false">Asan</button><button data-v="1" aria-pressed="true">Orta</button><button data-v="2" aria-pressed="false">Çətin</button></div>
+  <label class="f">Daşlarınız</label>
+  <div class="seg" id="sCol"><button data-v="1" aria-pressed="true">Ağ (ilk gedir)</button><button data-v="-1" aria-pressed="false">Qara</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="bBot">Bota qarşı oyna</button></div>
+  <div class="sep">Onlayn</div>
+  <div class="row"><button class="btn" id="bCreate" disabled>Otaq yarat və dəvət et</button></div>
+  <div class="row"><input class="t" id="iCode" maxlength="4" placeholder="Otaq kodu" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="bJoin" disabled>Qoşul</button></div>
+  <p class="note" id="onNote">Onlayn bağlantı yoxlanılır…</p>
+</div></div>
+
+<div class="modal" id="mLobby"><div class="card plate">
+  <h2>Onlayn otaq</h2>
+  <p class="sub" style="margin:0">Dostunuza linki göndərin (və ya bu kodu):</p>
+  <div class="code" id="rCode">----</div>
+  <div class="row" style="margin-top:0"><button class="btn pri" id="bCopy">Linki göndər</button></div>
+  <div class="seats" id="seats"></div>
+  <p class="note" id="lNote"></p>
+  <div class="row"><button class="btn" id="bLeave">Çıx</button><button class="btn pri" id="bStart" disabled>Başla</button></div>
+</div></div>
+
+<div class="modal" id="mEnd"><div class="card plate" style="text-align:center">
+  <p class="big" id="eTitle">—</p>
+  <p class="sub" id="eWhy" style="margin-bottom:8px"></p>
+  <p class="note" id="eNote"></p>
+  <div class="row"><button class="btn" id="bEndMenu">Menyu</button><button class="btn" id="bEndView">Taxtaya bax</button><button class="btn pri" id="bAgain">Yenidən</button></div>
+</div></div>
+
+<div class="modal" id="mRules"><div class="card plate">
+  <h2>Qaydalar</h2>
+  <ul class="rules">
+    <li>Taxta 8×8, hər tərəfin 12 daşı var, yalnız tünd xanalarda oynanılır. <b>Ağlar həmişə ilk gedir.</b> Onlayn oyunda ağ daşlar dəvət edənindir.</li>
+    <li>Sadə daş bir xana irəli, çəp istiqamətdə gedir. Vuranda isə həm irəli, həm geri vura bilər.</li>
+    <li>Vurmaq məcburi deyil, amma vura bildiyiniz halda başqa gediş etsəniz, <b>cəza olaraq vura bilən daşınız oyundan çıxır</b> (yeridiyiniz daş vura bilirdisə — o daş, yoxsa ən çox vura bilən daş). Vura bilən daşlar qırmızı haşiyə ilə, cəzalı gediş xanaları qırmızı nöqtə ilə göstərilir.</li>
+    <li>Bir neçə vurma yolu varsa, istədiyinizi seçə bilərsiniz, amma başladığınız vurmanı sona qədər davam etdirməlisiniz.</li>
+    <li>Hər gediş üçün <b>20 saniyə</b> var. Vaxt bitəndə növbə rəqibə keçir; o an vura bilən daşınız varsa, o da cəza olaraq çıxır.</li>
+    <li>Son cərgəyə çatan daş <b>dama</b> olur. Dama çəp xətt üzrə istənilən qədər uzağa gedir və uzaqdan vurur. Vurma zamanı son cərgəyə çatan daş dərhal dama olub vurmağa davam edir.</li>
+    <li>Vurulan daşlar gediş bitəndən sonra götürülür, eyni daşın üstündən iki dəfə keçmək olmaz.</li>
+    <li>Gedişi qalmayan (daşı qalmayan və ya bağlanan) tərəf uduzur.</li>
+    <li>Heç-heçə: eyni mövqe üç dəfə təkrarlananda, və ya 15 gediş ərzində yalnız damalar vurmadan oynayanda.</li>
+  </ul>
+  <p class="note">Daşa toxunub sonra parlayan xanaya toxunun, və ya daşı sürüşdürün. Çoxlu vurmada hər xanaya ardıcıl toxunun, ya da birbaşa son xanaya.</p>
+  <div class="row"><button class="btn pri" id="bRulesX">Bağla</button></div>
+</div></div>
+
+<div id="msg" class="plate hide" role="status"></div>
+<div id="err" class="plate"></div>
+
+<script>addEventListener('error',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent='Xəta: '+(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+' '+(e.filename||(e.target&&e.target.src)||'')},true);addEventListener('unhandledrejection',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent='Xəta: '+((e.reason&&(e.reason.message||e.reason.code))||e.reason)})</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
+<script id="engineSrc">
+/* ===== Rules + bot. Self-contained so it can also run inside a Web Worker.
+   Board: 64 cells, index r*8+c, row 0 at the top (black's side). 1 white man, 2 white king, -1 black man, -2 black king.
+   A move is {path:[from, landing1, landing2…], caps:[captured squares in order]}. ===== */
+function engineFactory(){
+  const DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]];
+  const RAY=[];
+  for(let s=0;s<64;s++)RAY[s]=DIRS.map(([dr,dc])=>{const a=[];let r=(s>>3)+dr,c=(s&7)+dc;while(r>=0&&r<8&&c>=0&&c<8){a.push(r*8+c);r+=dr;c+=dc}return a});
+  const WIN=100000;
+  function initial(){const b=new Array(64).fill(0);for(let s=0;s<64;s++){const r=s>>3,c=s&7;if((r+c)%2!==1)continue;if(r<3)b[s]=-1;else if(r>4)b[s]=1}return b}
+  function capsFrom(b,from,side){
+    const out=[],taken=[],p=b[from],promo=side>0?0:7;
+    b[from]=0;
+    function can(cur,king){
+      for(let d=0;d<4;d++){const ray=RAY[cur][d];
+        if(king){let i=0;while(i<ray.length&&b[ray[i]]===0)i++;if(i>=ray.length-1)continue;const m=ray[i];
+          if(b[m]*side<0&&taken.indexOf(m)<0&&b[ray[i+1]]===0)return true}
+        else if(ray.length>1){const m=ray[0];if(b[m]*side<0&&taken.indexOf(m)<0&&b[ray[1]]===0)return true}}
+      return false}
+    function dfs(cur,king,path){
+      for(let d=0;d<4;d++){const ray=RAY[cur][d];
+        if(king){
+          let i=0;while(i<ray.length&&b[ray[i]]===0)i++;
+          if(i>=ray.length)continue;const m=ray[i];
+          if(b[m]*side>0||taken.indexOf(m)>=0)continue;
+          const lands=[];for(let j=i+1;j<ray.length&&b[ray[j]]===0;j++)lands.push(ray[j]);
+          if(!lands.length)continue;
+          taken.push(m);
+          const cont=lands.filter(l=>can(l,true));
+          for(const l of (cont.length?cont:lands)){path.push(l);if(cont.length)dfs(l,true,path);else out.push({path:path.slice(),caps:taken.slice()});path.pop()}
+          taken.pop();
+        }else{
+          if(ray.length<2)continue;const m=ray[0],l=ray[1];
+          if(!(b[m]*side<0)||taken.indexOf(m)>=0||b[l]!==0)continue;
+          taken.push(m);path.push(l);
+          const nk=(l>>3)===promo;
+          if(can(l,nk))dfs(l,nk,path);else out.push({path:path.slice(),caps:taken.slice()});
+          path.pop();taken.pop();
+        }
+      }
+    }
+    dfs(from,Math.abs(p)===2,[from]);
+    b[from]=p;return out}
+  /* Capturing is optional. A side that could capture but plays a quiet move loses a piece that could have captured:
+     the moved piece itself if it was one of them, otherwise the one with the longest capture. m.huff = that square. */
+  function bestCapturer(cs){let bm=cs[0];for(const m of cs)if(m.caps.length>bm.caps.length)bm=m;return bm.path[0]}
+  function capsAll(b,side){const out=[];for(let s=0;s<64;s++)if(b[s]*side>0){const r=capsFrom(b,s,side);for(const m of r)out.push(m)}return out}
+  function penalty(b,side){const cs=capsAll(b,side);return cs.length?bestCapturer(cs):-1}
+  function gen(b,side){
+    const out=capsAll(b,side),simple=[];
+    for(let s=0;s<64;s++){const p=b[s];if(p*side<=0)continue;
+      if(p===2||p===-2){for(let d=0;d<4;d++)for(const t of RAY[s][d]){if(b[t])break;simple.push({path:[s,t],caps:[]})}}
+      else for(const d of (side>0?[0,1]:[2,3])){const t=RAY[s][d][0];if(t!==undefined&&!b[t])simple.push({path:[s,t],caps:[]})}}
+    if(!out.length)return simple;
+    const best=bestCapturer(out),capt=new Set(out.map(m=>m.path[0]));
+    for(const m of simple){m.huff=capt.has(m.path[0])?m.path[1]:best;out.push(m)}
+    return out}
+  function apply(b,m){const nb=b.slice(),f=m.path[0],t=m.path[m.path.length-1];let p=nb[f];nb[f]=0;for(const c of m.caps)nb[c]=0;
+    if(p===1||p===-1){const pr=p>0?0:7;for(let i=1;i<m.path.length;i++)if((m.path[i]>>3)===pr){p*=2;break}}
+    nb[t]=p;if(m.huff!=null&&m.huff>=0)nb[m.huff]=0;return nb}
+  const sqName=s=>'abcdefgh'[s&7]+(8-(s>>3));
+  const notation=m=>(m.caps.length?m.path.map(sqName).join(':'):sqName(m.path[0])+'-'+sqName(m.path[1]))+(m.huff!=null&&m.huff>=0?' (cəza '+sqName(m.huff)+')':'');
+  const ADV=[0,1,3,6,10,15,22,0];
+  function evaluate(b){
+    let s=0,w=0,bl=0,wk=0,bk=0;
+    for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const r=i>>3,c=i&7;
+      const cen=(c>=2&&c<=5&&r>=2&&r<=5)?6:(c===0||c===7?-4:0);
+      if(p===1){w++;s+=100+ADV[7-r]+cen;if(r===7&&(c===2||c===4))s+=8}
+      else if(p===-1){bl++;s-=100+ADV[r]+cen;if(r===0&&(c===3||c===5))s-=8}
+      else if(p===2){wk++;s+=310+(r+c===7?18:0)}
+      else{bk++;s-=310+(r+c===7?18:0)}}
+    const mat=(w+wk*3)-(bl+bk*3),tot=w+bl+wk+bk;
+    s+=mat*(24-tot)*2;
+    return s}
+  const ABORT={abort:1};
+  function negamax(b,side,depth,alpha,beta,ply,ctx){
+    if((++ctx.nodes&1023)===0&&ctx.deadline&&Date.now()>ctx.deadline)throw ABORT;
+    let ms=gen(b,side);
+    if(!ms.length)return -WIN+ply;
+    const cap=ms[0].caps.length>0;
+    if(depth<=0&&(!cap||ply>=ctx.maxPly))return side*evaluate(b);
+    if(depth<=0)ms=ms.filter(m=>m.caps.length); // quiescence: only follow captures
+    if(ply>=ctx.maxPly+8)return side*evaluate(b);
+    if(cap&&ms.length>1)ms.sort((x,y)=>y.caps.length-x.caps.length||(x.huff!=null)-(y.huff!=null));
+    const nd=ms.length===1&&depth>0?depth:depth-1;
+    let best=-Infinity;
+    for(const m of ms){const v=-negamax(apply(b,m),-side,nd,-beta,-alpha,ply+1,ctx);
+      if(v>best){best=v;if(v>alpha){alpha=v;if(alpha>=beta)break}}}
+    return best}
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+  function scoreAll(b,side,ms,depth,ctx){return ms.map(m=>-negamax(apply(b,m),-side,depth-1,-Infinity,Infinity,1,ctx))}
+  function pick(ms,sc,noise){let bi=0,bv=-Infinity;sc.forEach((v,i)=>{const x=v+(Math.random()*2-1)*noise;if(x>bv){bv=x;bi=i}});return ms[bi]}
+  function think(b,side,level){
+    const ms=shuffle(gen(b,side));if(ms.length<2)return ms[0]||null;
+    if(level<=0){
+      if(Math.random()<.3){const c=ms.filter(m=>m.caps.length);return (c.length?c:ms)[0]}
+      const ctx={nodes:0,maxPly:6};return pick(ms,scoreAll(b,side,ms,1,ctx),90)}
+    if(level===1){const ctx={nodes:0,maxPly:12,deadline:Date.now()+2500};
+      try{return pick(ms,scoreAll(b,side,ms,6,ctx),18)}catch(e){if(e!==ABORT)throw e;return pick(ms,scoreAll(b,side,ms,2,{nodes:0,maxPly:8}),12)}}
+    const ctx={nodes:0,deadline:Date.now()+1400};let order=ms.slice(),best=order[0];
+    for(let d=2;d<=40;d++){
+      ctx.maxPly=d+10;let alpha=-Infinity,cur=null;const sc=new Map();
+      try{for(const m of order){const v=-negamax(apply(b,m),-side,d-1,-Infinity,-alpha,1,ctx);sc.set(m,v);if(v>alpha){alpha=v;cur=m}}}
+      catch(e){if(e!==ABORT)throw e;if(cur&&alpha>-Infinity)best=cur;break}
+      best=cur;order=[cur].concat(order.filter(x=>x!==cur));
+      if(Math.abs(alpha)>WIN-500)break;
+    }
+    return best}
+  return {initial,gen,apply,think,evaluate,notation,sqName,penalty,RAY,WIN};
+}
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const E=engineFactory();
+const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9a441" stroke="#7a5a1c" stroke-width=".8" d="M3 18h18l1.2-10.5-5.4 4.2L12 4.5 7.2 11.7 1.8 7.5z"/><rect x="3" y="19.2" width="18" height="2.4" rx=".8" fill="#d9a441" stroke="#7a5a1c" stroke-width=".8"/></svg>';
+const clean=s=>String(s||'').replace(/[<>&"]/g,'').trim().slice(0,14);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LVL=['Asan','Orta','Çətin'];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== game state ===== */
+let G=null,me=1,mode=null,botSide=-1,level=1,sel=[],legal=[],animating=false,undoStack=[],botTok=0,myName='',endShown=-1;
+const key=g=>g.b.join('')+g.turn;
+function newGame(names){const g={v:0,ep:(Math.random()*1e9)|0,b:E.initial(),turn:1,last:null,hist:[],quiet:0,reps:{},over:null,names:names,phase:'play'};g.reps[key(g)]=1;return g}
+function finish(g,n,irreversible){
+  n.quiet=irreversible?0:g.quiet+1;
+  const k=key(n);n.reps=irreversible?{}:Object.assign({},g.reps);n.reps[k]=(n.reps[k]||0)+1;
+  if(!n.b.some(p=>p*g.turn>0))n.over={w:-g.turn,why:'none'}; // the penalty took the mover's last piece
+  else if(!E.gen(n.b,n.turn).length)n.over={w:g.turn,why:n.b.some(p=>p*n.turn>0)?'blocked':'none'};
+  else if(n.quiet>=30)n.over={w:0,why:'quiet'};
+  else if(n.reps[k]>=3)n.over={w:0,why:'rep'};
+  return n}
+function doMove(g,m){
+  const kingMove=Math.abs(g.b[m.path[0]])===2,nb=E.apply(g.b,m),h=m.huff!=null&&m.huff>=0?m.huff:-1;
+  const n=Object.assign({},g,{b:nb,turn:-g.turn,last:{p:m.path,c:m.caps,s:g.turn,h},hist:g.hist.concat(E.notation(m)),v:g.v+1});
+  return finish(g,n,m.caps.length>0||!kingMove||h>=0)}
+function doPass(g){
+  // the turn clock ran out: the turn passes, and a piece that could have captured is taken as the penalty
+  const h=E.penalty(g.b,g.turn),nb=g.b.slice();if(h>=0)nb[h]=0;
+  const n=Object.assign({},g,{b:nb,turn:-g.turn,last:{p:[],c:[],s:g.turn,h,pass:1},hist:g.hist.concat('vaxt bitdi'+(h>=0?' (cəza '+E.sqName(h)+')':'')),v:g.v+1});
+  return finish(g,n,h>=0)}
+const sideName=s=>s>0?'Ağ':'Qara';
+function nameOf(s){if(!G)return '';const n=G.names||{};return s>0?(n.w||'Ağ'):(n.b||'Qara')}
+const canAct=()=>G&&G.phase==='play'&&!G.over&&me!==0&&G.turn===me&&!animating&&!(online&&!isHost&&!hostPeer)&&!(online&&isHost&&(!guest||guest.dc));
+
+/* ===== board drawing ===== */
+const boardEl=$('#board'),pcsEl=$('#pcs');
+const view=()=>me===-1?-1:1;
+const pos=s=>{let r=s>>3,c=s&7;if(view()<0){r=7-r;c=7-c}return {r,c}};
+const sqAt=(r,c)=>view()<0?(7-r)*8+(7-c):r*8+c;
+function buildBoard(){
+  let h='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const s=sqAt(r,c),dark=((s>>3)+(s&7))%2===1;
+    h+=`<div class="sq ${dark?'d':'l'}" data-s="${s}">${r===7?`<span class="cf">${'abcdefgh'[s&7]}</span>`:''}${c===0?`<span class="cr">${8-(s>>3)}</span>`:''}</div>`}
+  boardEl.innerHTML=h}
+let builtView=0;
+function previewBoard(){
+  // the board as the player sees it while part-way through a multi-jump
+  if(sel.length<2)return {b:G.b,dim:[]};
+  const m=matching()[0];if(!m)return {b:G.b,dim:[]};
+  const b=G.b.slice(),p=b[sel[0]];b[sel[0]]=0;b[sel[sel.length-1]]=p;
+  return {b,dim:m.caps.slice(0,sel.length-1)}}
+const matching=()=>legal.filter(m=>sel.every((s,i)=>m.path[i]===s));
+function pieceHtml(s,p,cls){const {r,c}=pos(s);return `<div class="pc ${p>0?'w':'b'} ${cls||''}" data-s="${s}" style="left:${c*12.5}%;top:${r*12.5}%"><div class="disc">${Math.abs(p)===2?CROWN:''}</div></div>`}
+function drawPieces(b,opts){
+  opts=opts||{};let h='';
+  for(let s=0;s<64;s++){const p=b[s];if(!p)continue;
+    let cls='';if(opts.dim&&opts.dim.indexOf(s)>=0)cls+=' cap';if(opts.can&&opts.can.has(s))cls+=' can';if(opts.must&&opts.must.has(s))cls+=' must';if(opts.sel===s)cls+=' sel';
+    h+=pieceHtml(s,p,cls)}
+  pcsEl.innerHTML=h}
+function render(){
+  if(!G)return;
+  if(builtView!==view()){buildBoard();builtView=view()}
+  legal=canAct()?E.gen(G.b,me):[];
+  if(sel.length&&!matching().length)sel=[];
+  const pv=previewBoard();
+  const can=new Set(),must=new Set();if(canAct()&&!sel.length)legal.forEach(m=>{can.add(m.path[0]);if(m.caps.length)must.add(m.path[0])});
+  // destinations; a quiet move that would cost a piece is marked differently
+  const dest=new Set(),safe=new Set();if(sel.length)matching().forEach(m=>{if(m.path.length>sel.length){const t=m.path[sel.length];dest.add(t);if(m.huff==null)safe.add(t)}});
+  const last=new Set(G.last&&!sel.length?G.last.p:[]),pen=G.last&&!sel.length&&G.last.h>=0?G.last.h:-1;
+  boardEl.querySelectorAll('.sq').forEach(el=>{const s=+el.dataset.s;el.classList.toggle('dest',dest.has(s));el.classList.toggle('huff',dest.has(s)&&!safe.has(s));el.classList.toggle('last',last.has(s));el.classList.toggle('pen',s===pen)});
+  drawPieces(pv.b,{dim:pv.dim,can,must,sel:sel.length?sel[sel.length-1]:-1});
+  renderBar();renderStatus();
+}
+function renderBar(){
+  const cnt=s=>G.b.filter(p=>p*s>0).length,kings=s=>G.b.filter(p=>p===2*s).length;
+  const tag=s=>{if(mode==='bot')return s===botSide?'Bot · '+LVL[level]:'Siz';if(me===s)return 'Siz';if(me===0)return sideName(s);return 'Rəqib'+(isHost&&guest&&guest.dc?' · bağlantı yoxdur':'')};
+  const plate=s=>{const k=kings(s);return `<span class="chip ${s>0?'w':'b'}"></span><span class="pn"><b>${esc(nameOf(s))}</b><small>${tag(s)}${k?` · ${k} dama`:''}</small></span><span class="cnt">${cnt(s)}</span>`};
+  // the player's own side on the left
+  const a=view(),b=-view();
+  $('#pA').innerHTML=plate(a);$('#pB').innerHTML=plate(b);
+  const live=G.phase==='play'&&!G.over;
+  $('#pA').classList.toggle('turn',live&&G.turn===a);$('#pB').classList.toggle('turn',live&&G.turn===b);
+  $('#bUndo').classList.toggle('hide',mode!=='bot');$('#bUndo').disabled=!undoStack.length||animating;
+  $('#bResign').classList.toggle('hide',me===0);$('#bResign').disabled=!live||me===0;
+}
+let botThinking=false;
+function renderStatus(){
+  const st=$('#status');let t='',mine=false;
+  if(G.over)t=overText().title+' — '+overText().why;
+  else if(online&&isHost&&(!guest||guest.dc))t='Rəqibin bağlantısı kəsildi. Linklə yenidən qoşulmasını gözləyin…';
+  else if(G.turn===me){mine=true;
+    if(sel.length>1)t='Vurmağa davam edin';
+    else t='Sizin növbəniz'+(legal.length&&legal[0].caps.length?' — vurmasanız, vura bilən daşınız götürüləcək':'')}
+  else if(mode==='bot')t='Bot düşünür…';
+  else if(me===0)t=sideName(G.turn)+'ların növbəsi ('+esc(nameOf(G.turn))+')';
+  else t=esc(nameOf(G.turn))+' düşünür…';
+  if(!G.over&&G.hist.length&&!(mine&&sel.length>1))t+=` · son gediş ${G.hist[G.hist.length-1]}`;
+  st.textContent=t;st.classList.toggle('me',mine&&!G.over);
+}
+function overText(){
+  const o=G.over;if(!o)return {title:'',why:''};
+  const why={none:'Daşları qalmadı',blocked:'Gedişi qalmadı',resign:'Təslim oldu',quiet:'15 gediş ərzində yalnız damalar vurmadan oynadı',rep:'Mövqe üç dəfə təkrarlandı',left:'Rəqib oyundan çıxdı'}[o.why]||'';
+  if(o.w===0)return {title:'Heç-heçə',why};
+  const loser=-o.w;
+  let title;if(me===0)title=sideName(o.w)+'lar qalib gəldi';else title=o.w===me?'Qələbə!':'Məğlubiyyət';
+  const who=me===0?sideName(loser)+'ların ':(mode==='bot'?'Botun ':'Rəqibin ');
+  const w2={none:me===loser?'Daşlarınız qalmadı':who+'daşları qalmadı',blocked:me===loser?'Gedişiniz qalmadı':who+'gedişi qalmadı',resign:me===loser?'Təslim oldunuz':(mode==='bot'?'Bot':esc(nameOf(loser)))+' təslim oldu',left:why}[o.why]||why;
+  return {title,why:w2}}
+
+/* ===== animation ===== */
+let animQ=Promise.resolve();
+function animateMove(fromB,m,k){
+  // show fromB with the mover already at m.path[k], then slide it along the rest of the path
+  // m.huff: a penalised piece that flashes and disappears at the end; an empty path is a timed-out turn
+  k=k||0;const h=m.huff!=null?m.huff:-1;
+  return new Promise(res=>{
+    const b=fromB.slice();if(m.path.length){const p=b[m.path[0]];b[m.path[0]]=0;b[m.path[k]]=p}
+    drawPieces(b,{dim:m.caps.slice(0,k)});
+    boardEl.querySelectorAll('.sq').forEach(el=>el.classList.remove('dest','huff','last','pen'));
+    const seg=reduced?1:Math.max(110,200-20*(m.path.length-k));
+    let el=null,dur=0,extra=m.caps.length?120:30;
+    if(m.path.length-k>=2){el=pcsEl.querySelector(`.pc[data-s="${m.path[k]}"]`);
+      if(el){el.style.zIndex=4;
+        const frames=m.path.slice(k).map(s=>{const {r,c}=pos(s);return {left:c*12.5+'%',top:r*12.5+'%'}});
+        dur=seg*(frames.length-1);el.animate(frames,{duration:dur,easing:'ease-in-out',fill:'forwards'})}}
+    m.caps.slice(k).forEach((s,i)=>{const ce=pcsEl.querySelector(`.pc[data-s="${s}"]`);if(ce)ce.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],{duration:180,delay:seg*(i+.6),fill:'forwards'})});
+    if(h>=0){const he=m.path.length&&h===m.path[m.path.length-1]&&el?el:pcsEl.querySelector(`.pc[data-s="${h}"]`);
+      if(he){he.animate([{opacity:1,transform:'scale(1)',filter:'none'},{opacity:1,transform:'scale(1.1)',filter:'drop-shadow(0 0 12px #e2674f)',offset:.45},{opacity:0,transform:'scale(.4)',filter:'drop-shadow(0 0 12px #e2674f)'}],{duration:reduced?1:650,delay:dur+60,fill:'forwards'});extra=reduced?30:760}}
+    setTimeout(res,dur+extra);
+  })}
+function showMove(prevB,m,k){animating=true;sel=[];animQ=animQ.then(()=>animateMove(prevB,m,k)).then(()=>{animating=false;render();afterShow()});return animQ}
+
+/* ===== input ===== */
+function squareFromPoint(x,y){const r=boardEl.getBoundingClientRect();const c=Math.floor((x-r.left)/r.width*8),rr=Math.floor((y-r.top)/r.height*8);if(c<0||c>7||rr<0||rr>7)return -1;return sqAt(rr,c)}
+function clickSquare(s){
+  if(!canAct()||s<0)return;
+  const own=G.b[s]*me>0&&legal.some(m=>m.path[0]===s);
+  if(sel.length){
+    const ms=matching();
+    const step=ms.filter(m=>m.path[sel.length]===s);
+    if(step.length){const k=sel.length-1;sel.push(s);const done=step.find(m=>m.path.length===sel.length);
+      if(done){commitMove(done,k);return}
+      render();return}
+    const fin=ms.filter(m=>m.path[m.path.length-1]===s);
+    if(fin.length===1){commitMove(fin[0],sel.length-1);return}
+    if(own&&!(sel.length>1&&s===sel[0])){sel=[s];autoStep();render();return}
+    if(sel.length===1||s===sel[0]){sel=[];render()}
+    return}
+  if(own){sel=[s];autoStep();render()}
+}
+function autoStep(){/* nothing: keep it explicit so the player can see the choices */}
+function commitMove(m,k){
+  if(mode==='bot'){undoStack.push(G);if(undoStack.length>200)undoStack.shift()}
+  const prev=G;
+  if(online&&!isHost){sendAct({k:'mv',p:m.path});G=doMove(G,m);G.v=-1;/* optimistic copy: never equal to a host version */showMove(prev.b,m,k);return}
+  G=doMove(G,m);if(online&&isHost)commit();showMove(prev.b,m,k);
+}
+let drag=null;
+boardEl.addEventListener('pointerdown',e=>{
+  if(!canAct())return;const s=squareFromPoint(e.clientX,e.clientY);if(s<0)return;
+  const pv=previewBoard().b,cur=sel.length?sel[sel.length-1]:-1;
+  const startable=(G.b[s]*me>0&&legal.some(m=>m.path[0]===s))||(s===cur&&sel.length>1);
+  if(!startable){clickSquare(s);return}
+  if(s!==cur)clickSquare(s);
+  const el=pcsEl.querySelector(`.pc[data-s="${s}"]`);if(!el||!pv[s])return;
+  drag={s,el,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};boardEl.setPointerCapture(e.pointerId);e.preventDefault();
+});
+boardEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;drag.el.classList.add('drag');drag.el.style.transform=`translate(${dx}px,${dy}px)`});
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+  if(!d.moved)return;d.el.classList.remove('drag');d.el.style.transform='';
+  const t=squareFromPoint(e.clientX,e.clientY);if(t>=0&&t!==d.s)clickSquare(t);else render()}
+boardEl.addEventListener('pointerup',endDrag);boardEl.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag.el.classList.remove('drag');drag.el.style.transform='';drag=null;render()}});
+
+/* ===== flow ===== */
+function afterShow(){
+  if(!G)return;
+  penaltyToast();
+  if(G.over){showEnd();return}
+  botMaybe();
+}
+let toastKey='',toastT=0;
+function toast(t){const el=$('#msg');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),3800)}
+function penaltyToast(){
+  const l=G.last,k=G.ep+':'+G.hist.length;if(!l||!(l.h>=0||l.pass)||toastKey===k)return;toastKey=k;
+  const sq=l.h>=0?E.sqName(l.h):'',mine=l.s===me;
+  const who=mode==='bot'&&l.s===botSide?'Bot':(me===0?sideName(l.s)+'lar':esc(nameOf(l.s)));
+  if(l.pass)toast(mine?(sq?`Vaxtınız bitdi — növbə keçdi, vura bilən ${sq} daşınız götürüldü`:'Vaxtınız bitdi — növbə rəqibə keçdi'):(sq?`${who}: vaxt bitdi, vurmadığı üçün ${sq} daşı götürüldü`:`${who}: vaxt bitdi, növbə sizə keçdi`));
+  else toast(mine?`Vurmadınız — cəza olaraq ${sq} daşınız götürüldü`:`${who} vurmadı — cəza olaraq ${sq} daşı götürüldü`)}
+
+/* ===== turn clock: 20 s a move; when it runs out the turn passes. The host (or, against the bot, this page) enforces it. ===== */
+const TURN_MS=20000;let tId='',tDeadline=0,tLast=Date.now();
+const turnKey=()=>G?G.ep+':'+G.hist.length:'';
+function syncTimer(rem){const k=turnKey();if(k!==tId){tId=k;tDeadline=Date.now()+(rem!=null&&rem>=0?Math.min(rem,TURN_MS):TURN_MS)}}
+const timeLeft=()=>Math.max(0,tDeadline-Date.now());
+function passTurn(){
+  if(!G||G.over||G.phase!=='play')return;
+  if(mode==='bot'){undoStack.push(G);if(undoStack.length>200)undoStack.shift()}
+  if(drag){drag=null}
+  const prev=G;G=doPass(G);sel=[];if(online&&isHost)commit();
+  showMove(prev.b,{path:[],caps:[],huff:G.last.h},0)}
+setInterval(()=>{
+  const now=Date.now(),dt=now-tLast;tLast=now;const box=$('#timer');
+  const live=G&&G.phase==='play'&&!G.over&&(mode==='bot'||online)&&!(mode==='bot'&&G.turn===botSide);
+  if(!live){box.classList.add('hide');return}
+  syncTimer();
+  // the clock waits while a move is animating, or while the opponent is disconnected
+  if(animating||(online&&isHost&&(!guest||guest.dc))||(online&&!isHost&&!hostPeer))tDeadline+=dt;
+  const rem=timeLeft();box.classList.remove('hide');box.classList.toggle('low',rem<5000);box.classList.toggle('me',G.turn===me);
+  $('#tbar i').style.width=(rem/TURN_MS*100)+'%';$('#tsec').textContent=Math.ceil(rem/1000);
+  if(rem<=0&&!animating&&((mode==='bot'&&G.turn===me)||(online&&isHost)))passTurn();
+},200);
+function showEnd(){
+  const ek=G.ep+':'+G.hist.length;if(endShown===ek)return;endShown=ek;
+  if(window.TNT&&me!==0&&(mode==='bot'||online))TNT.report('sashki',{result:(G.over.w===0?'draw':G.over.w===me?'win':'loss'),mode:mode==='bot'?'bot':'online',level:level});
+  const o=overText();$('#eTitle').textContent=o.title;$('#eWhy').innerHTML=o.why;
+  $('#eNote').textContent=online&&!isHost?'Revanşı host başladır. Siz istək göndərə bilərsiniz.':'';
+  $('#bAgain').textContent=online&&!isHost?'Revanş istə':(online?'Revanş':'Yenidən');$('#bAgain').disabled=me===0;
+  setTimeout(()=>{if(G&&G.over)$('#mEnd').classList.add('on')},350)}
+function enterPlay(){
+  $('#mStart').classList.remove('on');$('#mLobby').classList.remove('on');$('#mEnd').classList.remove('on');$('#app').classList.remove('hide');
+  sel=[];render()}
+
+/* ===== bot ===== */
+let worker=null,wid=0;const wcb=new Map();
+try{
+  const src='const E=('+engineFactory.toString()+')();onmessage=e=>{const d=e.data;let m=null;try{m=E.think(d.b,d.side,d.level)}catch(x){}postMessage({id:d.id,path:m&&m.path})}';
+  worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+  worker.onmessage=e=>{const f=wcb.get(e.data.id);if(f){wcb.delete(e.data.id);f(e.data.path)}};
+  worker.onerror=()=>{worker=null;wcb.forEach(f=>f(undefined));wcb.clear()};
+}catch(e){worker=null}
+function askEngine(b,side,lv){
+  return new Promise(res=>{
+    const local=()=>setTimeout(()=>{const m=E.think(b,side,lv);res(m&&m.path)},30);
+    if(!worker){local();return}
+    const id=++wid;wcb.set(id,p=>p===undefined?local():res(p));worker.postMessage({id,b,side,level:lv});
+  })}
+function botMaybe(){
+  if(mode!=='bot'||!G||G.over||G.turn!==botSide||animating)return;
+  const tok=++botTok,t0=Date.now(),snap=G;
+  askEngine(G.b,botSide,level).then(path=>{
+    if(tok!==botTok||mode!=='bot'||G!==snap)return;
+    const m=E.gen(G.b,botSide).find(x=>path&&x.path.length===path.length&&x.path.every((s,i)=>s===path[i]));
+    if(!m)return;
+    setTimeout(()=>{if(tok!==botTok||G!==snap)return;const prev=G;G=doMove(G,m);showMove(prev.b,m,0)},Math.max(0,(level===0?650:450)-(Date.now()-t0)));
+  })}
+function startBot(){
+  leaveQuiet();mode='bot';me=+$('#sCol [aria-pressed=true]').dataset.v;botSide=-me;level=+$('#sLvl [aria-pressed=true]').dataset.v;
+  getName();const names=me>0?{w:myName,b:'Bot'}:{w:'Bot',b:myName};
+  G=newGame(names);undoStack=[];botTok++;animating=false;animQ=Promise.resolve();endShown=-1;
+  enterPlay();botMaybe()}
+$('#bUndo').onclick=()=>{if(mode!=='bot'||!undoStack.length||animating)return;botTok++;G=undoStack.pop();sel=[];$('#mEnd').classList.remove('on');endShown=-1;render()};
+
+/* ===== menus ===== */
+function segInit(id){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));try{localStorage.setItem('sashki'+id,b.dataset.v)}catch(e){}})}
+['#sLvl','#sCol'].forEach(id=>{segInit(id);try{const v=localStorage.getItem('sashki'+id);if(v!=null)document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false'))}catch(e){}});
+try{$('#iName').value=localStorage.getItem('sashkiName')||''}catch(e){}
+function getName(){myName=clean($('#iName').value)||'Oyunçu';try{localStorage.setItem('sashkiName',myName)}catch(e){}}
+$('#bBot').onclick=startBot;
+function toMenu(note){botTok++;leaveQuiet();mode=null;G=null;sel=[];animating=false;animQ=Promise.resolve();
+  $('#app').classList.add('hide');['#mLobby','#mEnd','#mRules'].forEach(i=>$(i).classList.remove('on'));$('#mStart').classList.add('on');
+  if(note)onNote.textContent=note;else if(room)onNote.textContent='Otaq yaradın və linki dostunuza göndərin. Hesab lazım deyil.';
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+let menuArm=0,resArm=0;
+$('#bMenu').onclick=()=>{const b=$('#bMenu');if(menuArm||!G||G.over||mode==='bot'&&!G.hist.length){clearTimeout(menuArm);menuArm=0;b.textContent='Menyu';toMenu();return}
+  b.textContent='Çıxmaq? Yenə bas';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
+$('#bResign').onclick=()=>{const b=$('#bResign');if(!G||G.over||me===0)return;
+  if(!resArm){b.textContent='Əminsiniz? Yenə bas';resArm=setTimeout(()=>{resArm=0;b.textContent='Təslim ol'},3000);return}
+  clearTimeout(resArm);resArm=0;b.textContent='Təslim ol';botTok++;
+  if(online&&!isHost){sendAct({k:'resign'});return}
+  G=Object.assign({},G,{over:{w:-me,why:'resign'},v:G.v+1});if(online)commit();render();showEnd()};
+$('#bRules').onclick=$('#bRules2').onclick=()=>$('#mRules').classList.add('on');
+$('#bRulesX').onclick=()=>$('#mRules').classList.remove('on');
+$('#bEndMenu').onclick=()=>toMenu();
+$('#bEndView').onclick=()=>$('#mEnd').classList.remove('on');
+$('#bAgain').onclick=()=>{
+  if(mode==='bot'){startBot();return}
+  if(online&&isHost){if(!guest||guest.dc){$('#eNote').textContent='Rəqib otaqda deyil.';return}startOnline();return}
+  if(online){sendAct({k:'again'});$('#eNote').textContent='İstək göndərildi. Host revanşı başladana qədər gözləyin.'}};
+
+/* ===== online play over WebRTC (PeerJS) — same approach as Domino: the host's browser is the room,
+   its peer id comes from the room code; host is always White and always moves first. ===== */
+let room=false,rm=null,online=false,isHost=false,roomCode='',myPeer='',hostPeer=null,guest=null,actN=0,lastN=0,unsubs=[],againReq=false;
+const onNote=$('#onNote');
+const PFX='sashki-az-v1-';
+function p2pRoom(code,host){
+  return new Promise((resolve,reject)=>{
+    const peer=host?new Peer(PFX+code.toLowerCase()):new Peer();
+    const conns=new Map(),pres=new Map(),subs=[];let mine={},myId='',done=false,closed=false;
+    const snapshot=left=>({peers:[{peer:myId,sameTab:true,presence:mine}].concat([...conns.keys()].map(id=>({peer:id,sameTab:false,presence:pres.get(id)||{}}))),left:left||[]});
+    const emit=left=>{const ch=snapshot(left);subs.forEach(s=>{try{s.fn(ch)}catch(e){console.error(e)}})};
+    const drop=id=>{if(!conns.has(id))return;conns.delete(id);pres.delete(id);emit([{peer:id}]);
+      if(!host&&!closed){closed=true;subs.forEach(s=>s.lost&&s.lost())}};
+    const wire=c=>{
+      c.on('open',()=>{conns.set(c.peer,c);try{c.send({t:'pr',d:mine})}catch(e){}emit();
+        if(!host&&!done){done=true;resolve(api)}});
+      c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='pr'&&m.d&&typeof m.d==='object'){pres.set(c.peer,m.d);emit()}});
+      c.on('close',()=>drop(c.peer));c.on('error',()=>drop(c.peer));
+    };
+    const api={
+      peerId:()=>myId,
+      presence(patch){Object.assign(mine,patch);for(const k in mine)if(mine[k]==null)delete mine[k];
+        for(const c of conns.values()){try{c.send({t:'pr',d:mine})}catch(e){}}},
+      onPeers(fn,lost){const s={fn,lost};subs.push(s);setTimeout(()=>fn(snapshot()),0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}},
+      leave(){closed=true;try{peer.destroy()}catch(e){}}
+    };
+    peer.on('open',id=>{myId=id;
+      if(host){done=true;resolve(api)}
+      else wire(peer.connect(PFX+code.toLowerCase(),{reliable:true}))});
+    if(host)peer.on('connection',wire);
+    peer.on('error',e=>{const t=e&&e.type||'xəta';
+      if(!done){done=true;try{peer.destroy()}catch(x){}reject({code:t})}
+      else if(t==='network'||t==='server-error'||t==='socket-error'){try{peer.reconnect()}catch(x){}}});
+    peer.on('disconnected',()=>{if(!closed){try{peer.reconnect()}catch(x){}}});
+    setTimeout(()=>{if(!done){done=true;try{peer.destroy()}catch(x){}reject({code:host?'timeout':'peer-unavailable'})}},host?20000:15000);
+  })}
+const pendingCode=((location.hash.match(/^#([A-Za-z]{4})$/)||[])[1]||'').toUpperCase();
+(function waitLib(n){
+  if(window.Peer){room=true;$('#bCreate').disabled=false;$('#bJoin').disabled=false;
+    onNote.textContent='Otaq yaradın və linki dostunuza göndərin. Hesab lazım deyil.';
+    if(pendingCode){$('#iCode').value=pendingCode;onNote.textContent=`“${pendingCode}” otağına dəvət olunmusunuz. Adınızı yazıb “Qoşul”a basın.`;$('#bJoin').classList.add('pri')}
+    return}
+  if(n>60){onNote.textContent='Onlayn bağlantı kitabxanası yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin. Bota qarşı isə oynaya bilərsiniz.';return}
+  setTimeout(()=>waitLib(n+1),250)})(0);
+const randCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random()*23|0]).join('');
+function leaveQuiet(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];if(rm){rm.leave();rm=null}online=false;isHost=false;hostPeer=null;guest=null}
+async function enterRoom(code,host,tries){
+  leaveQuiet();botTok++;mode=null;getName();
+  onNote.textContent=host?'Otaq yaradılır…':'Otağa qoşulur…';$('#bCreate').disabled=$('#bJoin').disabled=true;
+  try{rm=await p2pRoom(code,host)}
+  catch(e){$('#bCreate').disabled=$('#bJoin').disabled=false;
+    if(host&&e.code==='unavailable-id'&&(tries||0)<4)return enterRoom(randCode(),true,(tries||0)+1);
+    onNote.textContent=e.code==='peer-unavailable'?`“${code}” otağı tapılmadı. Kodu yoxlayın və dəvət edənin səhifəsinin açıq olduğundan əmin olun.`:
+      e.code==='browser-incompatible'?'Bu brauzer onlayn oyunu dəstəkləmir. Chrome, Safari və ya Firefox ilə açın.':
+      'Bağlantı alınmadı ('+e.code+'). İnterneti yoxlayıb yenidən cəhd edin.';return}
+  $('#bCreate').disabled=$('#bJoin').disabled=false;
+  mode='online';online=true;isHost=host;roomCode=code;window.TNT&&TNT.room('#'+code);actN=0;lastN=0;myPeer=rm.peerId();endShown=-1;againReq=false;
+  unsubs.push(rm.onPeers(ch=>{if(isHost)hostPeers(ch);else clientPeers(ch)},
+    ()=>{const was=G&&G.phase==='play'&&!G.over;toMenu(was?'Hostla bağlantı kəsildi. Oyun bitdi.':'Hostla bağlantı kəsildi.')}));
+  if(host){me=1;G={v:0,ep:(Math.random()*1e9)|0,phase:'lobby',names:{w:myName,b:''},b:E.initial(),turn:1,hist:[],over:null};
+    commit();showLobby()}
+  else{G=null;me=0;rm.presence({nm:myName});onNote.textContent='Qoşuldu, host gözlənilir…';
+    setTimeout(()=>{if(online&&!isHost&&!hostPeer&&rm)onNote.textContent='Host cavab vermir. Dəvət edənin səhifəsi açıq olmalıdır.'},6000)}
+}
+function commit(){if(!rm||!isHost)return;G.v=(G.v||0)+1;if(G.phase==='play'){syncTimer();G.tl=timeLeft()}G.gp=guest?guest.peer:'';G.gdc=guest&&guest.dc?1:0;rm.presence({h:1,g:G})}
+function sendAct(a){if(!rm)return;actN++;a.n=actN;rm.presence({nm:myName,a})}
+function startOnline(){
+  const g=newGame({w:myName,b:guest.nm});g.ep=(Math.random()*1e9)|0;G=g;sel=[];againReq=false;endShown=-1;commit();enterPlay()}
+function hostPeers(ch){
+  let changed=false;
+  for(const p of ch.left){if(guest&&p.peer===guest.peer){if(G.phase==='lobby')guest=null;else guest.dc=true;changed=true}}
+  for(const p of ch.peers){
+    if(p.sameTab)continue;const pr=p.presence||{};if(pr.h||typeof pr.nm!=='string')continue;
+    if(!guest||(guest.dc&&guest.peer!==p.peer)){
+      guest={peer:p.peer,nm:clean(pr.nm)||'Qonaq',dc:false};lastN=0;changed=true;
+      if(G.phase!=='lobby'){G=Object.assign({},G,{names:Object.assign({},G.names,{b:guest.nm})})}
+    }
+    if(p.peer!==guest.peer)continue;
+    const nm=clean(pr.nm)||'Qonaq';if(nm!==guest.nm){guest.nm=nm;G.names=Object.assign({},G.names,{b:nm});changed=true}
+    const a=pr.a;
+    if(a&&typeof a==='object'&&Number.isInteger(a.n)&&a.n>lastN){lastN=a.n;
+      if(a.k==='mv'&&Array.isArray(a.p)&&G.phase==='play'&&!G.over&&G.turn===-1){
+        const m=E.gen(G.b,-1).find(x=>x.path.length===a.p.length&&x.path.every((s,i)=>s===a.p[i]));
+        if(m){const prev=G;G=doMove(G,m);commit();changed=false;showMove(prev.b,m,0)}}
+      else if(a.k==='resign'&&G.phase==='play'&&!G.over){G=Object.assign({},G,{over:{w:1,why:'resign'}});changed=true;setTimeout(()=>{render();showEnd()},0)}
+      else if(a.k==='again'&&G.over){againReq=true;$('#eNote').textContent=`${guest.nm} revanş istəyir. “Revanş” basın.`;$('#bAgain').classList.add('pri')}
+    }
+  }
+  if(changed){commit();if(G.phase==='lobby')showLobby();else if(!animating)render()}
+  else if(G.phase==='lobby')showLobby();
+}
+function showLobby(){
+  $('#mStart').classList.remove('on');$('#mLobby').classList.add('on');$('#rCode').textContent=roomCode;
+  const seat=(s,nm,sub)=>`<div class="seat${nm?'':' empty'}"><span class="chip ${s>0?'w':'b'}"></span><div><b>${nm?esc(nm):'Boş yer'}</b><small>${sub}</small></div></div>`;
+  if(isHost){
+    $('#seats').innerHTML=seat(1,myName,'Ağ · siz · ilk gedir')+seat(-1,guest&&!guest.dc?guest.nm:'',guest&&!guest.dc?'Qara · rəqib':'Dəvət gözlənilir');
+    $('#bStart').disabled=!(guest&&!guest.dc);$('#bStart').classList.remove('hide');$('#bCopy').classList.remove('hide');
+    $('#lNote').textContent=guest&&!guest.dc?'Rəqib hazırdır. “Başla” basın — ilk gedişi siz (ağlar) edirsiniz.':'Dostunuz linki açıb qoşulana qədər bu səhifəni bağlamayın.';
+  }else{
+    $('#seats').innerHTML=seat(1,G.names.w,'Ağ · host · ilk gedir')+seat(-1,me===-1?myName:(G.names.b||''),me===-1?'Qara · siz':'Qara');
+    $('#bStart').classList.add('hide');
+    $('#lNote').textContent=me===-1?'Host oyunu başladana qədər gözləyin.':'Bu otaqda yer yoxdur, oyunu izləyəcəksiniz.';
+  }}
+function clientPeers(ch){
+  const hp=ch.peers.find(p=>!p.sameTab&&p.presence&&p.presence.h===1&&p.presence.g&&typeof p.presence.g==='object');
+  if(!hp)return;
+  hostPeer=hp.peer;const g=hp.presence.g;
+  if(G&&g.ep===G.ep&&g.v===G.v)return;
+  let ng;try{ng=JSON.parse(JSON.stringify(g))}catch(e){return}
+  if(!Array.isArray(ng.b)||ng.b.length!==64||!Array.isArray(ng.hist))return;
+  const prev=G;G=ng;
+  if(G.phase==='lobby'){me=G.gp===myPeer||!G.gp?-1:0;$('#mEnd').classList.remove('on');$('#app').classList.add('hide');showLobby();return}
+  me=G.gp===myPeer?-1:0;
+  syncTimer(G.tl);
+  if(!prev||prev.phase!=='play'||prev.ep!==G.ep||$('#app').classList.contains('hide')){enterPlay();if(G.over)showEnd();return}
+  // our own move was already shown locally; animate the opponent's, and any timed-out turn
+  if(G.hist.length===prev.hist.length+1&&G.last&&(G.last.s!==me||G.last.pass)){showMove(prev.b,{path:G.last.p,caps:G.last.c,huff:G.last.h},0);return}
+  if(!animating)render();if(G.over)showEnd()}
+$('#bCreate').onclick=()=>{if(room)enterRoom(randCode(),true)};
+$('#bJoin').onclick=()=>{const c=$('#iCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){onNote.textContent='4 hərfli kodu daxil edin.';return}if(room)enterRoom(c,false)};
+$('#iCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#bJoin').click()});
+$('#bStart').onclick=()=>{if(isHost&&guest&&!guest.dc)startOnline()};
+$('#bLeave').onclick=()=>toMenu();
+$('#bCopy').onclick=()=>{const url=location.href.split('#')[0]+'#'+roomCode,b=$('#bCopy');
+  if(navigator.share){navigator.share({title:'Şaşki',text:'Şaşki oynayaq! Otaq kodu: '+roomCode,url}).catch(()=>{});return}
+  navigator.clipboard.writeText(url).then(()=>{b.textContent='Link kopyalandı'},()=>{b.textContent=url})};
+addEventListener('resize',()=>{if(G&&!animating)render()});
+</script>
+<script src="../tnt.js"></script>
+</body>
+</html>

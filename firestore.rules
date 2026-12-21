@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
+    // Oyunçu profilləri: yalnız daxil olmuş oyunçular görür, hər kəs yalnız özünü dəyişir.
+    match /users/{uid} {
+      allow read: if signed();
+      allow create, update: if signed() && me() == uid
+        && request.resource.data.nickLower is string
+        && getAfter(/databases/$(db)/documents/nicks/$(request.resource.data.nickLower)).data.uid == uid
+        && (!('avatar' in request.resource.data) || request.resource.data.avatar.size() < 300000);
+      allow delete: if false;
+
+      match /history/{h} {
+        allow read: if signed();
+        allow create: if signed() && me() == uid;
+      }
+    }
+
+    // Təkrarsız nikneymlər: nicks/{kiçik hərflə nik} -> { uid }
+    match /nicks/{nick} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signed() && request.resource.data.uid == me()
+        && nick.matches('^[a-z0-9_.]{3,20}$');
+      allow delete: if signed() && resource.data.uid == me();
+    }
+
+    // Dostluq: status 'pending' (göndərilib) və ya 'accepted'
+    match /friends/{pid} {
+      allow read: if signed() && me() in resource.data.users;
+      allow create: if signed()
+        && request.resource.data.from == me()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.to != me()
+        && request.resource.data.users.size() == 2
+        && request.resource.data.users.hasAll([request.resource.data.from, request.resource.data.to])
+        && pid == pairId(request.resource.data.from, request.resource.data.to);
+      allow update: if signed()
+        && resource.data.to == me()
+        && request.resource.data.status == 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 't']);
+      allow delete: if signed() && me() in resource.data.users;
+    }
+
+    // Oyuna dəvətlər: yalnız dostlar arasında
+    match /invites/{id} {
+      allow read: if signed() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if signed()
+        && request.resource.data.from == me()
+        && get(/databases/$(db)/documents/friends/$(pairId(me(), request.resource.data.to))).data.status == 'accepted';
+      allow delete: if signed() && (resource.data.to == me() || resource.data.from == me());
+    }
+  }
+}
