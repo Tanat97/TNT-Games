@@ -94,6 +94,14 @@ function cover(id) {
       <line x1="20" y1="200" x2="110" y2="150" stroke="#e9c48a" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="200" x2="40" y2="189" stroke="#1d1d1d" stroke-width="7" stroke-linecap="round"/>
       <g transform="translate(130 140)"><circle r="19" cy="4" fill="#0005"/><circle r="19" fill="#fff"/><circle r="6" cx="-7" cy="-8" fill="#fff" opacity=".7"/></g>${b}</svg>`;
   }
+  if (id === 'kart') {
+    const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
+    const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
+    const wild = `<g transform="translate(300 150) rotate(16)"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#221b3b" stroke="#fbf6ea" stroke-width="3"/>
+      <path d="M0 0V-34A34 34 0 0 1 34 0z" fill="${CC[0]}"/><path d="M0 0H34A34 34 0 0 1 0 34z" fill="${CC[1]}"/><path d="M0 0V34A34 34 0 0 1-34 0z" fill="${CC[2]}"/><path d="M0 0H-34A34 34 0 0 1 0-34z" fill="${CC[3]}"/><circle r="13" fill="#221b3b"/><text y="62" font-size="24" text-anchor="middle" font-weight="800" fill="#fff" font-family="Arial">+4</text></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".45"><stop offset="0" stop-color="#3b2b7a"/><stop offset="1" stop-color="#140f2a"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      ${card(100, 150, -22, 0)}${card(160, 135, -8, 1)}${card(225, 135, 4, 2)}${wild}</svg>`;
+  }
   let tri = ''; for (let i = 0; i < 6; i++) { for (const x of [22 + i * 30, 212 + i * 30]) tri += `<path d="M${x} 18 l15 100 l15 -100z" fill="${i % 2 ? '#f3e2c0' : '#7a1f1f'}"/><path d="M${x} 257 l15 -100 l15 100z" fill="${i % 2 ? '#7a1f1f' : '#f3e2c0'}"/>`; }
   const die = (x, y, r, n) => { const P = { 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n]; return `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-24" y="-24" width="48" height="48" rx="9" fill="#0005" transform="translate(3 5)"/><rect x="-24" y="-24" width="48" height="48" rx="9" fill="#fff"/>${P.map(([a, b]) => `<circle cx="${a * 12}" cy="${b * 12}" r="5" fill="#b3122a"/>`).join('')}</g>`; };
   let st = ''; for (let i = 0; i < 5; i++) st += `<circle cx="37" cy="${36 + i * 24}" r="12" fill="#fafafa" stroke="#999"/>`; for (let i = 0; i < 4; i++) st += `<circle cx="363" cy="${240 - i * 24}" r="12" fill="#222" stroke="#000"/>`;
@@ -138,7 +146,7 @@ async function vHome(el) {
   const order = [...((prof && prof.recent) || []), ...IDS].filter((v, i, a) => a.indexOf(v) === i);
   const t = (id, cls = '') => { const s = prof && stat(prof, id); return `<div class="tile ${cls}" data-play="${id}">${cover(id)}<div class="tname">${esc(G[id].name)}${s && s.played ? `<small>Səviyyə ${TNT.levelOf(s.xp)} · ${s.rating} reytinq</small>` : ''}</div></div>`; };
   let h = me ? '' : `<section class="hero"><div><h1>Dostlarla oyna, reytinqini qaldır!</h1>
-      <p>Şahmat, nərd, domino, şaşki və bilyard — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.</p>
+      <p>Şahmat, nərd, domino, şaşki, bilyard və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.</p>
       <button class="btn big" data-auth="reg">Pulsuz qeydiyyat</button> <button class="btn ghost big" data-auth="login">Daxil ol</button></div>
       <div class="herocards">${['sahmat', 'nerd', 'bilyard'].map(id => `<div>${cover(id)}</div>`).join('')}</div></section>`;
   h += `<div class="sec"><h2>Yeniliklər</h2><button class="toggle" id="dark"><span>Qaranlıq rejim ${document.documentElement.classList.contains('dark') ? 'ON' : 'OFF'}</span><i></i></button></div>
@@ -405,7 +413,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
