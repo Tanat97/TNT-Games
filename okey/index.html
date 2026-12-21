@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Okey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f1f7f2;--mut:#a9c4b2;--line:#2f5a45;--pan:#10291e;--acc:#f0b429;--rw:15;--tw:min(46px,calc((100vw - 40px)/(var(--rw) + .8)))}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 38%,#1f7a52 0%,#125236 50%,#0a2e1f 100%);color:var(--ink);font:16px/1.45 "Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button,select{font:600 15px/1 "Noto Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#16392a;color:var(--ink);cursor:pointer}
+button:hover{background:#1d4a36}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.pri{background:var(--acc);border-color:#ffd27a;color:#2b1d00}
+button.pri:hover{background:#ffc94d}
+input{font:16px "Noto Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0a1f15;color:var(--ink);width:100%}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;margin:0;line-height:1}
+header{display:flex;gap:10px;align-items:center;padding:8px 14px}
+#brand{font:800 26px "Baloo 2",sans-serif;margin-right:auto;display:flex;align-items:center;gap:10px}
+#brand .t{--tw:20px;pointer-events:none}
+/* table */
+#tbl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(70px,auto) 1fr minmax(70px,auto);grid-template-rows:auto 1fr auto;gap:6px;padding:0 12px;align-items:center;justify-items:center}
+#tbl[hidden]{display:none}
+.seat{display:grid;justify-items:center;gap:3px;padding:6px 12px 8px;border-radius:14px;border:2px solid transparent;transition:border-color .2s,background .2s;min-width:96px;text-align:center}
+.seat.turn{border-color:var(--acc);background:#f0b42914}
+.seat .who{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;max-width:150px}
+.seat .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px "Baloo 2",sans-serif;color:#fff;flex:0 0 auto}
+.cnt{font-size:12.5px;color:var(--mut)}
+.score{font:800 13px "Baloo 2",sans-serif;background:#0007;border-radius:999px;padding:1px 9px}
+.tbar{height:4px;width:80px;border-radius:2px;background:#0005;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--acc);transition:width .5s linear}
+.minirack{display:flex;gap:1px}
+.minirack b{width:7px;height:12px;border-radius:2px;background:#e9dfc4;box-shadow:0 1px 0 #a99d7d}
+#center{display:flex;align-items:center;gap:clamp(14px,4vw,40px);padding:10px 16px;border-radius:20px;background:#0000001a;border:2px dashed transparent}
+#center.drop{border-color:var(--acc);background:#f0b42922}
+#deckB{padding:0;border:0;background:none;min-height:0;position:relative;border-radius:8px;display:grid;justify-items:center;gap:6px}
+#deckB:hover{background:none}
+#deckB.can .back{animation:glow 1.4s ease-in-out infinite}
+.back{width:var(--tw);height:calc(var(--tw)*1.38);border-radius:calc(var(--tw)*.14);background:linear-gradient(#f6efdc,#e2d6b6);box-shadow:0 2px 0 #b8aa86,0 3px 0 #a59670,0 4px 0 #b8aa86,0 7px 10px #0007;display:grid;place-items:center}
+.back::after{content:"";width:46%;height:34%;border-radius:50%;border:2px solid #1f7a5288}
+.lbl{font-size:12px;color:var(--mut);text-align:center}
+#indW{display:grid;justify-items:center;gap:6px}
+#okInfo{font-size:13px;text-align:center;max-width:130px}
+#okInfo b{color:var(--acc)}
+.dz{width:calc(var(--tw)*1.5 + 16px);height:calc(var(--tw)*1.38 + 30px);border-radius:12px;border:2px dashed #ffffff22;display:grid;place-items:center;position:relative;padding:4px;transition:border-color .2s,background .2s}
+.dz .n{position:absolute;bottom:-1px;right:4px;font-size:11px;color:var(--mut)}
+.dz.mine{border-color:#ffffff40}
+.dz.drop{border-color:var(--acc);background:#f0b42922}
+.dz.can{border-color:var(--acc);animation:glow 1.4s ease-in-out infinite}
+.dz .t{cursor:default}
+.dz.can .t{cursor:pointer}
+.dz .t.prev{position:absolute;transform:translate(-5px,-4px) rotate(-6deg);opacity:.55;pointer-events:none}
+#dzBL{grid-area:3/1}#dzBR{grid-area:3/3}#dzTL{grid-area:1/1}#dzTR{grid-area:1/3}
+#s2{grid-area:1/2}#s3{grid-area:2/1}#s1{grid-area:2/3}#center{grid-area:2/2}#mid{grid-area:3/2;display:grid;justify-items:center;gap:2px;text-align:center}
+#st{font-weight:600;font-size:16px;min-height:1.4em}
+#log{font-size:13px;color:var(--mut);min-height:1.3em}
+#mine{display:flex;gap:8px;align-items:center;font-size:14px}
+#mine.turn .av{box-shadow:0 0 0 3px var(--acc)}
+/* rack */
+#rackW{padding:6px 8px 4px;display:flex;justify-content:center}
+#rack{display:grid;grid-template-columns:repeat(var(--rw),var(--tw));grid-auto-rows:calc(var(--tw)*1.38 + 6px);gap:3px 2px;padding:8px 10px 6px;border-radius:12px;background:linear-gradient(#a0662e,#7a4719 60%,#5e3511);box-shadow:inset 0 2px 0 #c98a4c,0 8px 18px #0008;position:relative}
+
+.slot{display:flex;align-items:flex-end;justify-content:center;border-radius:6px 6px 0 0;border-bottom:3px solid #4a2a0d77}
+.slot.drop{background:#f0b42955}
+.slot.tgt{background:#ffffff14;cursor:pointer}
+/* tiles */
+.t{--k:#333;width:var(--tw);height:calc(var(--tw)*1.38);border-radius:calc(var(--tw)*.14);background:linear-gradient(#fffdf6,#efe5cc);box-shadow:0 2px 0 #c7b892,0 4px 6px #0006;border:0;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(var(--tw)*.14);color:var(--k);font:800 calc(var(--tw)*.56)/1 "Baloo 2",sans-serif;position:relative;flex:0 0 auto;cursor:grab;transition:transform .15s,box-shadow .15s;touch-action:none}
+button.t:hover{background:linear-gradient(#fffdf6,#efe5cc)}
+.t i{display:block;width:calc(var(--tw)*.24);height:calc(var(--tw)*.24);border-radius:50%;background:currentColor;margin-top:calc(var(--tw)*.1)}
+.t.c0{--k:#d18e00}.t.c1{--k:#1565c0}.t.c2{--k:#1f1f1f}.t.c3{--k:#c62828}
+.t.fk{--k:#17694a;font-size:calc(var(--tw)*.6)}
+.t.fk i{background:none;width:auto;height:auto;font:700 calc(var(--tw)*.2) "Noto Sans",sans-serif;margin-top:calc(var(--tw)*.04);color:#17694a}
+.t.wild::after{content:"OKEY";position:absolute;bottom:calc(var(--tw)*.06);left:0;right:0;text-align:center;font:800 calc(var(--tw)*.17) "Noto Sans",sans-serif;color:#7a5600;letter-spacing:.02em}
+.t.wild{background:linear-gradient(#fff6d6,#f3dc95)}
+.t.sel{transform:translateY(-9px);box-shadow:0 0 0 3px var(--acc),0 10px 14px #0008}
+.t.new{box-shadow:0 0 0 3px #7fe3b0,0 4px 6px #0006}
+.t.lift{opacity:.25}
+.t.ghost{position:fixed;z-index:20;pointer-events:none;transform:scale(1.12) rotate(-3deg);box-shadow:0 14px 24px #000a;margin:0}
+.t.sm{--tw:30px}
+footer{display:flex;gap:6px;justify-content:center;align-items:center;padding:4px 10px 12px;flex-wrap:wrap}
+footer button{padding:0 13px}
+#showB{background:#5b3fb8;border-color:#8a6ff0}
+#finB{background:#c0392b;border-color:#ff7b6b;color:#fff;font-weight:800}
+/* overlays */
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:#03110bc4;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.panel{width:min(480px,100%);background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:13px;box-shadow:0 30px 80px #000a;max-height:100%;overflow:auto}
+.panel.wide{width:min(720px,100%)}
+.panel h1{font-size:46px;display:flex;align-items:center;gap:12px}
+.panel p{margin:0;color:var(--mut)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
+#codeBig{font:800 44px "Baloo 2",sans-serif;letter-spacing:.1em;text-align:center;color:var(--acc)}
+#onl{min-height:1.5em;font-size:14px;color:var(--acc)}
+small{color:var(--mut);font-size:13px}
+label small{display:block;margin-bottom:2px}
+details{color:var(--mut);font-size:14px}
+details ul{margin:8px 0 0;padding-left:20px}
+details li{margin-bottom:4px}
+.plist{display:grid;gap:6px}
+.plist div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#ffffff0a}
+.plist em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mut)}
+table.sc{width:100%;border-collapse:collapse;font-size:15px}
+table.sc td{padding:6px 4px;border-bottom:1px solid var(--line)}
+table.sc td:last-child{text-align:right;font-weight:700}
+table.sc tr.lead td{color:var(--acc)}
+#winH{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px;border-radius:12px;background:#7a4719}
+#winH .g{display:flex;gap:2px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#000d;padding:8px 16px;border-radius:999px;font-size:14px;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+@keyframes glow{50%{filter:drop-shadow(0 0 9px #f0b429)}}
+@media(max-width:640px){#center{gap:10px;padding:8px}#okInfo{max-width:76px}#brand{font-size:21px}.seat{min-width:0;padding:4px 6px}.seat .who{font-size:12.5px;max-width:92px}.minirack{display:none}#st{font-size:14px}#okInfo{font-size:12px}#tbl{padding:0 6px;grid-template-columns:auto 1fr auto}footer button{padding:0 10px;font-size:14px}}
+@media(max-height:640px){.minirack{display:none}header{padding:4px 12px}#brand{font-size:20px}.seat{padding:2px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div id="brand"><span class="t c3" aria-hidden="true">7<i></i></span>Okey</div>
+  <button id="menuB">Menyu</button>
+</header>
+<div id="tbl" hidden>
+  <div class="dz" id="dzTL"></div>
+  <div class="seat" id="s2"></div>
+  <div class="dz" id="dzTR"></div>
+  <div class="seat" id="s3"></div>
+  <div id="center">
+    <button id="deckB" aria-label="Ortadan daş çək"><div class="back"></div><div class="lbl" id="deckN"></div></button>
+    <div id="indW"><div id="indT"></div><div class="lbl">Göstərgə</div></div>
+    <div id="okInfo"></div>
+  </div>
+  <div class="seat" id="s1"></div>
+  <div class="dz" id="dzBL"></div>
+  <div id="mid"><div id="mine"></div><div id="st">Oyun rejimini seçin</div><div id="log"></div></div>
+  <div class="dz mine" id="dzBR"></div>
+</div>
+<div id="rackW" hidden><div id="rack" aria-label="İstaka"></div></div>
+<footer id="foot" hidden>
+  <button id="sortS" title="Daşları seriya və qruplara düz">Seri düz</button>
+  <button id="sortP" title="Daşları cütlərə düz">Cüt düz</button>
+  <button id="showB" hidden>Göstərgəni göstər</button>
+  <button id="discB" class="pri" disabled>Daşı at</button>
+  <button id="finB" disabled>Bitir</button>
+</footer>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1><span class="t c3" style="--tw:34px" aria-hidden="true">7<i></i></span>Okey</h1>
+    <p>Klassik türk okeyi: 106 daş, göstərgə və okey. 14 daşı seriya və qruplara düzüb 15-cini ataraq əli bitirin.</p>
+    <label><small>Adınız</small><input id="nm" maxlength="16" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+    <label><small>Kompüter rəqiblərin çətinliyi</small><select id="lvl" style="width:100%"><option value="0">Asan</option><option value="1" selected>Orta</option><option value="2">Çətin</option></select></label>
+    <button id="mBot" class="pri">3 kompüterə qarşı oyna</button>
+    <hr class="sep">
+    <button id="mNew">Onlayn otaq yarat (2–4 nəfər)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" aria-label="Otaq kodu"><button id="mJoin" style="flex:0 0 auto">Qoşul</button></div>
+    <div id="onl"></div>
+    <details><summary>Qaydalar</summary><ul>
+      <li><b>Daşlar:</b> 4 rəng (sarı, mavi, qara, qırmızı), hər rəngdə 1–13, hər daşdan iki dənə, üstəgəl 2 <b>sahte okey</b> — cəmi 106 daş.</li>
+      <li><b>Göstərgə və okey:</b> ortada bir daş açılır. Onunla eyni rəngdə, bir böyük rəqəm <b>okey</b>dir (13-dən sonra 1). Okey istənilən daşın yerini tutur. Sahte okey isə okeyin özünü (həmin rəng və rəqəmi) əvəz edir.</li>
+      <li><b>Paylama:</b> 4 oyunçu. Başlayan oyunçuya 15, digərlərinə 14 daş paylanır. Başlayan oyunçu daş çəkmədən birini atır.</li>
+      <li><b>Gediş:</b> ortadan daş çəkin və ya soldakı oyunçunun son atdığı daşı götürün, sonra bir daşı sağ küncə atın. Növbə sağdakı oyunçuya keçir.</li>
+      <li><b>Seriya:</b> eyni rəngdə ardıcıl ən azı 3 daş (12‑13‑1 olar, 13‑1‑2 olmaz). <b>Qrup:</b> eyni rəqəmli, fərqli rəngli 3 və ya 4 daş.</li>
+      <li><b>Bitirmək:</b> 15 daşınız varkən 14-ü tam dəstlərdən və ya <b>7 cütdən</b> (eyni rəng və rəqəm) ibarətdirsə, 15-ci daşı seçib «Bitir» basın.</li>
+      <li><b>Hesab:</b> hər kəs 20 xalla başlayır. Əli bitirən qalanlardan 2 xal düşür; okey ataraq bitirsə və ya cütlərlə bitirsə — 4, cütlərlə okey ataraq — 8. İlk növbənizdə göstərgənin eynisi sizdədirsə, «Göstərgəni göstər» ilə digərlərindən 1 xal düşürsünüz.</li>
+      <li>Ortada daş qalmayanda əl heç-heçə bitir. Kiminsə xalı 0-a çatanda oyun bitir, ən çox xalı qalan qalib gəlir.</li>
+      <li><b>İdarə:</b> daşı sürüşdürüb istakada yerini dəyişin, sağ aşağı küncə ataraq atın, ortaya ataraq bitirin. Və ya daşı seçib düymələrdən istifadə edin.</li>
+    </ul></details>
+    <button id="close" hidden>Oyuna qayıt</button>
+  </div>
+</div>
+
+<div class="ov" id="room" hidden>
+  <div class="panel">
+    <h2>Otaq</h2>
+    <div id="codeBig">-----</div>
+    <p id="roomP"></p>
+    <div class="row" id="linkRow"><input id="link" readonly aria-label="Dəvət linki"><button id="copyL" style="flex:0 0 auto">Linki kopyala</button></div>
+    <div class="plist" id="plist"></div>
+    <div class="row"><button id="roomMenu">Menyu</button><button id="startB" class="pri">Oyunu başlat</button></div>
+    <small id="roomS"></small>
+  </div>
+</div>
+
+<div class="ov" id="win" hidden>
+  <div class="panel wide">
+    <h2 id="winT">Qələbə</h2>
+    <p id="winP"></p>
+    <div id="winH"></div>
+    <table class="sc" id="winS"></table>
+    <div class="row"><button id="again" class="pri">Növbəti əl</button><button id="winMenu">Menyu</button><button id="winTbl">Masaya bax</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const CN = OK.CN;
+const AVC = ['#f0b429', '#1d9bd1', '#e0533d', '#8b5cf6'];
+const PFX = 'tnt-okey-v1-';
+const TURN_MS = 45000;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BOTN = ['Leyla', 'Murad', 'Nigar'];
+const LVLN = ['Asan', 'Orta', 'Çətin'];
+
+/* ---------- tiles ---------- */
+function tileHTML(t, ok, cls = '', attrs = '', tag = 'div') {
+  if (!t) return '';
+  const lab = OK.name(t, ok);
+  if (t.f) return `<${tag} class="t fk ${cls}" data-id="${t.id}" aria-label="${lab}" ${attrs}>★<i>sahte</i></${tag}>`;
+  const w = ok && OK.isWild(t, ok) ? ' wild' : '';
+  return `<${tag} class="t c${t.c}${w} ${cls}" data-id="${t.id}" aria-label="${lab}" ${attrs}>${t.n}<i></i></${tag}>`;
+}
+
+/* ---------- state ---------- */
+let me = null; try { me = sessionStorage.getItem('okey-id'); } catch (e) {}
+if (!me) { me = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('okey-id', me); } catch (e) {} }
+let mode = null, G = null, V = null, level = 1;
+let peer = null, conns = [], isHost = false, hostConn = null, code = null, lobby = [];
+let botT = null, botSeq = -1, reported = {}, winShownKey = null, lastShowSeq = -1;
+let slots = new Array(30).fill(null), rackKey = null, sel = null, newId = null, localDeadline = 0;
+
+const myName = () => { const n = $('nm').value.trim().slice(0, 16); try { localStorage.setItem('okey-name', n); } catch (e) {} return n || 'Oyunçu'; };
+try { $('nm').value = localStorage.getItem('okey-name') || ''; } catch (e) {}
+const onl = t => { $('onl').textContent = t; };
+let toastT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+
+function act(a) {
+  if (mode === 'online' && !isHost) { if (hostConn && hostConn.open) hostConn.send({ t: 'act', a }); else toast('Əlaqə yoxdur'); return; }
+  const e = OK.apply(G, me, a);
+  if (e) { toast(e); return; }
+  after();
+}
+function after() {
+  if (mode === 'online' && isHost) { touchDeadline(); broadcast(); }
+  render();
+}
+
+/* ---------- rack layout (only local) ---------- */
+let RW = innerWidth < 560 ? 10 : 15;
+function applyRW() { document.documentElement.style.setProperty('--rw', RW); }
+applyRW();
+addEventListener('resize', () => {
+  const r = innerWidth < 560 ? 10 : 15;
+  if (r !== RW) { RW = r; applyRW(); const Me = V && V.players.find(p => p.id === me); if (Me && Me.hand) { slots = placeGroups(OK.arrangeSets(Me.hand, V.ok)); render(); } }
+});
+function placeGroups(groups) {
+  const s = new Array(30).fill(null);
+  let pos = 0;
+  for (const g of groups) {
+    const rowEnd = (Math.floor(pos / RW) + 1) * RW;
+    if (pos % RW && pos + g.length > rowEnd && g.length <= RW) pos = rowEnd;
+    for (const id of g) { while (pos < 30 && s[pos] !== null) pos++; if (pos < 30) s[pos++] = id; }
+    if (pos % RW) pos++;
+  }
+  // anything that didn't fit
+  const placed = new Set(s.filter(x => x !== null));
+  for (const g of groups) for (const id of g) if (!placed.has(id)) { const k = s.indexOf(null); if (k >= 0) s[k] = id; }
+  return s;
+}
+function syncRack(hand, ok, key) {
+  const ids = hand.map(t => t.id);
+  if (rackKey !== key) {
+    rackKey = key; sel = null; newId = null;
+    slots = placeGroups(OK.arrangeSets(hand, ok));
+    return;
+  }
+  const have = new Set(ids);
+  slots = slots.map(x => (x !== null && have.has(x)) ? x : null);
+  const onRack = new Set(slots.filter(x => x !== null));
+  for (const id of ids) if (!onRack.has(id)) {
+    let last = -1; for (let i = 0; i < 30; i++) if (slots[i] !== null) last = i;
+    let k = last + 1 < 30 ? last + 1 : slots.indexOf(null);
+    slots[k] = id; newId = id;
+  }
+  if (sel !== null && !have.has(sel)) sel = null;
+}
+function moveTile(id, to) {
+  const from = slots.indexOf(id);
+  if (from < 0 || from === to) return;
+  slots[from] = null;
+  if (slots[to] === null) { slots[to] = id; return; }
+  const r0 = Math.floor(to / RW) * RW, r1 = r0 + RW;
+  let k = -1;
+  for (let i = to + 1; i < r1; i++) if (slots[i] === null) { k = i; break; }
+  if (k >= 0) { for (let i = k; i > to; i--) slots[i] = slots[i - 1]; slots[to] = id; return; }
+  for (let i = to - 1; i >= r0; i--) if (slots[i] === null) { k = i; break; }
+  if (k >= 0) { for (let i = k; i < to; i++) slots[i] = slots[i + 1]; slots[to] = id; return; }
+  slots[from] = slots[to]; slots[to] = id;
+}
+
+/* ---------- render ---------- */
+const relSeat = r => ['', 's1', 's2', 's3'][r];
+const relDz = r => ['dzBR', 'dzTR', 'dzTL', 'dzBL'][r];
+function render() {
+  if (mode !== 'online' || isHost) V = G && G.phase !== 'lobby' ? OK.view(G, me) : null;
+  if (V && mode === 'online' && isHost && G.deadline) { V.tLeft = G.deadline - Date.now(); localDeadline = G.deadline; }
+  const has = !!V;
+  $('tbl').hidden = $('rackW').hidden = $('foot').hidden = !has;
+  if (!has) return;
+  const mi = Math.max(0, V.players.findIndex(p => p.id === me)), Me = V.players[mi], ok = V.ok;
+  const myTurn = V.phase === 'play' && V.turn === mi && !!Me.hand;
+  const tl = V.tLeft != null && V.phase === 'play' ? Math.max(0, localDeadline - Date.now()) : null;
+  // seats
+  for (let r = 1; r < 4; r++) {
+    const i = (mi + r) % 4, p = V.players[i];
+    $(relSeat(r)).className = 'seat' + (V.phase === 'play' && V.turn === i ? ' turn' : '');
+    $(relSeat(r)).innerHTML = `<div class="who"><span class="av" style="background:${AVC[i]}">${esc(p.name[0] || '?').toUpperCase()}</span><span>${esc(p.name)}</span></div>
+      <div class="minirack">${'<b></b>'.repeat(Math.min(p.n, 15))}</div>
+      <div class="cnt">${p.n} daş · <span class="score">${p.score}</span></div>
+      ${V.phase === 'play' && V.turn === i && tl != null ? `<div class="tbar"><i style="width:${tl / TURN_MS * 100}%"></i></div>` : ''}`;
+  }
+  // discards
+  for (let r = 0; r < 4; r++) {
+    const i = (mi + r) % 4, d = V.disc[i], el = $(relDz(r));
+    const canTake = r === 3 && myTurn && V.stage === 'draw' && d.n > 0;
+    el.classList.toggle('can', canTake);
+    el.innerHTML = (d.prev ? tileHTML(d.prev, ok, 'prev') : '') + (d.top ? tileHTML(d.top, ok, '', canTake ? 'role="button" tabindex="0"' : '') : '') + (d.n ? `<span class="n">${d.n}</span>` : '');
+    el.title = r === 0 ? 'Sizin atdığınız daşlar' : `${V.players[i].name} atdı`;
+    el.setAttribute('aria-label', canTake ? 'Soldakı oyunçunun atdığı daşı götür: ' + OK.name(d.top, ok) : el.title);
+  }
+  // center
+  $('deckN').textContent = V.deckN + ' daş';
+  const canDraw = myTurn && V.stage === 'draw' && V.deckN > 0;
+  $('deckB').classList.toggle('can', canDraw); $('deckB').disabled = !canDraw;
+  $('indT').innerHTML = tileHTML(V.ind, null);
+  $('okInfo').innerHTML = `Okey:<br><b>${CN[ok.c]} ${ok.n}</b>`;
+  // me
+  $('mine').className = myTurn ? 'turn' : '';
+  $('mine').innerHTML = `<span class="av" style="background:${AVC[mi]}">${esc(Me.name[0] || '?').toUpperCase()}</span><b>${esc(Me.name)}</b><span class="score">${Me.score}</span>${myTurn && tl != null ? `<span class="cnt">${Math.ceil(tl / 1000)} san</span>` : ''}`;
+  // rack
+  const hand = Me.hand || [];
+  syncRack(hand, ok, (code || 'b') + ':' + V.match + ':' + V.round);
+  const byId = {}; hand.forEach(t => { byId[t.id] = t; });
+  const canMoveTo = sel !== null;
+  $('rack').innerHTML = slots.map((id, i) => `<div class="slot${id === null && canMoveTo ? ' tgt' : ''}" data-s="${i}">${id !== null && byId[id] ? tileHTML(byId[id], ok, (sel === id ? 'sel' : '') + (newId === id ? ' new' : ''), '', 'button') : ''}</div>`).join('');
+  // buttons
+  const disc = myTurn && V.stage === 'discard';
+  $('discB').disabled = !(disc && sel !== null);
+  $('finB').disabled = !(disc && sel !== null && hand.length === 15);
+  $('showB').hidden = !(myTurn && !V.played[mi] && !V.shown[mi] && hand.some(t => !t.f && t.c === V.ind.c && t.n === V.ind.n));
+  // status
+  const tp = V.players[V.turn];
+  $('st').textContent = V.phase === 'over' ? (V.win && V.win.p >= 0 ? `${V.win.p === mi ? 'Siz' : V.players[V.win.p].name} əli bitirdi!` : 'Əl heç-heçə bitdi')
+    : myTurn ? (V.stage === 'draw' ? 'Sizin növbəniz — ortadan daş çəkin və ya soldakı daşı götürün' : 'Bir daş seçib atın (və ya bitirin)')
+    : `${tp.name} oynayır…`;
+  $('log').textContent = V.msg || '';
+  if (V.last && V.last.ev === 'show' && lastShowSeq !== V.seq) { lastShowSeq = V.seq; toast(V.msg); }
+  // round over
+  if (V.phase === 'over') {
+    const key = (code || 'b') + ':' + V.match + ':' + V.round;
+    if (!reported[key] && Me.hand) {
+      reported[key] = 1;
+      const w = V.win ? V.win.p : -1;
+      window.TNT && TNT.report('okey', { result: w === mi ? 'win' : w < 0 ? 'draw' : 'loss', mode: mode === 'online' ? 'online' : 'bot', level: mode === 'online' ? 1 : level });
+    }
+    if (winShownKey !== key) { winShownKey = key; setTimeout(showWin, 900); }
+  } else { $('win').hidden = true; }
+  scheduleBot();
+}
+function showWin() {
+  if (!V || V.phase !== 'over') return;
+  const mi = V.players.findIndex(p => p.id === me), W = V.win || { p: -1 };
+  if (W.p >= 0) {
+    const wn = W.p === mi ? 'Siz' : V.players[W.p].name;
+    $('winT').textContent = W.p === mi ? 'Qələbə!' : V.players[W.p].name + ' bitirdi';
+    $('winP').textContent = `${wn} əli ${W.kind === 'pairs' ? '7 cütlə' : 'seriya və qruplarla'} bitirdi${W.okey ? ', son daş olaraq okey atdı' : ''}. Digər oyunçulardan ${W.pts} xal düşdü.`;
+    const groups = W.kind === 'pairs' ? OK.arrangePairs(W.hand, V.ok) : OK.arrangeSets(W.hand, V.ok);
+    const byId = {}; W.hand.forEach(t => { byId[t.id] = t; });
+    $('winH').innerHTML = groups.map(g => `<div class="g">${g.map(id => tileHTML(byId[id], V.ok, 'sm')).join('')}</div>`).join('') + `<div class="g" title="Son atılan daş" style="margin-left:8px;opacity:.85">${tileHTML(W.tile, V.ok, 'sm')}</div>`;
+    $('winH').hidden = false;
+  } else {
+    $('winT').textContent = 'Heç-heçə';
+    $('winP').textContent = V.matchOver ? 'Əl heç-heçə bitdi.' : 'Ortada daş qalmadı, heç kim əli bitirə bilmədi. Xallar dəyişmədi.';
+    $('winH').hidden = true;
+  }
+  const mx = Math.max(...V.players.map(p => p.score));
+  $('winS').innerHTML = V.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score).map(({ p, i }) => `<tr class="${V.matchOver && p.score === mx ? 'lead' : ''}"><td>${esc(p.name)}${i === mi ? ' (siz)' : ''}${V.matchOver && p.score === mx ? ' 🏆' : ''}</td><td>${p.score} xal</td></tr>`).join('');
+  if (V.matchOver) {
+    const champs = V.players.filter(p => p.score === mx).map(p => p.id === me ? 'Siz' : p.name);
+    $('winT').textContent = 'Oyun bitdi';
+    $('winP').textContent += ` Kiminsə xalı 0-a çatdı. Qalib: ${champs.join(', ')}.`;
+  }
+  const lead = mode !== 'online' || isHost;
+  $('again').hidden = !lead;
+  $('again').textContent = V.matchOver ? 'Yeni oyun' : 'Növbəti əl';
+  if (!lead) $('winP').textContent += ' Növbəti əli otağı yaradan başladacaq.';
+  $('win').hidden = false;
+}
+
+/* ---------- bots & timer ---------- */
+function scheduleBot() {
+  if (!(mode === 'bot' || (mode === 'online' && isHost)) || !G || G.phase !== 'play' || !G.players[G.turn].bot || botSeq === G.seq) return;
+  botSeq = G.seq; clearTimeout(botT);
+  botT = setTimeout(() => {
+    if (!G || G.phase !== 'play' || !G.players[G.turn].bot) return;
+    const p = G.turn, L = mode === 'online' ? 1 : level;
+    botStep(p, L);
+    after();
+  }, 550 + Math.random() * 550);
+}
+function botStep(p, L) {
+  const pid = G.players[p].id, m = OK.botMove(G, p, L);
+  if (OK.apply(G, pid, m)) {
+    // fallback (should not happen)
+    if (G.stage === 'draw') OK.apply(G, pid, { k: 'draw', from: G.deck.length ? 'deck' : 'disc' });
+    else OK.apply(G, pid, { k: 'discard', id: G.players[p].hand[G.players[p].hand.length - 1].id });
+  }
+}
+let dlKey = null;
+function touchDeadline() {
+  if (!G || G.phase !== 'play') return;
+  const k2 = G.match + ':' + G.round + ':' + G.turn;
+  if (dlKey !== k2) { dlKey = k2; G.deadline = Date.now() + TURN_MS; }
+}
+setInterval(() => {
+  if (mode === 'online' && isHost && G && G.phase === 'play' && !G.players[G.turn].bot && G.deadline && Date.now() > G.deadline) {
+    const p = G.turn, nm = G.players[p].name;
+    for (let k = 0; k < 4 && G.phase === 'play' && G.turn === p; k++) botStep(p, 1);
+    G.msg = nm + ' vaxtında oynamadı — avtomatik gediş · ' + (G.msg || '');
+    after();
+  }
+  if (mode === 'online' && V && V.phase === 'play' && !drag) render();
+}, 1000);
+
+/* ---------- input: rack drag & click ---------- */
+let drag = null;
+$('rack').addEventListener('pointerdown', e => {
+  const t = e.target.closest('.t'); if (!t || e.button > 0) return;
+  const rc = t.getBoundingClientRect();
+  drag = { id: +t.dataset.id, x: e.clientX, y: e.clientY, el: t, w: rc.width, h: rc.height, on: false, ghost: null };
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+    drag.on = true;
+    const g = drag.el.cloneNode(true); g.classList.remove('sel', 'new'); g.classList.add('ghost'); document.body.appendChild(g); drag.ghost = g;
+    drag.el.classList.add('lift');
+  }
+  drag.ghost.style.left = (e.clientX - drag.w / 2) + 'px'; drag.ghost.style.top = (e.clientY - drag.h / 2) + 'px';
+  document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop'));
+  const tg = dropTarget(e.clientX, e.clientY); if (tg) tg.classList.add('drop');
+});
+function dropTarget(x, y) {
+  const el = document.elementFromPoint(x, y); if (!el) return null;
+  return el.closest('.slot') || el.closest('#dzBR') || el.closest('#center');
+}
+addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop'));
+  if (!d.on) { sel = sel === d.id ? null : d.id; render(); return; }
+  d.ghost.remove();
+  const tg = dropTarget(e.clientX, e.clientY);
+  if (tg && tg.classList.contains('slot')) { moveTile(d.id, +tg.dataset.s); render(); return; }
+  if (tg && tg.id === 'dzBR') { tryAct('discard', d.id); return; }
+  if (tg && tg.id === 'center') { tryAct('finish', d.id); return; }
+  render();
+});
+addEventListener('pointercancel', () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; render(); });
+function tryAct(k, id) {
+  const mi = V.players.findIndex(p => p.id === me);
+  if (!(V.phase === 'play' && V.turn === mi)) { toast('Növbə sizdə deyil'); render(); return; }
+  if (V.stage !== 'discard') { toast('Əvvəlcə daş çəkin'); render(); return; }
+  sel = null; act({ k, id });
+}
+$('rack').addEventListener('click', e => {
+  const s = e.target.closest('.slot'); if (!s || e.target.closest('.t')) return;
+  if (sel !== null) { moveTile(sel, +s.dataset.s); sel = null; render(); }
+});
+$('rack').addEventListener('keydown', e => {
+  const t = e.target.closest('.t'); if (!t) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sel = sel === +t.dataset.id ? null : +t.dataset.id; render(); const n = $('rack').querySelector(`[data-id="${t.dataset.id}"]`); n && n.focus(); }
+});
+$('deckB').onclick = () => act({ k: 'draw', from: 'deck' });
+function takeDisc() { if ($('dzBL').classList.contains('can')) act({ k: 'draw', from: 'disc' }); }
+$('dzBL').addEventListener('click', takeDisc);
+$('dzBL').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); takeDisc(); } });
+$('discB').onclick = () => { if (sel !== null) tryAct('discard', sel); };
+$('finB').onclick = () => { if (sel !== null) tryAct('finish', sel); };
+$('showB').onclick = () => act({ k: 'show' });
+$('sortS').onclick = () => { const Me = V && V.players.find(p => p.id === me); if (Me && Me.hand) { slots = placeGroups(OK.arrangeSets(Me.hand, V.ok)); render(); } };
+$('sortP').onclick = () => { const Me = V && V.players.find(p => p.id === me); if (Me && Me.hand) { slots = placeGroups(OK.arrangePairs(Me.hand, V.ok)); render(); } };
+$('menuB').onclick = () => { $('close').hidden = !V; $('menu').hidden = false; };
+$('close').onclick = () => { $('menu').hidden = true; };
+$('winMenu').onclick = () => { $('win').hidden = true; $('close').hidden = false; $('menu').hidden = false; };
+$('winTbl').onclick = () => { $('win').hidden = true; };
+$('again').onclick = () => { if (mode === 'online' && !isHost) return; $('win').hidden = true; OK.newRound(G); after(); };
+$('mBot').onclick = () => {
+  closeNet(); mode = 'bot'; code = null; level = +$('lvl').value;
+  G = OK.newGame([{ id: me, name: myName() }].concat(BOTN.map((n, i) => ({ id: 'bot' + i, name: n, bot: true }))));
+  OK.newRound(G); rackKey = null; $('menu').hidden = true; $('win').hidden = true; render();
+};
+addEventListener('keydown', e => { if (e.key === 'Escape') { sel = null; if (V) render(); } });
+
+/* ---------- online (PeerJS / WebRTC) ---------- */
+let peerP = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve(true);
+  if (peerP) return peerP;
+  peerP = new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(!!window.Peer); s.onerror = () => { peerP = null; res(false); }; document.head.appendChild(s); });
+  return peerP;
+}
+const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({ length: 5 }, () => A[Math.random() * A.length | 0]).join(''); };
+function closeNet() {
+  if (peer) try { peer.destroy(); } catch (e) {}
+  peer = null; conns = []; isHost = false; hostConn = null; lobby = []; $('room').hidden = true;
+}
+function broadcast() {
+  const lob = lobby.map(x => ({ id: x.id, name: x.name }));
+  conns.forEach(c => {
+    if (!c.open || !c.pid) return;
+    let v = null;
+    if (G && G.phase !== 'lobby') { v = OK.view(G, c.pid); v.tLeft = G.deadline ? Math.max(0, G.deadline - Date.now()) : null; delete v.deadline; }
+    try { c.send({ t: 'st', V: v, lobby: lob }); } catch (e) {}
+  });
+  if (G && G.deadline) localDeadline = G.deadline;
+}
+function showLobby() {
+  $('menu').hidden = true; $('codeBig').textContent = code;
+  $('link').value = location.origin + location.pathname + '?otaq=' + code;
+  $('roomP').textContent = isHost ? 'Dostlarınız bu kodu daxil etsin və ya dəvət linkini açsın (2–4 nəfər). Boş yerlərdə kompüter oynayacaq. Səhifəniz açıq qalmalıdır.' : 'Otağa qoşuldunuz. Oyunu otağı yaradan başladacaq.';
+  const seats = lobby.map(p => ({ n: p.name, id: p.id })).concat(BOTN.slice(0, 4 - lobby.length).map(n => ({ n: n + ' (kompüter)', bot: true })));
+  $('plist').innerHTML = seats.map((p, i) => `<div><span class="av" style="background:${AVC[i]}">${esc(p.n[0] || '?').toUpperCase()}</span>${esc(p.n)}${p.id === me ? ' (siz)' : ''}<em>${i === 0 ? 'otaq sahibi' : p.bot ? 'boş yer' : ''}</em></div>`).join('');
+  $('startB').hidden = !isHost; $('startB').disabled = lobby.length < 2;
+  $('roomS').textContent = isHost ? (lobby.length < 2 ? 'Ən azı bir dost gözlənilir…' : lobby.length + ' oyunçu hazırdır') : 'Gözlənilir…';
+  $('room').hidden = false;
+}
+async function createOnline() {
+  closeNet(); onl('Bağlantı qurulur…');
+  if (!await loadPeer()) { onl('Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.'); return; }
+  code = newCode(); isHost = true; G = null; V = null; render();
+  peer = new Peer(PFX + code.toLowerCase());
+  peer.on('open', () => { onl(''); mode = 'online'; lobby = [{ id: me, name: myName() }]; showLobby(); window.TNT && TNT.room('?otaq=' + code); });
+  peer.on('connection', wireHost);
+  peer.on('error', e => { const t = e && e.type; if (t === 'unavailable-id') createOnline(); else if (t !== 'peer-unavailable') onl('Bağlantı xətası: ' + (t || e)); });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+}
+function wireHost(c) {
+  c.on('data', msg => {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.t === 'hello') {
+      const id = String(msg.id || '').slice(0, 20), name = String(msg.name || 'Oyunçu').slice(0, 16) || 'Oyunçu';
+      if (!id) return;
+      if (!G || G.phase === 'lobby') {
+        if (!lobby.find(x => x.id === id)) { if (lobby.length >= 4) { c.send({ t: 'full', m: 'Otaq doludur (4 nəfər)' }); return; } lobby.push({ id, name }); }
+      } else if (!G.players.find(p => p.id === id && !p.bot)) { c.send({ t: 'full', m: 'Oyun artıq başlayıb' }); return; }
+      c.pid = id; conns = conns.filter(x => x.pid !== id); conns.push(c);
+      broadcast(); if (!G) showLobby(); else toast(name + ' qoşuldu');
+      return;
+    }
+    if (msg.t === 'act' && c.pid && msg.a && typeof msg.a === 'object') {
+      const e = OK.apply(G, c.pid, msg.a);
+      if (e) c.send({ t: 'err', m: e }); else after();
+    }
+  });
+  c.on('close', () => {
+    conns = conns.filter(x => x !== c);
+    if (!G) { lobby = lobby.filter(x => x.id !== c.pid); broadcast(); if (mode === 'online') showLobby(); }
+    else { const p = G.players.find(x => x.id === c.pid); if (p) toast(p.name + ' bağlantını itirdi — eyni linklə qayıda bilər'); }
+  });
+}
+async function joinOnline(cd) {
+  cd = (cd || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(cd)) { onl('Kod 5 simvoldan ibarət olmalıdır'); return; }
+  closeNet(); onl('Qoşulur…');
+  if (!await loadPeer()) { onl('Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.'); return; }
+  code = cd; G = null; V = null; mode = 'online'; render();
+  let got = false;
+  peer = new Peer();
+  peer.on('open', () => {
+    hostConn = peer.connect(PFX + cd.toLowerCase(), { reliable: true });
+    hostConn.on('open', () => hostConn.send({ t: 'hello', id: me, name: myName() }));
+    hostConn.on('data', msg => {
+      if (!msg || typeof msg !== 'object') return;
+      got = true;
+      if (msg.t === 'st') {
+        lobby = msg.lobby || []; onl('');
+        if (!msg.V) { V = null; render(); showLobby(); }
+        else { V = msg.V; if (V.tLeft != null) localDeadline = Date.now() + V.tLeft; $('room').hidden = true; $('menu').hidden = true; render(); }
+      } else if (msg.t === 'full') { onl(msg.m || 'Otaq doludur'); closeNet(); mode = null; $('menu').hidden = false; }
+      else if (msg.t === 'err') toast(msg.m);
+    });
+    hostConn.on('close', () => { if (mode === 'online') { toast('Otaq sahibi ilə əlaqə kəsildi'); $('st').textContent = 'Əlaqə kəsildi — otaq sahibinin səhifəsi açıq olmalıdır'; } });
+    setTimeout(() => { if (!got && mode === 'online' && !isHost) { closeNet(); mode = null; $('menu').hidden = false; onl('Otaq tapılmadı və ya otaq sahibinin səhifəsi bağlıdır'); } }, 9000);
+  });
+  peer.on('error', e => { const t = e && e.type; closeNet(); mode = null; $('menu').hidden = false; onl(t === 'peer-unavailable' ? 'Bu kodla otaq tapılmadı (otaq sahibinin səhifəsi açıq olmalıdır)' : 'Bağlantı xətası: ' + (t || e)); });
+}
+$('mNew').onclick = createOnline;
+$('mJoin').onclick = () => joinOnline($('code').value);
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') joinOnline($('code').value); });
+$('startB').onclick = () => {
+  if (!isHost || lobby.length < 2) return;
+  const list = lobby.slice(0, 4).map(p => ({ id: p.id, name: p.name })).concat(BOTN.slice(0, 4 - lobby.length).map((n, i) => ({ id: 'bot' + i, name: n, bot: true })));
+  G = OK.newGame(list); OK.newRound(G); rackKey = null; $('room').hidden = true; after();
+};
+$('roomMenu').onclick = () => { $('room').hidden = true; $('close').hidden = true; closeNet(); mode = null; G = V = null; render(); $('menu').hidden = false; };
+function copy(t, el) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Kopyalandı'), () => { el.select && el.select(); toast('Kopyalamaq üçün Ctrl+C'); }); }
+$('copyL').onclick = () => copy($('link').value, $('link'));
+
+const q = new URLSearchParams(location.search).get('otaq');
+if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
+</script>
+<script src="../tnt.js"></script>
+</body>
+</html>

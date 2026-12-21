@@ -94,6 +94,15 @@ function cover(id) {
       <line x1="20" y1="200" x2="110" y2="150" stroke="#e9c48a" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="200" x2="40" y2="189" stroke="#1d1d1d" stroke-width="7" stroke-linecap="round"/>
       <g transform="translate(130 140)"><circle r="19" cy="4" fill="#0005"/><circle r="19" fill="#fff"/><circle r="6" cx="-7" cy="-8" fill="#fff" opacity=".7"/></g>${b}</svg>`;
   }
+  if (id === 'okey') {
+    const KC = ['#d18e00', '#1565c0', '#1f1f1f', '#c62828'];
+    const tile = (x, y, r, c, n, wild) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-27" y="-38" width="54" height="76" rx="8" fill="#0007" transform="translate(3 5)"/><rect x="-27" y="-38" width="54" height="76" rx="8" fill="${wild ? '#f7e4a6' : '#fdf8ea'}"/><rect x="-27" y="30" width="54" height="8" rx="4" fill="#d8c9a2"/>
+      <text y="6" font-size="${c < 0 ? 40 : 36}" text-anchor="middle" font-weight="800" fill="${c < 0 ? '#17694a' : KC[c]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${c < 0 ? '★' : n}</text>${c < 0 ? '' : `<circle cy="20" r="5" fill="${KC[c]}"/>`}${wild ? '<text y="33" font-size="8" text-anchor="middle" font-weight="800" fill="#7a5600" font-family="Arial">OKEY</text>' : ''}</g>`;
+    let rack = ''; [[0, 4], [0, 5], [0, 6], [1, 9], [3, 9], [2, 9]].forEach(([c, n], i) => { rack += tile(78 + i * 50 + (i > 2 ? 14 : 0), 214, 0, c, n); });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".35"><stop offset="0" stop-color="#1f8a5c"/><stop offset="1" stop-color="#0a3a26"/></radialGradient><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8692f"/><stop offset="1" stop-color="#5e3511"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <g opacity=".9">${tile(150, 92, -10, 3, 12)}${tile(212, 84, 4, 3, 13, true)}${tile(274, 96, 14, -1, 0)}</g>
+      <rect x="40" y="246" width="320" height="22" rx="6" fill="url(#${u}w)"/>${rack}</svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -146,7 +155,7 @@ async function vHome(el) {
   const order = [...((prof && prof.recent) || []), ...IDS].filter((v, i, a) => a.indexOf(v) === i);
   const t = (id, cls = '') => { const s = prof && stat(prof, id); return `<div class="tile ${cls}" data-play="${id}">${cover(id)}<div class="tname">${esc(G[id].name)}${s && s.played ? `<small>Səviyyə ${TNT.levelOf(s.xp)} · ${s.rating} reytinq</small>` : ''}</div></div>`; };
   let h = me ? '' : `<section class="hero"><div><h1>Dostlarla oyna, reytinqini qaldır!</h1>
-      <p>Şahmat, nərd, domino, şaşki, bilyard və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.</p>
+      <p>Şahmat, nərd, okey, domino, şaşki, bilyard və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.</p>
       <button class="btn big" data-auth="reg">Pulsuz qeydiyyat</button> <button class="btn ghost big" data-auth="login">Daxil ol</button></div>
       <div class="herocards">${['sahmat', 'nerd', 'bilyard'].map(id => `<div>${cover(id)}</div>`).join('')}</div></section>`;
   h += `<div class="sec"><h2>Yeniliklər</h2><button class="toggle" id="dark"><span>Qaranlıq rejim ${document.documentElement.classList.contains('dark') ? 'ON' : 'OFF'}</span><i></i></button></div>
@@ -413,7 +422,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
