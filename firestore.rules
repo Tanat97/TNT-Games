@@ -4,6 +4,7 @@ service cloud.firestore {
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
     function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function isAdmin() { return signed() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
 
     // Oyunçu profilləri: yalnız daxil olmuş oyunçular görür, hər kəs yalnız özünü dəyişir.
     match /users/{uid} {
@@ -53,6 +54,44 @@ service cloud.firestore {
         && request.resource.data.from == me()
         && get(/databases/$(db)/documents/friends/$(pairId(me(), request.resource.data.to))).data.status == 'accepted';
       allow delete: if signed() && (resource.data.to == me() || resource.data.from == me());
+    }
+
+    // Adminlər: yalnız Firebase konsolundan əlavə olunur
+    match /admins/{uid} {
+      allow get: if signed() && (me() == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // Sayt məzmunu (oyun adları, mətnlər, sıra): hamı oxuyur, yalnız admin dəyişir
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // E-poçt ünvanları: yalnız sahibi və admin görür
+    match /priv/{uid} {
+      allow read: if signed() && (me() == uid || isAdmin());
+      allow create, update: if signed() && me() == uid
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    // Oyun seansları (vaxt analitikası): oyunçu öz seansını yazır, yalnız admin oxuyur
+    match /plays/{id} {
+      allow read: if isAdmin();
+      allow create: if signed()
+        && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'g', 'mode', 'sec', 'solo', 'online', 'start', 'end'])
+        && request.resource.data.sec is int && request.resource.data.sec >= 0 && request.resource.data.sec <= 120
+        && request.resource.data.start == request.time;
+      allow update: if signed()
+        && resource.data.uid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sec', 'solo', 'online', 'mode', 'end'])
+        && request.resource.data.sec - resource.data.sec <= 120
+        && request.resource.data.sec >= resource.data.sec;
+      allow delete: if false;
     }
   }
 }

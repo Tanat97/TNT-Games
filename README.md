@@ -10,12 +10,23 @@ Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 
 - Profil: məlumatları, e-poçtu, şifrəni dəyişmək, profil şəkli əlavə etmək / dəyişmək.
 - Dostluq: nikneymlə axtarış, dostluq sorğusu, qəbul / rədd, onlayn status.
 - Oyuna dost dəvəti: oyunun öz dəvət linki ilə yanaşı, "Dosta dəvət et" düyməsi dosta platformada bildiriş göndərir.
+- Admin panel (`#/admin`, hesab menyusunda "⚙ Admin panel"):
+  - **Analitika:** oyunçu sayı, onlayn olanlar, oyun vaxtı, seanslar, ən çox oynanılan oyunlar, gündəlik dəqiqələr, saatlara görə aktivlik, top 5 oyunçu, yeni qeydiyyatlar.
+  - **İstifadəçilər:** hər oyunçunun hansı oyunda nə qədər vaxt keçirdiyi, tək və ya dostlarla daha çox oynadığı, son seansları.
+  - **Məzmun:** oyun adları, alt mətnlər, mürəkkəblik, müddət, nişan, örtük şəkli, gizlətmə; oyunların və ana səhifə bölmələrinin sırası sürüşdür-yapışdır ilə; bütün sayt mətnləri.
+
+## Admin əlavə etmək
+Firebase konsolu → Firestore → `admins` kolleksiyası → **Add document**: Document ID = oyunçunun UID-i (`users` kolleksiyasındakı sənədin adı), istənilən bir sahə (məs. `nick`). Admini silmək üçün həmin sənədi silin.
+
+## Oyun vaxtı necə hesablanır
+Oyun platformada açıq və tab görünən olduqca vaxt sayılır (hər dəqiqə yazılır). Bota qarşı və ya bir cihazda oyun **"tək"**, onlayn otaqda (dəvət linki ilə) oyun **"dostlarla"** sayılır. Seanslar `plays` kolleksiyasında, oyunçu üzrə cəmlər `users/{uid}.time` sahəsində saxlanılır.
 
 ## Quruluş
 | Fayl | Nə edir |
 |---|---|
 | `index.html` | Platformanın səhifəsi və dizaynı |
-| `app.js` | Qeydiyyat, profil, dostluq, dəvət, reytinq (Firebase) |
+| `app.js` | Qeydiyyat, profil, dostluq, dəvət, reytinq, oyun vaxtı, sayt məzmunu (Firebase) |
+| `admin.js`, `admin.css` | Admin panel: analitika, istifadəçilər, məzmun redaktoru |
 | `tnt.js` | Oyunlarla platforma arasında körpü (nəticə və otaq xəbərləri) |
 | `firebase-config.js` | Firebase layihəsinin veb açarı (gizli deyil) |
 | `firestore.rules` | Verilənlər bazasının təhlükəsizlik qaydaları (Firebase konsolunda dərc olunub) |

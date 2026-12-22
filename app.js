@@ -2,7 +2,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const G = TNT.GAMES, IDS = Object.keys(G).sort((a, b) => G[b].added - G[a].added);
+const G = TNT.GAMES, G0 = JSON.parse(JSON.stringify(TNT.GAMES)), ALL = Object.keys(G);
+let ORDER = ALL.slice().sort((a, b) => G[b].added - G[a].added), IDS = ORDER.slice();
 const START = 1000, K = 32, BOT_ELO = [900, 1200, 1500];
 
 firebase.initializeApp(window.TNT_FIREBASE);
@@ -21,12 +22,60 @@ let inviteQueue = null;   // friend uid to invite once a room is created
 let afterLogin = null;    // route to open after sign-in
 let unsubs = [];
 let registering = false; // profil sənədi yazılana qədər auth hadisəsini gözlət
+let isAdmin = false;      // admins/{uid} sənədi varsa
+let sess = null;          // açıq oyun seansı (vaxt hesablanması)
+
+/* ---------- sayt məzmunu (admin paneldən dəyişir: config/site) ---------- */
+const TEXT_DEF = {
+  brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
+  heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
+  navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
+  allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
+};
+const SECT_DEF = [
+  { id: 'hero', title: 'Giriş banneri (qonaqlar üçün)', on: true },
+  { id: 'news', title: 'Yeniliklər', on: true },
+  { id: 'replay', title: 'Yenidən oyna', on: true },
+  { id: 'top', title: 'Ən yaxşı oyunçular', on: true }
+];
+let TXT = Object.assign({}, TEXT_DEF), SECTS = SECT_DEF.map(x => Object.assign({}, x));
+const GAME_KEYS = ['name', 'desc', 'cx', 'min', 'pl', 'hidden', 'badge', 'img'];
+function applyConfig(c) {
+  c = c || {};
+  ALL.forEach(id => { GAME_KEYS.forEach(k => delete G[id][k]); Object.assign(G[id], G0[id], { hidden: false, badge: '', img: '' }); });
+  (c.games || []).forEach(x => { if (!G[x.id]) return; GAME_KEYS.forEach(k => { if (x[k] === undefined || x[k] === null) return; if ((k === 'name' || k === 'desc') && !String(x[k]).trim()) return; G[x.id][k] = x[k]; }); });
+  const ord = (c.games || []).map(x => x.id).filter(id => G[id]);
+  ORDER = [...ord, ...ALL.slice().sort((a, b) => G[b].added - G[a].added)].filter((v, i, a) => a.indexOf(v) === i);
+  IDS = ORDER.filter(id => !G[id].hidden);
+  TXT = Object.assign({}, TEXT_DEF);
+  Object.keys(c.text || {}).forEach(k => { if (k in TEXT_DEF && String(c.text[k]).trim()) TXT[k] = c.text[k]; });
+  const cs = (c.sections || []).filter(x => SECT_DEF.some(d => d.id === x.id));
+  SECTS = [...cs.map(x => Object.assign({}, SECT_DEF.find(d => d.id === x.id), x)), ...SECT_DEF.filter(d => !cs.some(x => x.id === d.id)).map(x => Object.assign({}, x))];
+  SECTS.forEach(x => { if (!String(x.title || '').trim()) x.title = SECT_DEF.find(d => d.id === x.id).title; });
+  const set = (sel, v) => { const e = $(sel); if (e) e.textContent = v; };
+  set('.logo b', TXT.brand); set('.logo small', TXT.brandSub); set('footer', TXT.footer);
+  document.title = TXT.title; $('#q').placeholder = TXT.search;
+  [['home', 'navHome'], ['oyunlar', 'navGames'], ['reytinq', 'navRating'], ['dostlar', 'navFriends']].forEach(([r, k]) => set(`nav a[data-r="${r}"]`, TXT[k]));
+  const pb = $('nav > a.btn'); if (pb && pb.firstChild) pb.firstChild.textContent = TXT.playBtn + ' ';
+}
+const sect = id => SECTS.find(x => x.id === id) || {};
+let cfgReady = new Promise(res => {
+  const t = setTimeout(res, 4000);
+  db.doc('config/site').onSnapshot(d => {
+    applyConfig(d.exists ? d.data() : {}); clearTimeout(t); res();
+    const r = location.hash.replace(/^#\/?/, '').split('/')[0];
+    if (!$('#boot').hidden || $('#player') || r === 'admin') return;
+    route();
+  }, e => { console.warn(e); clearTimeout(t); res(); });
+});
 
 /* ---------- helpers ---------- */
 const stat = (u, g) => { const s = (u && u.games && u.games[g]) || {}; return { xp: s.xp || 0, played: s.played || 0, wins: s.wins || 0, losses: s.losses || 0, draws: s.draws || 0, rating: s.rating || START }; };
 function totals(u) {
   const t = { xp: 0, played: 0, wins: 0, losses: 0, draws: 0, rating: 0, rated: 0 };
-  IDS.forEach(g => { const s = stat(u, g); t.xp += s.xp; t.played += s.played; t.wins += s.wins; t.losses += s.losses; t.draws += s.draws; if (s.played) { t.rating += s.rating; t.rated++; } });
+  ALL.forEach(g => { const s = stat(u, g); t.xp += s.xp; t.played += s.played; t.wins += s.wins; t.losses += s.losses; t.draws += s.draws; if (s.played) { t.rating += s.rating; t.rated++; } });
   t.rating = t.rated ? Math.round(t.rating / t.rated) : START; t.level = TNT.levelOf(t.xp / 2); return t;
 }
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -65,6 +114,7 @@ const errText = e => ({
 /* ---------- cover art ---------- */
 let uid0 = 0;
 function cover(id) {
+  if (G[id] && G[id].img) return `<img class="cimg" src="${esc(G[id].img)}" alt="">`;
   const u = 'c' + (uid0++), W = 400, H = 275;
   if (id === 'sahmat') {
     let sq = ''; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2) sq += `<rect x="${c * 50}" y="${r * 34.4}" width="50" height="34.4"/>`;
@@ -129,12 +179,12 @@ const ico = {
 function card(id) {
   const g = G[id], s = prof && stat(prof, id), fav = prof && (prof.favs || []).includes(id);
   return `<article class="card">
-    <div class="cover" data-play="${id}">${cover(id)}${s && s.played ? `<span class="lvlchip">Səviyyə ${TNT.levelOf(s.xp)}</span>` : ''}
+    <div class="cover" data-play="${id}">${cover(id)}${g.badge ? `<span class="gbadge">${esc(g.badge)}</span>` : ''}${s && s.played ? `<span class="lvlchip">Səviyyə ${TNT.levelOf(s.xp)}</span>` : ''}
       <div class="glass"><h3>${esc(g.name)}</h3><div class="meta">
         <span>${ico.bulb} Mürəkkəblik: ${g.cx}/5</span><span></span>
         <span>${ico.clock} ${g.min} dəq</span><span>${ico.ppl} ${g.pl}</span></div></div></div>
     <div class="body"><p>${esc(g.desc)}</p>
-      <div class="acts"><button class="btn" data-play="${id}">Oyna ${me ? ico.pin : ico.lock}</button>
+      <div class="acts"><button class="btn" data-play="${id}">${esc(TXT.playBtn)} ${me ? ico.pin : ico.lock}</button>
       <button class="fav${fav ? ' on' : ''}" data-fav="${id}" aria-label="Sevimlilərə əlavə et" aria-pressed="${!!fav}">${ico.heart}</button></div></div></article>`;
 }
 function board(rows, game) {
@@ -152,18 +202,23 @@ const needLogin = what => `<div class="panel empty">${ico.lock}<h2>${what} üç�
 async function vHome(el) {
   const q = $('#q').value.trim().toLowerCase();
   const list = IDS.filter(id => !q || G[id].name.toLowerCase().includes(q));
-  const order = [...((prof && prof.recent) || []), ...IDS].filter((v, i, a) => a.indexOf(v) === i);
+  const order = [...((prof && prof.recent) || []).filter(id => IDS.includes(id)), ...IDS].filter((v, i, a) => a.indexOf(v) === i);
   const t = (id, cls = '') => { const s = prof && stat(prof, id); return `<div class="tile ${cls}" data-play="${id}">${cover(id)}<div class="tname">${esc(G[id].name)}${s && s.played ? `<small>Səviyyə ${TNT.levelOf(s.xp)} · ${s.rating} reytinq</small>` : ''}</div></div>`; };
-  let h = me ? '' : `<section class="hero"><div><h1>Dostlarla oyna, reytinqini qaldır!</h1>
-      <p>Şahmat, nərd, okey, domino, şaşki, bilyard və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.</p>
-      <button class="btn big" data-auth="reg">Pulsuz qeydiyyat</button> <button class="btn ghost big" data-auth="login">Daxil ol</button></div>
-      <div class="herocards">${['sahmat', 'nerd', 'bilyard'].map(id => `<div>${cover(id)}</div>`).join('')}</div></section>`;
-  h += `<div class="sec"><h2>Yeniliklər</h2><button class="toggle" id="dark"><span>Qaranlıq rejim ${document.documentElement.classList.contains('dark') ? 'ON' : 'OFF'}</span><i></i></button></div>
-    <div class="cards">${list.map(card).join('') || '<div class="empty">Bu adda oyun tapılmadı.</div>'}</div>
-    <div class="sec mt"><h2>${prof && prof.recent && prof.recent.length ? 'Yenidən oyna' : 'Hamısını sına'}</h2></div>
-    <div class="mosaic">${t(order[0], 'big')}${t(order[1])}${t(order[2])}<div class="split">${t(order[3])}${t(order[4])}</div></div>
-    <div class="sec mt"><h2>Ən yaxşı oyunçular</h2><a href="#/reytinq" class="btn ghost">Bütün reytinq</a></div><div class="panel" id="topP"><div class="empty">Yüklənir…</div></div>`;
+  const S = {
+    hero: () => me ? '' : `<section class="hero"><div><h1>${esc(TXT.heroTitle)}</h1>
+      <p>${esc(TXT.heroText)}</p>
+      <button class="btn big" data-auth="reg">${esc(TXT.heroBtn)}</button> <button class="btn ghost big" data-auth="login">Daxil ol</button></div>
+      <div class="herocards">${IDS.slice(0, 3).map(id => `<div>${cover(id)}</div>`).join('')}</div></section>`,
+    news: () => `<div class="sec"><h2>${esc(sect('news').title)}</h2><button class="toggle" id="dark"><span>Qaranlıq rejim ${document.documentElement.classList.contains('dark') ? 'ON' : 'OFF'}</span><i></i></button></div>
+      <div class="cards">${list.map(card).join('') || '<div class="empty">Bu adda oyun tapılmadı.</div>'}</div>`,
+    replay: () => order.length ? `<div class="sec mt"><h2>${prof && prof.recent && prof.recent.length ? esc(sect('replay').title) : 'Hamısını sına'}</h2></div>
+      <div class="mosaic">${order[0] ? t(order[0], 'big') : ''}${order.slice(1, 3).map(id => t(id)).join('')}${order.length > 3 ? `<div class="split">${order.slice(3, 5).map(id => t(id)).join('')}</div>` : ''}</div>` : '',
+    top: () => `<div class="sec mt"><h2>${esc(sect('top').title)}</h2><a href="#/reytinq" class="btn ghost">Bütün reytinq</a></div><div class="panel" id="topP"><div class="empty">Yüklənir…</div></div>`
+  };
+  let h = SECTS.filter(x => x.on !== false).map(x => S[x.id]()).join('');
+  if (!SECTS.find(x => x.id === 'news' && x.on !== false)) h += `<div class="sec mt"><span></span><button class="toggle" id="dark"><span>Qaranlıq rejim ${document.documentElement.classList.contains('dark') ? 'ON' : 'OFF'}</span><i></i></button></div>`;
   el.innerHTML = h;
+  if (!$('#topP')) return;
   if (!me) { $('#topP').innerHTML = '<div class="empty">Reytinqi görmək üçün daxil olun.</div>'; return; }
   const snap = await db.collection('users').orderBy('totalXp', 'desc').limit(5).get();
   const rows = snap.docs.map(d => Object.assign({ uid: d.id }, d.data())).filter(u => u.totalXp > 0);
@@ -172,8 +227,8 @@ async function vHome(el) {
 function vGames(el) {
   const q = $('#q').value.trim().toLowerCase(), favs = (prof && prof.favs) || [];
   const list = IDS.filter(id => !q || G[id].name.toLowerCase().includes(q));
-  el.innerHTML = `<div class="sec"><h2>Bütün oyunlar</h2><span class="muted">${IDS.length} oyun</span></div>
-    ${favs.length ? `<h3>Sevimlilər</h3><div class="cards" style="margin-bottom:30px">${favs.map(card).join('')}</div><h3>Hamısı</h3>` : ''}
+  el.innerHTML = `<div class="sec"><h2>${esc(TXT.allGames)}</h2><span class="muted">${IDS.length} oyun</span></div>
+    ${favs.filter(id => IDS.includes(id)).length ? `<h3>Sevimlilər</h3><div class="cards" style="margin-bottom:30px">${favs.filter(id => IDS.includes(id)).map(card).join('')}</div><h3>Hamısı</h3>` : ''}
     <div class="cards">${list.map(card).join('') || '<div class="empty">Bu adda oyun tapılmadı.</div>'}</div>`;
 }
 let rTab = 'all';
@@ -188,7 +243,7 @@ async function vRating(el) {
   if ($('#rP')) $('#rP').innerHTML = rows.length ? board(rows, rTab === 'all' ? null : rTab) : '<div class="empty">Bu oyunda hələ nəticə yoxdur.</div>';
 }
 function levels(u) {
-  return `<div class="glvl">${IDS.map(id => { const s = stat(u, id), L = TNT.levelOf(s.xp), a = TNT.xpFor(L), b = TNT.xpFor(L + 1);
+  return `<div class="glvl">${ORDER.filter(id => !G[id].hidden || stat(u, id).played).map(id => { const s = stat(u, id), L = TNT.levelOf(s.xp), a = TNT.xpFor(L), b = TNT.xpFor(L + 1);
     return `<div class="panel gl"><div class="mini">${cover(id)}</div><div class="x"><div class="row"><h4>${esc(G[id].name)}</h4><span class="badge">★ ${L}</span></div>
       <div class="bar"><i style="width:${pct(s.xp - a, b - a)}%"></i></div>
       <div class="row"><span>${s.xp - a}/${b - a} XP · ${TNT.rankOf(L)}</span><span>${s.rating} reytinq</span></div>
@@ -301,7 +356,7 @@ async function searchPeople() {
 /* ---------- player ---------- */
 function openPlayer(id, suffix) {
   room = null;
-  TNT_track(id);
+  TNT_track(id); startSession(id, suffix);
   const s = stat(prof, id), el = document.createElement('div'); el.className = 'player'; el.id = 'player';
   el.innerHTML = `<div class="pbar"><a class="btn ghost xs" href="#/">← Geri</a><span class="t">${esc(G[id].name)}</span>
     <button class="btn xs" id="pInv">👥 Dosta dəvət et</button>
@@ -309,12 +364,40 @@ function openPlayer(id, suffix) {
     <iframe src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
   document.body.appendChild(el); document.body.classList.add('playing');
 }
-function closePlayer() { const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
+function closePlayer() { endSession(); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
 function TNT_track(id) {
   if (!prof) return;
   const recent = [id, ...(prof.recent || []).filter(x => x !== id)].slice(0, 6);
   prof.recent = recent; db.doc('users/' + me.uid).update({ recent }).catch(() => {});
 }
+/* ---------- oyun vaxtı: plays/{id} + users.time.<oyun>.{solo,online} ----------
+   solo = tək (bota qarşı və ya bir cihazda), online = dostlarla onlayn otaqda */
+function startSession(g, suffix) {
+  endSession(); if (!me) return;
+  sess = { g, ref: db.collection('plays').doc(), mode: suffix ? 'online' : 'solo', acc: 0, last: Date.now(), vis: !document.hidden, created: false };
+  sess.iv = setInterval(() => flushSession(false), 60000);
+}
+function accum() {
+  if (!sess) return; const now = Date.now();
+  if (sess.vis) sess.acc += Math.min(now - sess.last, 90000) / 1000;
+  sess.last = now; sess.vis = !document.hidden;
+}
+function flushSession(final) {
+  const s = sess; if (!s || !me) return; accum();
+  const sec = Math.min(120, Math.floor(s.acc)); s.acc -= sec;
+  if (!s.created && sec < (final ? 5 : 1)) return;
+  const m = s.mode, ur = db.doc('users/' + me.uid);
+  if (!s.created) {
+    s.created = true;
+    s.ref.set({ uid: me.uid, g: s.g, mode: m, sec, solo: m === 'solo' ? sec : 0, online: m === 'online' ? sec : 0, start: FV.serverTimestamp(), end: FV.serverTimestamp() }).catch(e => console.warn(e));
+    ur.update({ ['time.' + s.g + '.n']: FV.increment(1) }).catch(() => {});
+  } else if (sec > 0) s.ref.update({ sec: FV.increment(sec), [m]: FV.increment(sec), mode: m, end: FV.serverTimestamp() }).catch(e => console.warn(e));
+  if (sec > 0) ur.update({ ['time.' + s.g + '.' + m]: FV.increment(sec), timeTotal: FV.increment(sec) }).catch(() => {});
+}
+function endSession() { if (!sess) return; flushSession(true); clearInterval(sess.iv); sess = null; }
+document.addEventListener('visibilitychange', () => { accum(); if (document.hidden) flushSession(false); });
+addEventListener('pagehide', () => flushSession(false));
+
 function platformLink(game, suffix) { return location.origin + location.pathname + '#/oyna/' + game + (suffix ? '/' + encodeURIComponent(suffix) : ''); }
 
 async function openInviteModal(preselect) {
@@ -348,7 +431,7 @@ async function sendInvite(to) {
 }
 
 /* ---------- modal ---------- */
-function modal(html) { $('#mBox').innerHTML = `<button type="button" class="x" data-close aria-label="Bağla">×</button>` + html; delete $('#mBox').dataset.pre; $('#modal').classList.add('on'); }
+function modal(html) { $('#mBox').classList.remove('xwide'); $('#mBox').innerHTML = `<button type="button" class="x" data-close aria-label="Bağla">×</button>` + html; delete $('#mBox').dataset.pre; $('#modal').classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); }
 
 /* ---------- auth ---------- */
@@ -428,6 +511,8 @@ async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
   prof = d.exists ? d.data() : null; if (prof) people[u.uid] = Object.assign({ uid: u.uid }, prof);
   syncNames();
+  const a = await db.doc('admins/' + u.uid).get().catch(() => null); isAdmin = !!(a && a.exists);
+  if (prof && u.email) db.doc('priv/' + u.uid).set({ email: u.email }, { merge: true }).catch(() => {});
 }
 
 /* ---------- live listeners: friends, invites, presence ---------- */
@@ -496,9 +581,10 @@ async function onResult(d) {
 }
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
-  if (e.data.type === 'tnt-result') onResult(e.data);
+  if (e.data.type === 'tnt-result') { onResult(e.data); if (sess && e.data.mode === 'online') sess.mode = 'online'; }
   if (e.data.type === 'tnt-room' && $('#player')) {
     room = { game: e.data.game, suffix: e.data.suffix };
+    if (sess) { accum(); flushSession(false); sess.mode = 'online'; }
     $('#pInv').classList.add('ready');
     if (inviteQueue) sendInvite(inviteQueue);
   }
@@ -510,13 +596,14 @@ function route() {
   document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === (r || 'home')));
   if (r === 'oyna' && G[parts[1]]) {
     if (!me) { afterLogin = location.hash; closePlayer(); renderView('home'); openAuth('reg'); toast('Oynamaq üçün daxil olun', 'Qeydiyyat pulsuzdur.'); return; }
+    if (G[parts[1]].hidden && !isAdmin) { toast('Bu oyun müvəqqəti əlçatan deyil'); location.hash = '#/'; return; }
     if ($('#player') && $('#player').dataset.h === location.hash) return;
     closePlayer(); openPlayer(parts[1], parts[2] ? decodeURIComponent(parts[2]) : ''); $('#player').dataset.h = location.hash; return;
   }
   closePlayer(); renderView(r, parts[1]);
 }
 function renderView(r, arg) {
-  const el = $('#view'), v = { '': vHome, home: vHome, oyunlar: vGames, reytinq: vRating, profil: vProfile, dostlar: vFriends, u: vUser }[r || ''] || vHome;
+  const el = $('#view'), v = { '': vHome, home: vHome, oyunlar: vGames, reytinq: vRating, profil: vProfile, dostlar: vFriends, u: vUser, admin: window.vAdmin }[r || ''] || vHome;
   Promise.resolve(v(el, arg)).catch(e => { el.innerHTML = `<div class="panel empty">Xəta: ${esc(errText(e))}</div>`; console.error(e); });
   renderAcct();
 }
@@ -527,7 +614,7 @@ function renderAcct() {
   const t = totals(prof);
   a.innerHTML = `<button class="avbtn" id="avb" aria-label="Hesab menyusu">${avatar(Object.assign({}, prof, { lastSeen: { toMillis: () => Date.now() } }))}</button>
     <div class="menu" id="menu"><div class="who"><b>${esc(fullName(prof))}</b><small>@${esc(prof.nick)} · Səviyyə ${t.level} · ${t.rating} reytinq</small></div>
-    <a href="#/profil">Profilim</a><a href="#/dostlar">Dostlar</a><a href="#/reytinq">Reytinq</a><button id="out">Çıxış</button></div>`;
+    ${isAdmin ? '<a href="#/admin" class="adm">⚙ Admin panel</a>' : ''}<a href="#/profil">Profilim</a><a href="#/dostlar">Dostlar</a><a href="#/reytinq">Reytinq</a><button id="out">Çıxış</button></div>`;
 }
 
 /* ---------- events ---------- */
@@ -582,7 +669,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'bell') return openBell();
   if (t.id === 'dark') { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('tnt.dark', d ? '1' : ''); return route(); }
   if (t.id === 'avb') return $('#menu').classList.toggle('on');
-  if (t.id === 'out') { await auth.signOut(); toast('Hesabdan çıxdınız'); location.hash = '#/'; }
+  if (t.id === 'out') { endSession(); await auth.signOut(); toast('Hesabdan çıxdınız'); location.hash = '#/'; }
 });
 $('#q').addEventListener('input', () => { const r = location.hash.replace(/^#\/?/, '').split('/')[0]; if (r !== 'oyunlar' && r !== '') location.hash = '#/'; else route(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#auth').classList.remove('on'); closeModal(); } });
@@ -590,8 +677,9 @@ addEventListener('hashchange', route);
 if (localStorage.getItem('tnt.dark')) document.documentElement.classList.add('dark');
 
 auth.onAuthStateChanged(async u => {
-  me = u; prof = null;
+  me = u; prof = null; isAdmin = false;
   if (u && registering) return;
+  await cfgReady;
   if (u) { try { await loadProfile(u); } catch (e) { console.error(e); } }
   listen(); $('#boot').hidden = true;
   if (u && afterLogin) { const h = afterLogin; afterLogin = null; if (location.hash !== h) { location.hash = h; return; } }
