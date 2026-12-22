@@ -114,6 +114,7 @@ ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
   .pl{padding:5px 8px;gap:6px}.cnt{font-size:16px}.chip{width:20px;height:20px}
   h1{font-size:38px}.card{padding:20px}
 }
+@media(max-width:560px){#tools{gap:6px}#tools .btn{padding:0 11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.pc svg{transition:none}}
 </style>
 </head>
@@ -576,9 +577,9 @@ function toMenu(note){botTok++;leaveQuiet();mode=null;G=null;sel=-1;animating=fa
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 let menuArm=0,resArm=0;
 $('#bMenu').onclick=()=>{const b=$('#bMenu');if(menuArm||!G||G.over||mode==='bot'&&!G.hist.length){clearTimeout(menuArm);menuArm=0;b.textContent='Menyu';toMenu();return}
-  b.textContent='Çıxmaq? Yenə bas';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
+  b.textContent='Çıxırsınız? Yenə basın';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
 $('#bResign').onclick=()=>{const b=$('#bResign');if(!G||G.over||me===0)return;
-  if(!resArm){b.textContent='Əminsiniz? Yenə bas';resArm=setTimeout(()=>{resArm=0;b.textContent='Təslim ol'},3000);return}
+  if(!resArm){b.textContent='Əminsiniz? Yenə basın';resArm=setTimeout(()=>{resArm=0;b.textContent='Təslim ol'},3000);return}
   clearTimeout(resArm);resArm=0;b.textContent='Təslim ol';botTok++;
   if(online&&!isHost){sendAct({k:'resign'});return}
   G=Object.assign({},G,{over:{w:-me,why:'resign'},v:G.v+1});if(online)commit();render();showEnd()};
@@ -719,6 +720,6 @@ $('#bCopy').onclick=()=>{const url=location.href.split('#')[0]+'#'+roomCode,b=$(
   navigator.clipboard.writeText(url).then(()=>{b.textContent='Link kopyalandı'},()=>{b.textContent=url})};
 addEventListener('resize',()=>{if(G&&!animating)render()});
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

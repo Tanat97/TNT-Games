@@ -139,7 +139,7 @@ details ul,details ol{margin:6px 0 0;padding-left:20px}
     <li>7 kartdan ən güclü 5 kartlıq kombinasiya udur. Hamı pas deyibsə, qalan oyunçu potu kart açmadan götürür.</li>
     <li><b>Pas</b> — əldən çıxırsınız. <b>Gözlə</b> — mərc yoxdursa, növbəni ötürürsünüz. <b>Bərabərləşdir</b> — rəqibin mərcini qoyursunuz. <b>Artır</b> — mərci qaldırırsınız, limit yoxdur.</li>
     <li>Blayndlar (məcburi mərclər) 10/20-dən başlayır və hər 8 əldən bir qalxır.</li>
-    <li>Fişi bitən oyundan çıxır. Sona qalan qələbə, digərləri məğlubiyyət qazanır.</li>
+    <li>Fişi bitən oyundan çıxır. Sona qalan qalib gəlir, digərləri məğlub sayılır.</li>
     <li>Botlara qarşı vaxt limiti yoxdur. Onlayn oyunda hər gedişə 60 saniyə verilir. Əlaqəsi 90 saniyədən çox kəsilən oyunçu oyundan çıxır.</li>
   </ul></details>
   <details><summary>Kombinasiyalar (güclüdən zəifə)</summary><ol>
@@ -169,7 +169,7 @@ details ul,details ol{margin:6px 0 0;padding-left:20px}
 </div></div>
 <div id="toast" role="status"></div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -316,7 +316,7 @@ function render() {
   if (!V) { $('seats').innerHTML = $('board').innerHTML = $('pot').innerHTML = $('info').textContent = ''; seats = []; seatKey = ''; $('btns').hidden = $('rz').hidden = $('nextB').hidden = true; $('st').textContent = mode === 'online' ? '' : 'Oyun rejimini seçin'; return; }
   build();
   const P = V.players, n = P.length, me = P[V.mi], fresh = !drawn || drawn.hand !== V.hand;
-  $('info').innerHTML = `${V.hand}-ci əl<br>Blayndlar ${V.sbv}/${V.bbv}`;
+  $('info').innerHTML = `${TNT.ord(V.hand)} əl<br>Blayndlar ${V.sbv}/${V.bbv}`;
   if (fresh) { seats.forEach(s => s.cs.forEach(c => setCard(c, null))); [...$('board').children].forEach(s => setCard(s.firstChild, null)); }
   // mərclər pota yığılır
   if (drawn && !fresh) P.forEach((p, i) => { if (drawn.players[i].bet > 0 && !p.bet) fly(seats[i].bet, $('pot')); });
@@ -325,7 +325,7 @@ function render() {
   const inn = P.map((p, i) => i).filter(i => P[i].dealt), order = i => { const a = inn.indexOf(i), d = inn.findIndex(j => j === V.dealer); return (a - d - 1 + inn.length * 2) % inn.length; };
   P.forEach((p, i) => {
     const s = seats[i];
-    s.nm.textContent = p.name + (i === V.mi ? ' (siz)' : ''); s.ch.textContent = p.out ? p.place + '-ci yer' : fmt(p.chips);
+    s.nm.textContent = p.name + (i === V.mi ? ' (siz)' : ''); s.ch.textContent = p.out ? TNT.ord(p.place) + ' yer' : fmt(p.chips);
     s.act.textContent = p.off && !p.out ? 'Əlaqə yoxdur' : wins.has(i) ? '+' + fmt(res.wins.filter(w => w.i === i)[0].amt) : p.act;
     s.el.classList.toggle('turn', V.phase === 'bet' && V.turn === i); s.el.classList.toggle('fold', p.folded); s.el.classList.toggle('won', wins.has(i));
     s.el.classList.toggle('out', p.out && V.phase !== 'show'); s.dl.hidden = V.dealer !== i;
@@ -364,7 +364,7 @@ function render() {
   drawn = { seq: V.seq, hand: V.hand, phase: V.phase, players: P.map(p => ({ bet: p.bet })) };
   tick(); outcome();
 }
-function showRaise() { if (V && V.L) $('bR').innerHTML = !V.L.raise ? 'Artır<small>Raise</small>' : raiseTo >= V.L.max ? `Hamısı ${fmt(V.L.max)}<small>All-in</small>` : V.cur ? `${fmt(raiseTo)}-ə artır<small>Raise</small>` : `Mərc ${fmt(raiseTo)}<small>Bet</small>`; }
+function showRaise() { if (V && V.L) $('bR').innerHTML = !V.L.raise ? 'Artır<small>Raise</small>' : raiseTo >= V.L.max ? `Hamısı ${fmt(V.L.max)}<small>All-in</small>` : V.cur ? `${TNT.dat(raiseTo, fmt(raiseTo))} artır<small>Raise</small>` : `Mərc ${fmt(raiseTo)}<small>Bet</small>`; }
 function tick() {
   if (!V) return;
   seats.forEach((s, i) => {
@@ -380,14 +380,14 @@ function outcome() {
   const me = V.players[V.mi]; if (!me) return;
   if (V.phase === 'over') {
     report(me.place === 1 ? 'win' : 'loss');
-    $('winT').textContent = me.place === 1 ? 'Qələbə!' : `${me.place}-ci yer`;
+    $('winT').textContent = me.place === 1 ? 'Qələbə!' : `${TNT.ord(me.place)} yer`;
     $('winP').textContent = me.place === 1 ? 'Rəqiblərin bütün fişləri sizdədir.' : V.players.length + ' oyunçu arasında.';
     $('winS').innerHTML = V.players.map((p, i) => ({ p, i })).sort((a, b) => a.p.place - b.p.place).map(({ p, i }) => `<div>${p.place}. ${esc(p.name)}${i === V.mi ? ' (siz)' : ''}<em>${p.out ? 'fişi bitdi' : fmt(p.chips) + ' fiş'}</em></div>`).join('');
     $('again').hidden = !lead(); if (!lead()) $('winP').textContent += ' Yeni oyunu otaq sahibi başladacaq.';
     $('menu').hidden = true; $('win').hidden = false;
   } else {
     $('win').hidden = true;
-    if (me.out && V.phase !== 'show') { report('loss'); $('st').textContent = `Siz ${me.place}-ci yeri tutdunuz. Oyunu izləyirsiniz.`; }
+    if (me.out && V.phase !== 'show') { report('loss'); $('st').textContent = `Siz ${TNT.ord(me.place)} yeri tutdunuz. Oyunu izləyirsiniz.`; }
   }
 }
 /* Yarımçıq oyunu tərk etmək məğlubiyyətdir */
@@ -569,6 +569,6 @@ $('copyL').onclick = () => { const l = $('link'); (navigator.clipboard ? navigat
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

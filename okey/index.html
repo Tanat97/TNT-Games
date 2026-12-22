@@ -143,7 +143,7 @@ table.sc tr.lead td{color:var(--acc)}
 </div>
 <div id="rackW" hidden><div id="rack" aria-label="İstaka"></div></div>
 <footer id="foot" hidden>
-  <button id="sortS" title="Daşları seriya və qruplara düz">Seri düz</button>
+  <button id="sortS" title="Daşları seriya və qruplara düz">Seriya düz</button>
   <button id="sortP" title="Daşları cütlərə düz">Cüt düz</button>
   <button id="showB" hidden>Göstərgəni göstər</button>
   <button id="discB" class="pri" disabled>Daşı at</button>
@@ -162,15 +162,15 @@ table.sc tr.lead td{color:var(--acc)}
     <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" aria-label="Otaq kodu"><button id="mJoin" style="flex:0 0 auto">Qoşul</button></div>
     <div id="onl"></div>
     <details><summary>Qaydalar</summary><ul>
-      <li><b>Daşlar:</b> 4 rəng (sarı, mavi, qara, qırmızı), hər rəngdə 1–13, hər daşdan iki dənə, üstəgəl 2 <b>sahte okey</b> — cəmi 106 daş.</li>
-      <li><b>Göstərgə və okey:</b> ortada bir daş açılır. Onunla eyni rəngdə, bir böyük rəqəm <b>okey</b>dir (13-dən sonra 1). Okey istənilən daşın yerini tutur. Sahte okey isə okeyin özünü (həmin rəng və rəqəmi) əvəz edir.</li>
+      <li><b>Daşlar:</b> 4 rəng (sarı, mavi, qara, qırmızı), hər rəngdə 1–13, hər daşdan iki dənə, əlavə olaraq 2 <b>saxta okey</b> — cəmi 106 daş.</li>
+      <li><b>Göstərgə və okey:</b> ortada bir daş açılır. Onunla eyni rəngdə, bir böyük rəqəm <b>okey</b>dir (13-dən sonra 1). Okey istənilən daşın yerini tutur. Saxta okey isə okeyin özünü (həmin rəng və rəqəmi) əvəz edir.</li>
       <li><b>Paylama:</b> 4 oyunçu. Başlayan oyunçuya 15, digərlərinə 14 daş paylanır. Başlayan oyunçu daş çəkmədən birini atır.</li>
       <li><b>Gediş:</b> ortadan daş çəkin və ya soldakı oyunçunun son atdığı daşı götürün, sonra bir daşı sağ küncə atın. Növbə sağdakı oyunçuya keçir.</li>
       <li><b>Seriya:</b> eyni rəngdə ardıcıl ən azı 3 daş (12‑13‑1 olar, 13‑1‑2 olmaz). <b>Qrup:</b> eyni rəqəmli, fərqli rəngli 3 və ya 4 daş.</li>
-      <li><b>Bitirmək:</b> 15 daşınız varkən 14-ü tam dəstlərdən və ya <b>7 cütdən</b> (eyni rəng və rəqəm) ibarətdirsə, 15-ci daşı seçib «Bitir» basın.</li>
+      <li><b>Bitirmək:</b> 15 daşınız olanda 14-ü tam dəstlərdən və ya <b>7 cütdən</b> (eyni rəng və rəqəm) ibarətdirsə, 15-ci daşı seçib «Bitir» basın.</li>
       <li><b>Hesab:</b> hər kəs 20 xalla başlayır. Əli bitirən qalanlardan 2 xal düşür; okey ataraq bitirsə və ya cütlərlə bitirsə — 4, cütlərlə okey ataraq — 8. İlk növbənizdə göstərgənin eynisi sizdədirsə, «Göstərgəni göstər» ilə digərlərindən 1 xal düşürsünüz.</li>
       <li>Ortada daş qalmayanda əl heç-heçə bitir. Kiminsə xalı 0-a çatanda oyun bitir, ən çox xalı qalan qalib gəlir.</li>
-      <li><b>İdarə:</b> daşı sürüşdürüb istakada yerini dəyişin, sağ aşağı küncə ataraq atın, ortaya ataraq bitirin. Və ya daşı seçib düymələrdən istifadə edin.</li>
+      <li><b>İdarə:</b> daşı sürüşdürüb istakada yerini dəyişin, atmaq üçün sağ aşağı küncə, əli bitirmək üçün ortaya buraxın. Və ya daşı seçib düymələrdən istifadə edin.</li>
     </ul></details>
     <button id="close" hidden>Oyuna qayıt</button>
   </div>
@@ -199,7 +199,7 @@ table.sc tr.lead td{color:var(--acc)}
 </div>
 <div id="toast" role="status"></div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -215,7 +215,7 @@ const LVLN = ['Asan', 'Orta', 'Çətin'];
 function tileHTML(t, ok, cls = '', attrs = '', tag = 'div') {
   if (!t) return '';
   const lab = OK.name(t, ok);
-  if (t.f) return `<${tag} class="t fk ${cls}" data-id="${t.id}" aria-label="${lab}" ${attrs}>★<i>sahte</i></${tag}>`;
+  if (t.f) return `<${tag} class="t fk ${cls}" data-id="${t.id}" aria-label="${lab}" ${attrs}>★<i>saxta</i></${tag}>`;
   const w = ok && OK.isWild(t, ok) ? ' wild' : '';
   return `<${tag} class="t c${t.c}${w} ${cls}" data-id="${t.id}" aria-label="${lab}" ${attrs}>${t.n}<i></i></${tag}>`;
 }
@@ -611,6 +611,6 @@ $('copyL').onclick = () => copy($('link').value, $('link'));
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

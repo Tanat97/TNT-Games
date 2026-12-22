@@ -279,7 +279,7 @@ function newRound(G) {
   let t; for (;;) { t = G.deck.shift(); if (isNum(t)) break; G.deck.push(t); shuffle(G.deck); }
   G.pile.push(t); G.color = t.c;
   G.dealer = (G.dealer + 1) % n; G.turn = (G.dealer + 1) % n; G.phase = 'play';
-  G.msg = `${G.round}-ci raund başladı`; G.seq++;
+  G.msg = `${TNT.ord(G.round)} raund başladı`; G.seq++;
 }
 function apply(G, pid, a) {
   if (!G || G.phase !== 'play') return 'Raund bitib';
@@ -595,6 +595,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { $('pick').hidden = 
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

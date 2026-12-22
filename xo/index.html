@@ -112,7 +112,7 @@ dialog h2{font-size:24px;font-weight:900;line-height:1.15}
 <dialog id="dRoom"><form method="dialog"><h2>Dostunuzu gözləyirik</h2><p>Yuxarıdakı “Dosta dəvət et” ilə çağırın, linki göndərin və ya bu kodu deyin. Səhifəniz açıq qalmalıdır.</p><div id="rc"></div><div class="row"><button type="button" id="cpC">Kodu kopyala</button><button type="button" id="cpL">Linki kopyala</button></div><button type="button" id="rX">Otağı bağla</button></form></dialog>
 <dialog id="dEnd"><form method="dialog"><h2 id="eT"></h2><p id="eP"></p><button type="button" class="pri" id="again">Yenidən oyna</button><button type="button" id="eM">Menyu</button></form></dialog>
 <dialog id="dAsk"><form method="dialog"><h2>Oyundan çıxırsınız?</h2><p>Oyun yarımçıqdır, çıxsanız məğlubiyyət yazılacaq.</p><div class="row"><button class="pri">Oyuna qayıt</button><button type="button" id="qY">Çıx</button></div></form></dialog>
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -334,7 +334,7 @@ $('eM').onclick = quit;
 $('back').onclick = () => S && S.phase !== 'over' && S.mv ? $('dAsk').showModal() : quit();
 $('qY').onclick = () => { if (S && S.phase !== 'over') report('loss'); quit(); };
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 <script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
 </body>
 </html>

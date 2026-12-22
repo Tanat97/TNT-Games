@@ -429,7 +429,7 @@ const mini = (n, on) => { const P = { 1: [[36, 36, 5]], 2: [[2, 36, 6], [78, 36,
 $('cnt').innerHTML = [1, 2, 4].map(n => `<button data-v="${n}">${mini(n)}<span>${n} zər</span></button>`).join('');
 const showCnt = () => [...$('cnt').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === cnt)); showCnt();
 $('cnt').onclick = e => { const b = e.target.closest('button'); if (b) { cnt = +b.dataset.v; LS('zer-cnt', cnt); showCnt(); } };
-const sndT = () => { $('snd').textContent = sound ? 'Səs: var' : 'Səs: yox'; }; sndT();
+const sndT = () => { $('snd').textContent = sound ? 'Səs: açıq' : 'Səs: bağlı'; }; sndT();
 $('snd').onclick = () => { sound = 1 - sound; LS('zer-sound', sound); sndT(); };
 $('rul').onclick = () => $('dRul').showModal();
 $('goBot').onclick = () => { closeNet(); err(); mode = 'bot'; my = 0; S = fresh([myName(), 'Bot']); arm(); render(); $('go').focus({ preventScroll: true }); };
@@ -444,7 +444,7 @@ $('eM').onclick = quit;
 $('back').onclick = () => S && S.phase !== 'over' && S.mv ? $('dAsk').showModal() : quit();
 $('qY').onclick = () => { if (S && S.phase !== 'over') report('loss'); quit(); };
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 <script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
 </body>
 </html>

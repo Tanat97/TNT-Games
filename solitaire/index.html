@@ -159,7 +159,7 @@ function draw() {
     const n = Math.min(L.n, S.stock.length);
     for (let k = 0; k < n; k++) { const id = S.stock.pop(); S.up[id] = true; S.waste.push(id); }
   } else if (S.waste.length) {
-    if (S.passes >= L.p) { toast('Dövr limiti bitdi: kolodanı daha çevirmək olmaz.'); return; }
+    if (S.passes >= L.p) { toast('Dövr limiti bitdi: dəstəni daha çevirmək olmaz.'); return; }
     save();
     S.stock = S.waste.reverse(); S.waste = [];
     S.stock.forEach(id => { S.up[id] = false; });
@@ -308,7 +308,7 @@ function hint() {
   clearHint();
   const h = findHint();
   if (!h) { toast('Mümkün gediş qalmadı. Yeni oyuna başlayın.'); return; }
-  if (h.stock) { const t = S.stock[S.stock.length - 1]; (t !== undefined ? els[t] : slots.stock).classList.add('hint'); if (t === undefined) toast('Kolodanı çevirin.'); }
+  if (h.stock) { const t = S.stock[S.stock.length - 1]; (t !== undefined ? els[t] : slots.stock).classList.add('hint'); if (t === undefined) toast('Dəstəni çevirin.'); }
   else {
     h.ids.forEach(id => els[id].classList.add('hint'));
     const p = pileOf(h.dst), t = p[p.length - 1];
@@ -414,6 +414,6 @@ if (saved && !saved.won && Array.isArray(saved.tab) && saved.tab.length === 7 &&
   newGame(LV[lv] ? lv : 0);
 }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

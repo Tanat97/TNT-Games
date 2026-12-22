@@ -95,7 +95,7 @@ details ul{margin:0 0 12px;padding-left:18px;color:#ddcfec;font-size:15px}detail
 
 <div class="ov" id="menu"><div class="panel">
   <h1>Ludo</h1>
-  <p>6 at, fişkanı çıxar, rəqibləri həyətə qaytar və bütün fişkalarını hamıdan əvvəl evə çatdır.</p>
+  <p>6 atın, fişkanı çıxarın, rəqibləri həyətə qaytarın və bütün fişkalarınızı hamıdan əvvəl evə çatdırın.</p>
   <label><small>Adınız</small><input id="nm" maxlength="16" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
   <div class="row">
     <label><small>Oyun növü</small><select id="oF"><option value="0">Klassik: 4 fişka</option><option value="1">Sürətli: 2 fişka</option></select></label>
@@ -146,7 +146,7 @@ details ul{margin:0 0 12px;padding-left:18px;color:#ddcfec;font-size:15px}detail
 <div id="toast" role="status"></div>
 <button id="die" aria-label="Zər at"><span id="cube"></span></button>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -544,6 +544,6 @@ render();
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

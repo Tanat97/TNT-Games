@@ -176,7 +176,7 @@ details ul{margin:0 0 12px;padding-left:18px;color:#f0d3c8;font-size:15px}detail
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -277,7 +277,7 @@ function popKeg(n) {
   const old = $('kegS').firstChild; if (old) old.remove();
   const k = document.createElement('div'); k.className = 'keg'; k.innerHTML = kegSvg(n); $('kegS').appendChild(k);
   drum.boost = 5; rattle();
-  const show = () => { $('say').innerHTML = `<b>${word(n)[0].toLocaleUpperCase('az') + word(n).slice(1)}</b><span>${NICK[n] || V && V.drawn.length + '-ci daş'}</span>`; knock(0, .5, 500); speak(n); };
+  const show = () => { $('say').innerHTML = `<b>${word(n)[0].toLocaleUpperCase('az') + word(n).slice(1)}</b><span>${NICK[n] || V && TNT.ord(V.drawn.length) + ' daş'}</span>`; knock(0, .5, 500); speak(n); };
   clearTimeout(sayT);
   if (calm || document.hidden) { show(); return; }
   $('say').innerHTML = '';
@@ -552,6 +552,6 @@ $('copyL').onclick = () => { const l = $('link'); (navigator.clipboard ? navigat
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

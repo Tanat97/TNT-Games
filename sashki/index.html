@@ -109,6 +109,7 @@ ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
   .pl{padding:5px 8px;gap:6px}.cnt{font-size:18px}.chip{width:20px;height:20px}
   h1{font-size:38px}.card{padding:20px}
 }
+@media(max-width:560px){#tools{gap:6px}#tools .btn{padding:0 11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.disc{transition:none}}
 </style>
 </head>
@@ -176,7 +177,7 @@ ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
     <li>Hər gediş üçün <b>20 saniyə</b> var. Vaxt bitəndə növbə rəqibə keçir; o an vura bilən daşınız varsa, o da cəza olaraq çıxır.</li>
     <li>Son cərgəyə çatan daş <b>dama</b> olur. Dama çəp xətt üzrə istənilən qədər uzağa gedir və uzaqdan vurur. Vurma zamanı son cərgəyə çatan daş dərhal dama olub vurmağa davam edir.</li>
     <li>Vurulan daşlar gediş bitəndən sonra götürülür, eyni daşın üstündən iki dəfə keçmək olmaz.</li>
-    <li>Gedişi qalmayan (daşı qalmayan və ya bağlanan) tərəf uduzur.</li>
+    <li>Gedişi qalmayan (daşı bitən və ya bütün daşları bağlanan) tərəf uduzur.</li>
     <li>Heç-heçə: eyni mövqe üç dəfə təkrarlananda, və ya 15 gediş ərzində yalnız damalar vurmadan oynayanda.</li>
   </ul>
   <p class="note">Daşa toxunub sonra parlayan xanaya toxunun, və ya daşı sürüşdürün. Çoxlu vurmada hər xanaya ardıcıl toxunun, ya da birbaşa son xanaya.</p>
@@ -515,7 +516,7 @@ function showEnd(){
   const ek=G.ep+':'+G.hist.length;if(endShown===ek)return;endShown=ek;
   if(window.TNT&&me!==0&&(mode==='bot'||online))TNT.report('sashki',{result:(G.over.w===0?'draw':G.over.w===me?'win':'loss'),mode:mode==='bot'?'bot':'online',level:level});
   const o=overText();$('#eTitle').textContent=o.title;$('#eWhy').innerHTML=o.why;
-  $('#eNote').textContent=online&&!isHost?'Revanşı host başladır. Siz istək göndərə bilərsiniz.':'';
+  $('#eNote').textContent=online&&!isHost?'Revanşı dəvət edən başladır. Siz istək göndərə bilərsiniz.':'';
   $('#bAgain').textContent=online&&!isHost?'Revanş istə':(online?'Revanş':'Yenidən');$('#bAgain').disabled=me===0;
   setTimeout(()=>{if(G&&G.over)$('#mEnd').classList.add('on')},350)}
 function enterPlay(){
@@ -564,9 +565,9 @@ function toMenu(note){botTok++;leaveQuiet();mode=null;G=null;sel=[];animating=fa
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 let menuArm=0,resArm=0;
 $('#bMenu').onclick=()=>{const b=$('#bMenu');if(menuArm||!G||G.over||mode==='bot'&&!G.hist.length){clearTimeout(menuArm);menuArm=0;b.textContent='Menyu';toMenu();return}
-  b.textContent='Çıxmaq? Yenə bas';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
+  b.textContent='Çıxırsınız? Yenə basın';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
 $('#bResign').onclick=()=>{const b=$('#bResign');if(!G||G.over||me===0)return;
-  if(!resArm){b.textContent='Əminsiniz? Yenə bas';resArm=setTimeout(()=>{resArm=0;b.textContent='Təslim ol'},3000);return}
+  if(!resArm){b.textContent='Əminsiniz? Yenə basın';resArm=setTimeout(()=>{resArm=0;b.textContent='Təslim ol'},3000);return}
   clearTimeout(resArm);resArm=0;b.textContent='Təslim ol';botTok++;
   if(online&&!isHost){sendAct({k:'resign'});return}
   G=Object.assign({},G,{over:{w:-me,why:'resign'},v:G.v+1});if(online)commit();render();showEnd()};
@@ -577,7 +578,7 @@ $('#bEndView').onclick=()=>$('#mEnd').classList.remove('on');
 $('#bAgain').onclick=()=>{
   if(mode==='bot'){startBot();return}
   if(online&&isHost){if(!guest||guest.dc){$('#eNote').textContent='Rəqib otaqda deyil.';return}startOnline();return}
-  if(online){sendAct({k:'again'});$('#eNote').textContent='İstək göndərildi. Host revanşı başladana qədər gözləyin.'}};
+  if(online){sendAct({k:'again'});$('#eNote').textContent='İstək göndərildi. Dəvət edən revanşı başladana qədər gözləyin.'}};
 
 /* ===== online play over WebRTC (PeerJS) — same approach as Domino: the host's browser is the room,
    its peer id comes from the room code; host is always White and always moves first. ===== */
@@ -637,11 +638,11 @@ async function enterRoom(code,host,tries){
   $('#bCreate').disabled=$('#bJoin').disabled=false;
   mode='online';online=true;isHost=host;roomCode=code;window.TNT&&TNT.room('#'+code);actN=0;lastN=0;myPeer=rm.peerId();endShown=-1;againReq=false;
   unsubs.push(rm.onPeers(ch=>{if(isHost)hostPeers(ch);else clientPeers(ch)},
-    ()=>{const was=G&&G.phase==='play'&&!G.over;toMenu(was?'Hostla bağlantı kəsildi. Oyun bitdi.':'Hostla bağlantı kəsildi.')}));
+    ()=>{const was=G&&G.phase==='play'&&!G.over;toMenu(was?'Dəvət edənlə bağlantı kəsildi. Oyun bitdi.':'Dəvət edənlə bağlantı kəsildi.')}));
   if(host){me=1;G={v:0,ep:(Math.random()*1e9)|0,phase:'lobby',names:{w:myName,b:''},b:E.initial(),turn:1,hist:[],over:null};
     commit();showLobby()}
-  else{G=null;me=0;rm.presence({nm:myName});onNote.textContent='Qoşuldu, host gözlənilir…';
-    setTimeout(()=>{if(online&&!isHost&&!hostPeer&&rm)onNote.textContent='Host cavab vermir. Dəvət edənin səhifəsi açıq olmalıdır.'},6000)}
+  else{G=null;me=0;rm.presence({nm:myName});onNote.textContent='Qoşuldu, dəvət edən gözlənilir…';
+    setTimeout(()=>{if(online&&!isHost&&!hostPeer&&rm)onNote.textContent='Dəvət edən cavab vermir. Onun səhifəsi açıq olmalıdır.'},6000)}
 }
 function commit(){if(!rm||!isHost)return;G.v=(G.v||0)+1;if(G.phase==='play'){syncTimer();G.tl=timeLeft()}G.gp=guest?guest.peer:'';G.gdc=guest&&guest.dc?1:0;rm.presence({h:1,g:G})}
 function sendAct(a){if(!rm)return;actN++;a.n=actN;rm.presence({nm:myName,a})}
@@ -678,9 +679,9 @@ function showLobby(){
     $('#bStart').disabled=!(guest&&!guest.dc);$('#bStart').classList.remove('hide');$('#bCopy').classList.remove('hide');
     $('#lNote').textContent=guest&&!guest.dc?'Rəqib hazırdır. “Başla” basın — ilk gedişi siz (ağlar) edirsiniz.':'Dostunuz linki açıb qoşulana qədər bu səhifəni bağlamayın.';
   }else{
-    $('#seats').innerHTML=seat(1,G.names.w,'Ağ · host · ilk gedir')+seat(-1,me===-1?myName:(G.names.b||''),me===-1?'Qara · siz':'Qara');
+    $('#seats').innerHTML=seat(1,G.names.w,'Ağ · dəvət edən · ilk gedir')+seat(-1,me===-1?myName:(G.names.b||''),me===-1?'Qara · siz':'Qara');
     $('#bStart').classList.add('hide');
-    $('#lNote').textContent=me===-1?'Host oyunu başladana qədər gözləyin.':'Bu otaqda yer yoxdur, oyunu izləyəcəksiniz.';
+    $('#lNote').textContent=me===-1?'Dəvət edən oyunu başladana qədər gözləyin.':'Bu otaqda yer yoxdur, oyunu izləyəcəksiniz.';
   }}
 function clientPeers(ch){
   const hp=ch.peers.find(p=>!p.sameTab&&p.presence&&p.presence.h===1&&p.presence.g&&typeof p.presence.g==='object');
@@ -707,6 +708,6 @@ $('#bCopy').onclick=()=>{const url=location.href.split('#')[0]+'#'+roomCode,b=$(
   navigator.clipboard.writeText(url).then(()=>{b.textContent='Link kopyalandı'},()=>{b.textContent=url})};
 addEventListener('resize',()=>{if(G&&!animating)render()});
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

@@ -94,7 +94,7 @@ details ul{margin:8px 0 0;padding-left:20px}
     <div class="row"><button id="mAI">Kompüterə qarşı</button><button id="mHot">İki nəfər, bir ekran</button></div>
     <details><summary>Qaydalar</summary><ul>
       <li>Ağın 15 daşı 24-cü xanada, qaranın 15 daşı 12-ci xanada başlayır. Hər iki tərəf saat əqrəbinin əksinə gedir, ev — sonuncu 6 xanadır.</li>
-      <li>Kim başlayır: hər oyunçu bir zər atır, böyüyü atan iki zərlə ilk gedişi edir.</li>
+      <li>Kim başlayır: hər oyunçu bir zər atır, böyük rəqəm atan iki zərlə ilk gedişi edir.</li>
       <li>Rəqibin daşı olan xanaya daş qoymaq olmaz (tək daş da xananı bağlayır). Vurmaq və ortaya daş çıxarmaq yoxdur.</li>
       <li>Hər gedişdə başdan yalnız bir daş götürmək olar. İstisna: ilk atışda 6-6, 4-4 və ya 3-3 düşsə, başdan iki daş götürülür.</li>
       <li>Qoşa düşəndə rəqəm 4 dəfə oynanır. Mümkünsə hər iki zər oynanmalıdır; yalnız biri mümkündürsə, böyüyü.</li>
@@ -239,7 +239,7 @@ function roll(){
   G.headLeft=G.first[c]&&a===b&&(a===3||a===4||a===6)?2:1;
   G.first[c]=false;
   G.start={...lite(G),dice:G.dice.slice(),headLeft:G.headLeft};
-  G.msg=allSeqs(G,c,G.dice,G.headLeft).best===0?'oynamağa gediş yoxdur, növbə keçir':'';
+  G.msg=allSeqs(G,c,G.dice,G.headLeft).best===0?'mümkün gediş yoxdur, növbə keçir':'';
   sel=null;commit(true);
 }
 function resolveOpening(){
@@ -362,9 +362,9 @@ function subscribe(){
 }
 async function needDb(){
   onl('Bağlantı qurulur…');
-  const t=setTimeout(()=>onl('Bağlantı gecikir… Səhifəni Claude-da açdığınızdan əmin olun.'),10000);
+  const t=setTimeout(()=>onl('Bağlantı gecikir… İnterneti yoxlayıb səhifəni yeniləyin.'),10000);
   const d=await dbP;clearTimeout(t);
-  if(!d){onl('Onlayn rejim burada işləmir: səhifəni Claude hesabı ilə açın.');return null}
+  if(!d){onl('Onlayn rejim burada işləmir: oyunu TNT Games platformasında açın.');return null}
   onl('');return d;
 }
 const myName=()=>{const n=$('nm').value.trim().slice(0,16);try{localStorage.setItem('nerd-name',n)}catch(e){}return n};
@@ -694,6 +694,6 @@ const inv=/^[A-Z0-9]{5}$/.test(q)?q:/^[A-Z0-9]{5}$/.test(h)?h:"";
 if(inv){$("code").value=inv;onl("Dəvətə qoşulur…");joinOnline(inv)}
 }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

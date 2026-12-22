@@ -6,7 +6,7 @@
 
   /* ---------- köməkçilər ---------- */
   const DAY = 864e5;
-  const fmt = sec => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); if (m < 60) return (sec && m === 0 ? '<1' : m) + ' dəq'; const h = Math.floor(m / 60); return h + ' st ' + (m % 60 ? (m % 60) + ' dəq' : ''); };
+  const fmt = sec => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); if (m < 60) return (sec && m === 0 ? '<1' : m) + ' dəq'; const h = Math.floor(m / 60); return h + ' saat ' + (m % 60 ? (m % 60) + ' dəq' : ''); };
   const num = n => (n || 0).toLocaleString('az');
   const ms = t => t ? (t.toMillis ? t.toMillis() : +t) : 0;
   const dkey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -38,7 +38,7 @@
   window.vAdmin = async function (el) {
     if (!me) { el.innerHTML = needLogin('Admin paneli'); return; }
     if (!isAdmin) { el.innerHTML = '<div class="panel empty">' + ico.lock + '<h2>Bu bölmə yalnız admin üçündür</h2><p>Hesabınızın admin icazəsi yoxdur.</p></div>'; return; }
-    el.innerHTML = `<div class="adm"><div class="sec"><h2>⚙ Admin panel</h2><button class="btn ghost xs" id="admRef">↻ Yenilə</button></div>
+    el.innerHTML = `<div class="adm"><div class="sec"><h2>⚙ Admin paneli</h2><button class="btn ghost xs" id="admRef">↻ Yenilə</button></div>
       <div class="tabs adm-tabs">${[['stats', '📊 Analitika'], ['users', '👥 İstifadəçilər'], ['content', '✏️ Məzmun']].map(([k, n]) => `<button data-atab="${k}" class="${aTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div id="admV"><div class="panel empty">Yüklənir…</div></div></div>`;
     $('#admRef').onclick = () => { cache = null; draw(); };
@@ -192,7 +192,7 @@
   }
   const TEXT_LABELS = {
     title: 'Brauzer tabının adı', brand: 'Loqo — böyük yazı', brandSub: 'Loqo — kiçik yazı', heroTitle: 'Banner başlığı', heroText: 'Banner mətni', heroBtn: 'Banner düyməsi',
-    playBtn: '"Oyna" düyməsi', search: 'Axtarış sahəsi', navHome: 'Menyu: Ana səhifə', navGames: 'Menyu: Oyunlar', navRating: 'Menyu: Reytinq', navFriends: 'Menyu: Dostlar', allGames: 'Oyunlar səhifəsinin başlığı', footer: 'Alt yazı (footer)'
+    playBtn: '“Oyna” düyməsi', search: 'Axtarış sahəsi', navHome: 'Menyu: Ana səhifə', navGames: 'Menyu: Oyunlar', navRating: 'Menyu: Reytinq', navFriends: 'Menyu: Dostlar', allGames: 'Oyunlar səhifəsinin başlığı', footer: 'Alt yazı (footer)'
   };
   function drawContent(v) {
     if (!draft) { draft = mkDraft(); dirty = false; }

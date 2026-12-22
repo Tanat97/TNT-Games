@@ -58,7 +58,7 @@
   }
   function move(g, i, t) {
     if (g.phase !== 'move' || g.turn !== i) return 'İndi gediş etmək olmaz';
-    const p = g.players[i], to = p.tok[t] === undefined ? -1 : target(g, i, t, g.die); if (to < 0) return 'Bu fişka ilə gediş yoxdur';
+    const p = g.players[i], to = p.tok[t] === undefined ? -1 : target(g, i, t, g.die); if (to < 0) return 'Bu fişka ilə gediş mümkün deyil';
     const from = p.tok[t], v = victims(g, i, to); p.tok[t] = to; v.forEach(x => { g.players[x.i].tok[x.t] = -1; }); p.caps += v.length;
     const won = p.tok.every(x => x === END), more = g.die === 6 || v.length > 0 || to === END;
     ev(g, { k: 'move', i, t, from, to, v, more: more && !won });

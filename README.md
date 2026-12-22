@@ -33,3 +33,10 @@ Oyun platformada açıq və tab görünən olduqca vaxt sayılır (hər dəqiqə
 | `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/` | Oyunlar |
 
 Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script src="../tnt.js"></script>` əlavə edin, oyun bitəndə `TNT.report('id', {result, mode, level})`, onlayn otaq yarananda `TNT.room('#KOD')` çağırın, sonra `tnt.js`-dəki `GAMES` siyahısına və `app.js`-dəki `cover()` funksiyasına əlavə edin.
+
+## Dizayn və mətn qaydaları
+
+- Mobil versiya (≤860px): aşağıda menyu, axtarış başlığın altında, oyun tam ekranda açılır. Stillər `index.html`-in sonundakı "mobil və planşet" bölməsindədir.
+- Yeni oyun əlavə edəndə onu `app.js`-də `CATS` (oyun növü süzgəci) siyahısına da yazın. Üfüqi telefon ekranına sığmırsa, `PORTRAIT` siyahısına əlavə edin.
+- Oyunçuya həmişə "siz" ilə müraciət olunur. Dəyişən rəqəmə şəkilçi `TNT.ord(n)` (3-cü, 6-cı) və `TNT.dat(n)` (20-yə, 40-a) ilə yazılır.
+- Fayl dəyişəndə `?v=N` nömrəsini artırın.

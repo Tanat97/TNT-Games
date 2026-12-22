@@ -136,7 +136,7 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
   <li>İlk raundu kimin başlayacağı püşklə seçilir, sonra oyunçular növbə ilə başlayır.</li>
   <li>Onlayn oyunda hər gedişə 30 saniyə verilir. Vaxtı bitən oyunçu raundu uduzur.</li>
 </ul><button class="pri">Bağla</button></form></dialog>
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -402,7 +402,7 @@ $('hlp').onclick = () => $('dHlp').showModal();
 const sndT = () => $('snd').textContent = sound ? 'Səs: açıq' : 'Səs: bağlı'; sndT();
 $('snd').onclick = () => { sound = !sound; LS('dord-sound', sound ? '1' : '0'); sndT(); };
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 <script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
 </body>
 </html>

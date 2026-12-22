@@ -161,7 +161,7 @@ ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
     <li>Oyun bağlananda (heç kim oynaya bilmir) əlində ən az xal olan tərəf rəqiblərin xallarını alır.</li>
     <li>365 xala ilk çatan qalib gəlir.</li>
   </ul>
-  <p class="note">Kameranı fırlatmaq üçün masanı sürüşdürün, yaxınlaşdırmaq üçün təkər və ya iki barmaq. İki dəfə klik kameranı sıfırlayır.</p>
+  <p class="note">Kameranı fırlatmaq üçün masanı sürüşdürün, yaxınlaşdırmaq üçün təkər və ya iki barmaq. İki dəfə toxunmaq kameranı ilkin vəziyyətə qaytarır.</p>
   <div class="row"><button class="btn pri" id="bRulesX">Bağla</button></div>
 </div></div>
 
@@ -736,11 +736,11 @@ function renderModals(){
   b.innerHTML=h;
   $('#bMenu2').onclick=leave;
   if($('#bAgain'))$('#bAgain').onclick=()=>{startGame(st);commit()};
-  if(st.phase==='round'){let n=isAuto()?1:10;const cd=$('#cd'),f=()=>{cd.textContent=isHost?`Növbəti raund ${n} saniyəyə başlayır`:`Host növbəti raundu başladacaq (${n})`;
+  if(st.phase==='round'){let n=isAuto()?1:10;const cd=$('#cd'),f=()=>{cd.textContent=isHost?`Növbəti raund ${n} saniyəyə başlayır`:`Otaq sahibi növbəti raundu başladacaq (${n})`;
       if(n--<=0){clearInterval(roundT);if(isHost&&st&&st.phase==='round'){deal(st);commit()}}};
     clearInterval(roundT);f();roundT=setInterval(f,1000);
     if($('#bNext'))$('#bNext').onclick=()=>{clearInterval(roundT);deal(st);commit()}}
-  else if(!isHost)$('#cd').textContent='Host yeni oyun başlada bilər.';
+  else if(!isHost)$('#cd').textContent='Otaq sahibi yeni oyun başlada bilər.';
 }
 function renderLobby(){
   $('#rCode').textContent=roomCode;
@@ -748,7 +748,7 @@ function renderLobby(){
     return `<button class="seat${x.nm?'':' empty'}" data-i="${i}">${t}<b>${x.nm?esc(x.nm)+(i===mySeat?' (siz)':''):'Boş yer'}</b></button>`}).join('');
   $('#bStart').classList.toggle('hide',!isHost);
   const free=st.seats.filter(x=>!x.nm).length;
-  $('#lNote').textContent=(isHost?(free?`${free} boş yer başlayanda botlarla doldurulacaq. Yer dəyişmək üçün boş yerə toxunun.`:'Hamı hazırdır.'):(mySeat<0?'Host sizi yerə oturdur…':'Host oyunu başladana qədər gözləyin. Yer dəyişmək üçün boş yerə toxunun.'))+` Otaqda ${peerN} nəfər var.`+(dbg?' ['+dbg+']':'');
+  $('#lNote').textContent=(isHost?(free?`${free} boş yer başlayanda botlarla doldurulacaq. Yer dəyişmək üçün boş yerə toxunun.`:'Hamı hazırdır.'):(mySeat<0?'Otaq sahibi sizə yer ayırır…':'Otaq sahibi oyunu başladana qədər gözləyin. Yer dəyişmək üçün boş yerə toxunun.'))+` Otaqda ${peerN} nəfər var.`+(dbg?' ['+dbg+']':'');
 }
 $('#seats').addEventListener('click',e=>{const b=e.target.closest('.seat');if(!b||!st||st.phase!=='lobby')return;const i=+b.dataset.i;
   if(st.seats[i].nm||mySeat<0)return;
@@ -881,9 +881,9 @@ async function enterRoom(code,host,tries){
   $('#bCreate').disabled=$('#bJoin').disabled=false;
   online=true;isHost=host;roomCode=code;window.TNT&&TNT.room('#'+code);actN=0;lastN={};myPeer=rm.peerId();
   unsubs.push(rm.onPeers(ch=>{try{peerN=ch.peers.length;if(isHost)hostPeers(ch);else clientPeers(ch);if(st&&st.phase==='lobby')renderLobby()}catch(e){dbg='E: '+e.message;if(st&&st.phase==='lobby')renderLobby()}},
-    ()=>{const was=st;leave();onNote.textContent=was?'Hostla bağlantı kəsildi. Oyun bitdi.':'Hostla bağlantı kəsildi.'}));
+    ()=>{const was=st;leave();onNote.textContent=was?'Otaq sahibi ilə bağlantı kəsildi. Oyun bitdi.':'Otaq sahibi ilə bağlantı kəsildi.'}));
   if(host){st=newGame(cfgMode,cfgMode==='team'?4:cfgN);st.seats[0]={nm:myName,p:'H',bot:false};commit()}
-  else{await rm.presence({nm:myName});onNote.textContent='Qoşuldu, host gözlənilir…'}
+  else{await rm.presence({nm:myName});onNote.textContent='Qoşuldu, otaq sahibi gözlənilir…'}
 }
 function leaveQuiet(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];if(rm){rm.leave().catch(()=>{});rm=null}online=false}
 function hostPeers(ch){
@@ -906,7 +906,7 @@ function hostPeers(ch){
   if(changed)commit();
 }
 function clientPeers(ch){
-  if(hostPeer&&ch.left.some(p=>p.peer===hostPeer)){const was=st;leave();if(was)onNote.textContent='Host otaqdan çıxdı. Oyun bitdi.';return}
+  if(hostPeer&&ch.left.some(p=>p.peer===hostPeer)){const was=st;leave();if(was)onNote.textContent='Otaq sahibi otaqdan çıxdı. Oyun bitdi.';return}
   const hp=ch.peers.find(p=>!p.sameTab&&p.presence&&p.presence.h===1&&p.presence.g&&typeof p.presence.g==='object');
   if(!hp){if(st){mySeat=computeSeat()}return}
   hostPeer=hp.peer;clearTimeout(findT);const g=hp.presence.g;
@@ -926,13 +926,13 @@ $('#bCopy').onclick=()=>{const url=location.href.split('#')[0]+'#'+roomCode,b=$(
   navigator.clipboard.writeText(url).then(()=>{b.textContent='Link kopyalandı'},()=>{b.textContent=url})};
 let menuArm=0;
 $('#bMenu').onclick=()=>{const b=$('#bMenu');if(menuArm){clearTimeout(menuArm);menuArm=0;b.textContent='Menyu';leave();return}
-  b.textContent='Çıxmaq? Yenə bas';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
+  b.textContent='Çıxırsınız? Yenə basın';menuArm=setTimeout(()=>{menuArm=0;b.textContent='Menyu'},3000)};
 $('#bRules').onclick=()=>$('#mRules').classList.add('on');
 $('#bRulesX').onclick=()=>$('#mRules').classList.remove('on');
 
 fit();requestAnimationFrame(loop);
 }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

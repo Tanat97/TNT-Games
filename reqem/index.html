@@ -132,7 +132,7 @@ dialog ul,dialog ol{margin:0;padding-left:22px;display:grid;gap:7px}
   <li>Son iki sətri sütun-sütun yığın: 13-ü 9-un yerinə, 9-u onun sağına qoyun, boş xananı küncə gətirin. Sonra 13-ü aşağı, 9-u sola sürüşdürün.</li>
   <li>Axırda qalan üç daşı düz sıraya gələnə qədər dairə boyu fırladın.</li>
 </ol><button class="pri">Bağla</button></form></dialog>
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -428,7 +428,7 @@ const sndT = () => $('snd').textContent = sound ? 'Səs: açıq' : 'Səs: bağl�
 $('snd').onclick = () => { sound = !sound; LS('reqem-sound', sound ? '1' : '0'); sndT(); };
 menuState();
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 <script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
 </body>
 </html>

@@ -99,7 +99,7 @@ details ul{margin:0 0 12px;padding-left:18px;font-size:15px}details li{margin-bo
 
 <div class="ov" id="menu"><div class="panel">
   <h1>Üçbucaq Zənciri</h1>
-  <p>Rezinləri dirəklərə çək, üçbucaqları bağla və içinə öz fişkanı qoy. Ən çox üçbucaq tutan qazanır.</p>
+  <p>Rezinləri dirəklərə çəkin, üçbucaqları bağlayın və içinə öz fişkanızı qoyun. Ən çox üçbucaq tutan qazanır.</p>
   <label><small>Adınız</small><input id="nm" maxlength="16" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
   <label><small>Rezin sayı</small><select id="oR"><option value="0">Klassik: 2 nəfərə 10, 3–4 nəfərə 12 rezin</option><option value="1">Limitsiz: lövhə dolana və ya 21 fişka bitənədək</option></select></label>
   <div class="row">
@@ -112,7 +112,7 @@ details ul{margin:0 0 12px;padding-left:18px;font-size:15px}details li{margin-bo
   <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="mJoin" style="flex:0 0 auto">Qoşul</button></div>
   <div id="onl" role="status"></div>
   <details><summary>Qaydalar</summary><ul>
-    <li>Növbəniz çatanda bir rezin çəkirsiniz. Rezin düz xətt üzrə düz 4 dirəyi tutur: nə az, nə çox.</li>
+    <li>Növbəniz çatanda bir rezin çəkirsiniz. Rezin düz xətt üzrə tam 4 dirəyi tutur: nə az, nə çox.</li>
     <li>İlk rezin istənilən yerə çəkilir. Sonrakıların hər biri ən azı bir çəkilmiş rezinə toxunmalıdır.</li>
     <li>Rezin eyni xətdəki rezinin üstünə qismən düşə bilər, amma ən azı bir yeni parça örtməlidir.</li>
     <li>Çəkdiyiniz rezin üçbucağın son tərəfini bağlayırsa, içinə öz fişkanızı qoyursunuz. Bir rezinlə bir neçə üçbucaq bağlamaq olar. O biri tərəfləri kimin çəkdiyinin fərqi yoxdur.</li>
@@ -146,7 +146,7 @@ details ul{margin:0 0 12px;padding-left:18px;font-size:15px}details li{margin-bo
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -531,6 +531,6 @@ render();
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>

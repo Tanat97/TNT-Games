@@ -1,6 +1,6 @@
 /* Okey — qayda mühərriki (brauzerdə və Node testlərində işləyir).
-   Daş: { id, c: 0..3 (sarı, mavi, qara, qırmızı), n: 1..13 } və ya sahte okey { id, f: 1 }.
-   Okey = göstərgə ilə eyni rəng, bir böyük rəqəm (13-dən sonra 1). Sahte okey okeyin yerini tutur. */
+   Daş: { id, c: 0..3 (sarı, mavi, qara, qırmızı), n: 1..13 } və ya saxta okey { id, f: 1 }.
+   Okey = göstərgə ilə eyni rəng, bir böyük rəqəm (13-dən sonra 1). Saxta okey okeyin yerini tutur. */
 (function (root) {
   'use strict';
   const CN = ['Sarı', 'Mavi', 'Qara', 'Qırmızı'];
@@ -18,7 +18,7 @@
   const okeyOf = ind => ({ c: ind.c, n: ind.n === 13 ? 1 : ind.n + 1 });
   const isWild = (t, ok) => !t.f && t.c === ok.c && t.n === ok.n;
   const eff = (t, ok) => t.f ? { c: ok.c, n: ok.n } : { c: t.c, n: t.n };
-  const name = (t, ok) => t.f ? 'Sahte okey' : CN[t.c] + ' ' + t.n + (ok && isWild(t, ok) ? ' (okey)' : '');
+  const name = (t, ok) => t.f ? 'Saxta okey' : CN[t.c] + ' ' + t.n + (ok && isWild(t, ok) ? ' (okey)' : '');
 
   /* ---------- kombinasiyalar ---------- */
   function counts(tiles, ok) {
@@ -211,7 +211,7 @@
     G.deck = deck; G.disc = [[], [], [], []];
     G.turn = st; G.stage = 'discard'; G.played = [false, false, false, false]; G.shown = [false, false, false, false];
     G.phase = 'play'; G.win = null; G.took = null; G.last = null;
-    G.msg = G.round + '-ci əl başladı · Okey: ' + name(G.ok);
+    G.msg = TNT.ord(G.round) + ' əl başladı · Okey: ' + name(G.ok);
     G.seq++;
   }
   const hasInd = (G, h) => h.some(t => !t.f && t.c === G.ind.c && t.n === G.ind.n);

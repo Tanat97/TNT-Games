@@ -5,28 +5,55 @@
 (function () {
   'use strict';
   var GAMES = {
-    sahmat:  { id: 'sahmat',  name: 'Şahmat',            cx: 4, min: 20, pl: '2',     desc: 'Klassik qaydalar, gedişə 1 dəqiqə. Dostu dəvət edin və ya 3 səviyyəli bota qarşı oynayın.', added: 3 },
-    sashki:  { id: 'sashki',  name: 'Şaşki',             cx: 2, min: 15, pl: '2',     desc: 'Rus şaşkisi, uçan damalarla. Vurmamağın cəzası, gedişə 20 saniyə.', added: 2 },
-    domino:  { id: 'domino',  name: 'Domino Telefon 3D', cx: 2, min: 25, pl: '2 - 4', desc: 'Beşlərlə hesab, 365 xala qədər. 2×2 komanda və ya hər kəs özü üçün.', added: 1 },
-    bilyard: { id: 'bilyard', name: '8 Ball Bilyard',    cx: 3, min: 10, pl: '2',     desc: 'Real fizika və fırlanma. Siçanla nişan al, kiyi arxaya çəkib burax.', added: 4 },
-    nerd:    { id: 'nerd',    name: 'Nərd',              cx: 3, min: 15, pl: '2',     desc: 'Uzun nərd: 15 daş başdan, vurmaq yoxdur. Dostu dəvət edin və ya kompüterə qarşı oynayın.', added: 5 },
-    kart:    { id: 'kart',    name: 'Son Kart',          cx: 1, min: 10, pl: '2 - 4', desc: 'Rəngə və ya rəqəmə uyğun kart qoy, Joker və +4 ilə rəqibləri yubat. Dostlarla onlayn və ya 1-3 kompüterə qarşı.', added: 6 },
-    okey:    { id: 'okey',    name: 'Okey',              cx: 3, min: 20, pl: '2 - 4', desc: 'Klassik türk okeyi: göstərgə, okey və sahte okey. Seriya və qrupları düz, 15-ci daşı ataraq bitir. Dostlarla onlayn və ya 3 kompüterə qarşı.', added: 7 },
-    rus:     { id: 'rus',     name: 'Rus Bilyardı',      cx: 4, min: 20, pl: '2',     desc: 'Piramida: 15 ağ top, sarı top və dar ciblər. Hər salınan top 1 xal, 8 xala ilk çatan qalib gəlir.', added: 8 },
-    snuker:  { id: 'snuker',  name: 'Snuker',            cx: 4, min: 25, pl: '2',     desc: 'Qırmızı, sonra rəngli: sarıdan qaraya qədər. Böyük masa, real fizika və fırlanma; ən çox xal toplayan qalib gəlir.', added: 9 },
-    solitaire: { id: 'solitaire', name: 'Solitaire Classic', cx: 2, min: 10, pl: '1', solo: true, desc: 'Klassik Klondayk: 52 kartı növlərə görə A-dan K-ya yığ. 1 və ya 3 kart açma, geri al, ipucu və avtomatik bitirmə.', added: 10 },
-    poker:   { id: 'poker',   name: 'Poker',             cx: 3, min: 30, pl: '2 - 6', desc: 'Texas Hold\'em sakit templə: düşünməyə vaxt var. Dostlarla onlayn, 1-5 bota qarşı və ya qarışıq masada. Fişlər virtualdır.', added: 11 },
-    xo:      { id: 'xo',      name: 'X/0',               cx: 1, min: 5,  pl: '2',     desc: 'Klassik 3×3 və ya 10×10 lövhədə beş ardıcıl. Dostu onlayn dəvət edin və ya 3 səviyyəli bota qarşı oynayın.', added: 12 },
-    loto:    { id: 'loto',    name: 'Loto',              cx: 1, min: 8,  pl: '2 - 6', desc: 'Klassik 90 daşlıq loto: baraban fırlanır, daşlar bir-bir çıxır. Kartını hamıdan əvvəl doldur. Dostlarla onlayn və ya 1-5 bota qarşı.', added: 13 },
-    ludo:    { id: 'ludo',    name: 'Ludo',              cx: 1, min: 15, pl: '2 - 4', desc: '6 at, fişkanı çıxar, rəqibləri həyətə qaytar və hamıdan əvvəl evə çat. Dostlarla onlayn və ya 1-3 bota qarşı, klassik və sürətli növ.', added: 14 },
-    qutu:    { id: 'qutu',    name: 'Qutunu Bağla',      cx: 1, min: 8,  pl: '2',     desc: 'Shut the Box: zər at, cəmi düşən xala bərabər daşları bağla. Az xalla qalan qazanır, qutunu bağlayan ikiqat udur. Dostla onlayn və ya 3 səviyyəli bota qarşı.', added: 15 },
-    dord:    { id: 'dord',    name: 'Dördlük',           cx: 2, min: 5,  pl: '2',     desc: 'Şaquli lövhəyə növbə ilə fişka at, dördünü yan-yana, üst-üstə və ya çəpinə düzən qazanır. Dostla onlayn, bir ekranda və ya 3 səviyyəli bota qarşı.', added: 16 },
-    ucbucaq: { id: 'ucbucaq', name: 'Üçbucaq Zənciri',   cx: 2, min: 8,  pl: '2 - 4', desc: 'Rezinləri dirəklərə çək, üçbucaqları bağla və içinə öz fişkanı qoy. Ən çox üçbucaq tutan qazanır. Dostlarla onlayn və ya 1-3 bota qarşı.', added: 17 },
-    reqem:   { id: 'reqem',   name: 'Rəqəm Yolu',        cx: 2, min: 5,  pl: '1 - 2', desc: 'Rəqəmli daşları boş xanaya sürüşdür, 1-dən başlayaraq sıraya düz. 3×3, 4×4 və 5×5 lövhə. Tək oyna, rekordunu yenilə və ya dostunla eyni düzülüşdə onlayn yarış.', added: 18 },
-    sudoku:  { id: 'sudoku',  name: 'Sudoku',            cx: 3, min: 15, pl: '1 - 2', desc: 'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a hər rəqəm bir dəfə. 4 çətinlik, qeydlər və izahlı ipucu. Tək oyna və ya dostunla eyni tapmacada onlayn yarış.', added: 19 },
-    zer:     { id: 'zer',     name: 'Zər',               cx: 1, min: 3,  pl: '2',     desc: '1, 2 və ya 4 zər at: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.', added: 20 }
+    sahmat:  { id: 'sahmat',  name: 'Şahmat',            cx: 4, min: 20, pl: '2',     desc: 'Klassik qaydalar, hər gedişə 1 dəqiqə. Dostunuzu dəvət edin və ya 3 səviyyəli bota qarşı oynayın.', added: 3 },
+    sashki:  { id: 'sashki',  name: 'Şaşki',             cx: 2, min: 15, pl: '2',     desc: 'Rus şaşkisi: damalar uzağa gedir, vurmamağın cəzası var, hər gedişə 20 saniyə verilir.', added: 2 },
+    domino:  { id: 'domino',  name: 'Domino Telefon 3D', cx: 2, min: 25, pl: '2 - 4', desc: 'Beşlərlə hesab, 365 xala qədər. 2×2 komanda ilə və ya hər kəs özü üçün.', added: 1 },
+    bilyard: { id: 'bilyard', name: '8 Ball Bilyard',    cx: 3, min: 10, pl: '2',     desc: 'Real fizika və fırlanma. Nişan alın, kiyi arxaya çəkib buraxın.', added: 4 },
+    nerd:    { id: 'nerd',    name: 'Nərd',              cx: 3, min: 15, pl: '2',     desc: 'Uzun nərd: 15 daş başdan başlayır, vurmaq yoxdur. Dostunuzu dəvət edin və ya kompüterə qarşı oynayın.', added: 5 },
+    kart:    { id: 'kart',    name: 'Son Kart',          cx: 1, min: 10, pl: '2 - 4', desc: 'Rəngə və ya rəqəmə uyğun kart qoyun, Joker və +4 ilə rəqibləri ləngidin. Dostlarla onlayn və ya 1–3 kompüterə qarşı.', added: 6 },
+    okey:    { id: 'okey',    name: 'Okey',              cx: 3, min: 20, pl: '2 - 4', desc: 'Klassik türk okeyi: göstərgə, okey və saxta okey. Seriya və qruplar düzün, 15-ci daşı ataraq əli bitirin. Dostlarla onlayn və ya 3 kompüterə qarşı.', added: 7 },
+    rus:     { id: 'rus',     name: 'Rus Bilyardı',      cx: 4, min: 20, pl: '2',     desc: 'Piramida: 15 ağ top, sarı top və dar ciblər. Salınan hər top 1 xaldır, 8 xala ilk çatan qalib gəlir.', added: 8 },
+    snuker:  { id: 'snuker',  name: 'Snuker',            cx: 4, min: 25, pl: '2',     desc: 'Əvvəl qırmızı, sonra rəngli toplar: sarıdan qaraya qədər. Böyük masa, real fizika və fırlanma. Ən çox xal toplayan qalib gəlir.', added: 9 },
+    solitaire: { id: 'solitaire', name: 'Solitaire Classic', cx: 2, min: 10, pl: '1', solo: true, desc: 'Klassik Klondayk: 52 kartı növlərə görə tuzdan krala qədər yığın. 1 və ya 3 kart açma, geri alma, ipucu və avtomatik bitirmə.', added: 10 },
+    poker:   { id: 'poker',   name: 'Poker',             cx: 3, min: 30, pl: '2 - 6', desc: 'Texas Hold\'em sakit templə: düşünməyə vaxt var. Dostlarla onlayn, 1–5 bota qarşı və ya qarışıq masada. Fişlər virtualdır.', added: 11 },
+    xo:      { id: 'xo',      name: 'X/0',               cx: 1, min: 5,  pl: '2',     desc: 'Klassik 3×3 lövhədə və ya 10×10 lövhədə ardıcıl beş işarə. Dostunuzu onlayn dəvət edin və ya 3 səviyyəli bota qarşı oynayın.', added: 12 },
+    loto:    { id: 'loto',    name: 'Loto',              cx: 1, min: 8,  pl: '2 - 6', desc: '90 daşlıq klassik loto: baraban fırlanır, daşlar bir-bir çıxır. Kartınızı hamıdan əvvəl doldurun. Dostlarla onlayn və ya 1–5 bota qarşı.', added: 13 },
+    ludo:    { id: 'ludo',    name: 'Ludo',              cx: 1, min: 15, pl: '2 - 4', desc: '6 atın, fişkanı çıxarın, rəqibləri həyətə qaytarın və evə hamıdan əvvəl çatın. Dostlarla onlayn və ya 1–3 bota qarşı, klassik və sürətli növ.', added: 14 },
+    qutu:    { id: 'qutu',    name: 'Qutunu Bağla',      cx: 1, min: 8,  pl: '2',     desc: 'Zər atın, düşən xalların cəminə bərabər daşları bağlayın. Az xalla qalan qazanır, qutunu bağlayan ikiqat udur. Dostla onlayn və ya 3 səviyyəli bota qarşı.', added: 15 },
+    dord:    { id: 'dord',    name: 'Dördlük',           cx: 2, min: 5,  pl: '2',     desc: 'Şaquli lövhəyə növbə ilə fişka atın. Dördünü yan-yana, üst-üstə və ya çəpinə düzən qazanır. Dostla onlayn, bir ekranda və ya 3 səviyyəli bota qarşı.', added: 16 },
+    ucbucaq: { id: 'ucbucaq', name: 'Üçbucaq Zənciri',   cx: 2, min: 8,  pl: '2 - 4', desc: 'Rezinləri dirəklərə çəkin, üçbucaqları bağlayın və içinə öz fişkanızı qoyun. Ən çox üçbucaq tutan qazanır. Dostlarla onlayn və ya 1–3 bota qarşı.', added: 17 },
+    reqem:   { id: 'reqem',   name: 'Rəqəm Yolu',        cx: 2, min: 5,  pl: '1 - 2', desc: 'Rəqəmli daşları boş xanaya sürüşdürün, 1-dən başlayaraq sıraya düzün. 3×3, 4×4 və 5×5 lövhə. Tək oynayın və ya dostunuzla eyni düzülüşdə onlayn yarışın.', added: 18 },
+    sudoku:  { id: 'sudoku',  name: 'Sudoku',            cx: 3, min: 15, pl: '1 - 2', desc: 'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a qədər hər rəqəm bir dəfə yazılır. 4 çətinlik, qeydlər və izahlı ipucu. Tək oynayın və ya dostunuzla eyni tapmacada onlayn yarışın.', added: 19 },
+    zer:     { id: 'zer',     name: 'Zər',               cx: 1, min: 3,  pl: '2',     desc: '1, 2 və ya 4 zər atın: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.', added: 20 }
   };
+  /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
+  var OLD_DESC = [
+    'Klassik qaydalar, gedişə 1 dəqiqə. Dostu dəvət edin və ya 3 səviyyəli bota qarşı oynayın.',
+    'Rus şaşkisi, uçan damalarla. Vurmamağın cəzası, gedişə 20 saniyə.',
+    'Beşlərlə hesab, 365 xala qədər. 2×2 komanda və ya hər kəs özü üçün.',
+    'Real fizika və fırlanma. Siçanla nişan al, kiyi arxaya çəkib burax.',
+    'Uzun nərd: 15 daş başdan, vurmaq yoxdur. Dostu dəvət edin və ya kompüterə qarşı oynayın.',
+    'Rəngə və ya rəqəmə uyğun kart qoy, Joker və +4 ilə rəqibləri yubat. Dostlarla onlayn və ya 1-3 kompüterə qarşı.',
+    'Klassik türk okeyi: göstərgə, okey və sahte okey. Seriya və qrupları düz, 15-ci daşı ataraq bitir. Dostlarla onlayn və ya 3 kompüterə qarşı.',
+    'Piramida: 15 ağ top, sarı top və dar ciblər. Hər salınan top 1 xal, 8 xala ilk çatan qalib gəlir.',
+    'Qırmızı, sonra rəngli: sarıdan qaraya qədər. Böyük masa, real fizika və fırlanma; ən çox xal toplayan qalib gəlir.',
+    'Klassik Klondayk: 52 kartı növlərə görə A-dan K-ya yığ. 1 və ya 3 kart açma, geri al, ipucu və avtomatik bitirmə.',
+    'Texas Hold\'em sakit templə: düşünməyə vaxt var. Dostlarla onlayn, 1-5 bota qarşı və ya qarışıq masada. Fişlər virtualdır.',
+    'Klassik 3×3 və ya 10×10 lövhədə beş ardıcıl. Dostu onlayn dəvət edin və ya 3 səviyyəli bota qarşı oynayın.',
+    'Klassik 90 daşlıq loto: baraban fırlanır, daşlar bir-bir çıxır. Kartını hamıdan əvvəl doldur. Dostlarla onlayn və ya 1-5 bota qarşı.',
+    '6 at, fişkanı çıxar, rəqibləri həyətə qaytar və hamıdan əvvəl evə çat. Dostlarla onlayn və ya 1-3 bota qarşı, klassik və sürətli növ.',
+    'Shut the Box: zər at, cəmi düşən xala bərabər daşları bağla. Az xalla qalan qazanır, qutunu bağlayan ikiqat udur. Dostla onlayn və ya 3 səviyyəli bota qarşı.',
+    'Şaquli lövhəyə növbə ilə fişka at, dördünü yan-yana, üst-üstə və ya çəpinə düzən qazanır. Dostla onlayn, bir ekranda və ya 3 səviyyəli bota qarşı.',
+    'Rezinləri dirəklərə çək, üçbucaqları bağla və içinə öz fişkanı qoy. Ən çox üçbucaq tutan qazanır. Dostlarla onlayn və ya 1-3 bota qarşı.',
+    'Rəqəmli daşları boş xanaya sürüşdür, 1-dən başlayaraq sıraya düz. 3×3, 4×4 və 5×5 lövhə. Tək oyna, rekordunu yenilə və ya dostunla eyni düzülüşdə onlayn yarış.',
+    'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a hər rəqəm bir dəfə. 4 çətinlik, qeydlər və izahlı ipucu. Tək oyna və ya dostunla eyni tapmacada onlayn yarış.',
+    '1, 2 və ya 4 zər at: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.'
+  ];
   var RANKS = [[1, 'Yeni başlayan'], [3, 'Həvəskar'], [5, 'Təcrübəli'], [8, 'Usta'], [12, 'Qrossmeyster']];
+  /* Rəqəmə düzgün şəkilçi: 3-cü, 6-cı, 10-cu, 20-ci; 20-yə, 40-a, 100-ə */
+  function tail(n) { n = Math.abs(Math.round(n)); return n % 10 ? n % 10 : n % 100 ? n % 100 : n % 1000 ? 100 : n ? 1000 : 0; }
+  function ord(n) { return n + '-' + ({ 3: 'cü', 4: 'cü', 100: 'cü', 6: 'cı', 40: 'cı', 60: 'cı', 90: 'cı', 9: 'cu', 10: 'cu', 30: 'cu', 0: 'cı' }[tail(n)] || 'ci'); }
+  function dat(n, text) { return (text || n) + '-' + ({ 2: 'yə', 7: 'yə', 20: 'yə', 50: 'yə', 6: 'ya', 9: 'a', 10: 'a', 30: 'a', 40: 'a', 60: 'a', 90: 'a', 0: 'a' }[tail(n)] || 'ə'); }
   function levelOf(xp) { return 1 + Math.floor(Math.sqrt((xp || 0) / 40)); }
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
@@ -45,7 +72,7 @@
   }
 
   window.TNT = {
-    GAMES: GAMES, levelOf: levelOf, xpFor: xpFor, rankOf: rankOf, game: gameId,
+    GAMES: GAMES, levelOf: levelOf, xpFor: xpFor, rankOf: rankOf, game: gameId, ord: ord, dat: dat, OLD_DESC: OLD_DESC,
     /* r = { result: 'win'|'loss'|'draw', mode: 'bot'|'online', level: 0|1|2 } */
     report: function (game, r) { post({ type: 'tnt-result', game: game, result: r.result, mode: r.mode, level: r.level | 0 }); },
     /* suffix: oyunun öz dəvət hissəsi, məs. '#AB12C' və ya '?otaq=AB12C' */

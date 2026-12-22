@@ -2,13 +2,16 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b3fe4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <title>TNT Games</title>
-<meta name="description" content="TNT Games — dostlarla brauzerdə şahmat, nərd, okey, domino, şaşki, 8 ball, rus bilyardı, snuker, kart oyunu, poker, loto, ludo, qutunu bağla, dördlük, üçbucaq zənciri, rəqəm yolu, sudoku, zər, X/0 və solitaire. Pulsuz qeydiyyat, reytinq və səviyyələr.">
+<meta name="description" content="TNT Games — şahmat, nərd, okey, domino, bilyard, kart və tapmaca oyunları bir yerdə. Pulsuz qeydiyyatdan keçin, brauzerdə dostlarınızla oynayın, reytinqinizi və səviyyənizi yüksəldin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4fd;--panel:#fff;--ink:#2b2340;--mute:#7b7393;--line:#ece8f7;--pri:#7b3fe4;--pri2:#c13ce0;--teal:#18b3a5;
+:root{--bg:#f6f4fd;--panel:#fff;--ink:#2b2340;--mute:#675f80;--line:#ece8f7;--pri:#7b3fe4;--pri2:#c13ce0;--teal:#18b3a5;
   --grad:linear-gradient(90deg,#6a5cff,#c13ce0);--shadow:0 6px 22px rgba(90,60,170,.10);--r:14px}
 html.dark{--bg:#15121f;--panel:#1f1a2e;--ink:#efeaff;--mute:#a59dbd;--line:#2e2742;--shadow:0 6px 22px rgba(0,0,0,.35)}
 *{box-sizing:border-box}
@@ -45,7 +48,7 @@ nav a.on{color:var(--pri);border-color:var(--pri)}
 .menu .who{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .menu .who small{color:var(--mute);display:block}
 
-main{padding:26px 0 60px}
+main.wrap{padding-top:26px;padding-bottom:60px}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:10px 0 16px}
 .sec h2{margin:0;font-size:22px;font-weight:900;color:var(--pri)}
 .toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--pri);background:none;border:0}
@@ -202,8 +205,97 @@ body.playing{overflow:hidden}body.playing footer{display:none}
 .cimg{width:100%;height:100%;object-fit:cover;display:block}
 .gbadge{position:absolute;top:8px;left:8px;background:#ffb020;color:#2b2340;font-weight:900;font-size:11px;border-radius:99px;padding:3px 9px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .menu a.adm{color:var(--pri);font-weight:900}
+
+/* ---------- əlçatanlıq və ümumi təkmilləşdirmələr ---------- */
+:focus-visible{outline:3px solid var(--pri2);outline-offset:2px}
+.search input:focus,.inp:focus,.form input:focus,.box input:focus{box-shadow:0 0 0 3px rgba(123,63,228,.18)}
+.navlinks{display:flex;gap:24px}
+html.dark{color-scheme:dark;--pri:#b794ff}
+.i-sun,html.dark .i-moon{display:none}html.dark .i-sun{display:block}
+.bell{min-width:40px;min-height:40px;border-radius:10px}.bell:hover{background:var(--line)}
+.fav{width:40px;min-height:38px}.fav:hover{border-color:var(--pri2)}
+html.dark .fav{border-color:#40345e}html.dark .fav.on{background:#43264a}
+.btn.xs{min-height:34px}
+.tabbar{display:none}
+.catbar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.catbar button{border:1.5px solid var(--line);background:var(--panel);color:var(--mute);border-radius:99px;padding:7px 15px;font-weight:800;white-space:nowrap;min-height:38px}
+.catbar button.on{background:var(--grad);color:#fff;border-color:transparent}
+.hero .hb2{display:flex;gap:10px;flex-wrap:wrap}
+.pw{position:relative}.box .pw input{padding-right:84px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--pri);font-weight:800;font-size:13px;padding:8px}
+body:has(.modal.on){overflow:hidden}
+.modal{z-index:70}.toasts{z-index:80}
+.tile .tname{right:16px;line-height:1.15;z-index:1}.tile::after{content:"";position:absolute;inset:45% 8px 8px;border-radius:0 0 10px 10px;background:linear-gradient(transparent,rgba(15,8,30,.78));pointer-events:none}
+td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
+.box .x{width:40px;height:40px;right:8px;top:8px;border-radius:10px}
+.pbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pbar .btn{white-space:nowrap;flex:none}
+#pLvl{white-space:nowrap;flex:none}
+#pFs{background:none;border:0;color:var(--mute);width:38px;height:34px;display:grid;place-items:center;border-radius:8px}
+
+.av{flex:none}.av.on::after{right:1px;bottom:1px}
+.avedit label.btn{display:inline-flex;margin:0 6px 6px 0;color:var(--pri);font-size:12.5px}
+
+/* ---------- mobil və planşet ---------- */
+@media (max-width:860px){
+  html{-webkit-text-size-adjust:100%}
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  header{padding-top:env(safe-area-inset-top)}
+  .hbar{height:auto;min-height:58px;flex-wrap:wrap;gap:0 10px;padding-top:7px;padding-bottom:7px}
+  .hbar nav{gap:4px}.navlinks,.navplay{display:none!important}
+  #acct{margin-left:6px}.avbtn .av{width:38px;height:38px;font-size:15px}
+  .search{display:none;order:3;flex:1 0 100%;margin:7px 0 3px}
+  body[data-r=home] .search,body[data-r=oyunlar] .search{display:block}
+  .search input{font-size:16px;padding:10px 38px 10px 14px;box-shadow:none;background:var(--bg)}
+  main.wrap{padding-top:18px;padding-bottom:28px}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(60,30,120,.08)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:800;border-radius:10px;min-width:0}
+  .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar a.on{color:var(--pri)}.tabbar a.on svg{fill:rgba(123,63,228,.16)}
+  .tabs,.catbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px}
+  .tabs::-webkit-scrollbar,.catbar::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;white-space:nowrap;min-height:38px}
+  .form input:not([type=file]),.box input,.inp,.adm select,.adm textarea{font-size:16px!important}
+  .toasts{left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom))}.toast{min-width:0}
+  body.playing header,body.playing .tabbar{display:none}
+  .player{inset:0;padding-top:env(safe-area-inset-top)}
+  .pbar{padding:6px 10px;gap:8px;border-top:0}
+  body.playing .toasts{top:calc(56px + env(safe-area-inset-top));bottom:auto}
+  .hero{padding:22px;margin-bottom:22px}.hero h1{font-size:27px}
+  .sec h2{font-size:20px}.mt{margin-top:28px}
+}
+@media (max-width:600px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card:hover,.tile:hover{transform:none}
+  .body{padding:9px 10px 10px;gap:8px}.body .gname{font-size:14.5px}
+  .glass{left:5px;right:5px;bottom:5px;padding:4px 6px;border-radius:8px}
+  .meta{font-size:10.5px;gap:3px}.meta span{gap:2px}.meta svg{width:11px;height:11px}
+  .acts{gap:6px}.acts .btn{min-height:40px}
+  .lvlchip,.gbadge{top:6px;font-size:10px;padding:2px 7px}.lvlchip{right:6px}.gbadge{left:6px}
+  .hero .btn{flex:1 1 auto;padding:13px 14px;white-space:nowrap}.two.regonly{grid-template-columns:1fr 1fr}
+  .mosaic{grid-auto-rows:128px;gap:10px}.mosaic .split{gap:10px}.tile .tname{font-size:16px;left:16px}
+  .panel{padding:16px}.panel:has(>table){padding:6px 8px}
+  th{font-size:10.5px;letter-spacing:0;padding:8px 5px}td{padding:10px 5px;font-size:14px}.pos{width:30px}
+  .hide-xs{display:none}
+  .prof{gap:14px}.prof .pinfo{min-width:0;flex:1 1 170px}.prof h1{font-size:21px;overflow-wrap:anywhere}
+  .av.xl{width:68px;height:68px;font-size:28px}
+  .stats{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid var(--line);padding-top:12px}
+  .stats b{font-size:18px}.stats small{font-size:11px;display:block;line-height:1.2}
+  .glvl{grid-template-columns:1fr;gap:10px}
+  .frow{flex-wrap:wrap;gap:8px 12px}.frow .fi{flex:1 1 150px}.frow .fb{margin-left:auto}
+  .modal{padding:0;place-items:end stretch}
+  .box,.box.wide,#mBox.xwide{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .linkrow{flex-wrap:wrap}.linkrow .btn{margin:0}
+  .gpick{grid-template-columns:repeat(3,1fr)}
+  #pRt,.pbar .lbl{display:none}.pbar .sp{gap:4px}
+}
+@media (max-width:860px) and (max-height:480px){.pbar{padding:3px 10px}.pbar .btn.xs{min-height:30px}}
+.rot{display:none}
+@media (max-height:480px) and (orientation:landscape){.rot{position:absolute;inset:44px 0 0;z-index:2;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mute);padding:12px}.rot b{font-size:19px;color:var(--ink)}.rot svg{color:var(--pri)}.rot .btn{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 <header>
@@ -213,7 +305,7 @@ body.playing{overflow:hidden}body.playing footer{display:none}
         <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#6a5cff"/><stop offset="1" stop-color="#c13ce0"/></linearGradient></defs>
         <rect x="6" y="13" width="8" height="22" rx="3" fill="url(#lg)"/><rect x="16" y="11" width="8" height="24" rx="3" fill="#18b3a5"/><rect x="26" y="13" width="8" height="22" rx="3" fill="url(#lg)"/>
         <rect x="5" y="20" width="30" height="5" rx="1.5" fill="#2b2340" opacity=".85"/>
-        <path d="M20 11 C20 6 25 7 27 3" stroke="#2b2340" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M20 11 C20 6 25 7 27 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>
         <circle cx="27.5" cy="3" r="2.6" fill="#ffb020"/><circle cx="27.5" cy="3" r="1.2" fill="#fff3c4"/>
       </svg>
       <span><b>TNT</b><small>GAMES</small></span>
@@ -221,13 +313,14 @@ body.playing{overflow:hidden}body.playing footer{display:none}
     <label class="search"><input id="q" type="search" placeholder="Oyun axtar…" aria-label="Oyun axtar">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></label>
     <nav>
-      <span class="navlinks" style="display:flex;gap:24px">
+      <span class="navlinks">
         <a href="#/" data-r="home">Ana səhifə</a>
         <a href="#/oyunlar" data-r="oyunlar">Oyunlar</a>
         <a href="#/reytinq" data-r="reytinq">Reytinq</a>
         <a href="#/dostlar" data-r="dostlar">Dostlar</a>
       </span>
-      <a class="btn" href="#/oyunlar">Oyna <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a6 6 0 0 1 6 6c0 4-6 11-6 11S6 13 6 9a6 6 0 0 1 6-6z"/><circle cx="12" cy="9" r="2"/></svg></a>
+      <a class="btn navplay" href="#/oyunlar">Oyna <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a6 6 0 0 1 6 6c0 4-6 11-6 11S6 13 6 9a6 6 0 0 1 6-6z"/><circle cx="12" cy="9" r="2"/></svg></a>
+      <button class="bell" id="dark" aria-label="Qaranlıq rejim" aria-pressed="false" title="Qaranlıq rejim"><svg class="i-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg></button>
       <button class="bell" id="bell" hidden aria-label="Bildirişlər"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="bellN" hidden>0</span></button>
       <div id="acct" style="position:relative"></div>
     </nav>
@@ -238,6 +331,14 @@ body.playing{overflow:hidden}body.playing footer{display:none}
 <main class="wrap" id="view"></main>
 <footer>TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur</footer>
 
+<div class="tabbar" role="navigation" aria-label="Əsas menyu">
+  <a href="#/" data-r="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Ana səhifə</span></a>
+  <a href="#/oyunlar" data-r="oyunlar"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Oyunlar</span></a>
+  <a href="#/reytinq" data-r="reytinq"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/></svg><span>Reytinq</span></a>
+  <a href="#/dostlar" data-r="dostlar"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.4-3.800 3-6 6.5-6s6.100 2.200 6.5 6M15.5 5.300a3.5 3.5 0 0 1 0 6.400M17.5 14.5c2.300.8 3.700 2.700 4 5.5"/></svg><span>Dostlar</span></a>
+  <a href="#/profil" data-r="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.5-6.200 7.5-6.200s6.900 2.200 7.5 6.200"/></svg><span>Profil</span></a>
+</div>
+
 <div class="modal" id="auth" role="dialog" aria-modal="true" aria-labelledby="aT">
   <form class="box" id="aForm" autocomplete="on" novalidate>
     <button type="button" class="x" id="aX" aria-label="Bağla">×</button>
@@ -245,9 +346,9 @@ body.playing{overflow:hidden}body.playing footer{display:none}
     <div class="muted" id="aSub" style="font-size:13px"></div>
     <div class="two regonly"><div><label for="aFirst">Ad</label><input id="aFirst" autocomplete="given-name" maxlength="30"></div>
       <div><label for="aLast">Soyad</label><input id="aLast" autocomplete="family-name" maxlength="30"></div></div>
-    <div class="regonly"><label for="aNick">Nikneym <span class="muted small">(təkrarsız, latın hərfləri)</span></label><input id="aNick" autocomplete="username" maxlength="20"></div>
+    <div class="regonly"><label for="aNick">Nikneym <span class="muted small">(latın hərfləri, rəqəm, _ və .)</span></label><input id="aNick" autocomplete="username" maxlength="20"></div>
     <label for="aEmail">E-poçt</label><input id="aEmail" type="email" autocomplete="email">
-    <div id="aPassRow"><label for="aPass">Şifrə</label><input id="aPass" type="password" autocomplete="current-password"></div>
+    <div id="aPassRow"><label for="aPass">Şifrə</label><div class="pw"><input id="aPass" type="password" autocomplete="current-password"><button type="button" id="aEye" aria-pressed="false">Göstər</button></div></div>
     <div class="err" id="aErr"></div>
     <button class="btn" id="aGo">Qeydiyyatdan keç</button>
     <div class="switch" id="aSw"></div>
@@ -259,9 +360,9 @@ body.playing{overflow:hidden}body.playing footer{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5"></script>
-<script src="tnt.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="admin.js?v=5"></script>
+<script src="firebase-config.js?v=6"></script>
+<script src="tnt.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>

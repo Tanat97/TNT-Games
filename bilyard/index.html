@@ -90,6 +90,7 @@
   #spinBig::before{left:50%;top:8%;bottom:8%;width:1px}#spinBig::after{top:50%;left:8%;right:8%;height:1px}
   #spinBigDot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#e02424;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 2px 6px rgba(0,0,0,.5);left:50%;top:50%}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.7}
+  @media (max-width:480px){#hud .slots{gap:2px}#hud .slots .slot{width:9px;height:9px;flex:none}#hud #turn{font-size:11.5px}}
   @media (max-width:700px){
     #hud{height:56px;padding:6px 8px;gap:6px}.av{width:34px;height:34px;font-size:15px}.pname{font-size:12px}
     .slot{width:14px;height:14px}.bi{font-size:0}.bi i{width:7px;height:7px}#turn{font-size:12px}#turnSub{display:none}
@@ -119,13 +120,13 @@
   <div class="pl r" id="pl1"><div class="av"></div><div class="pinfo"><div class="pname"></div><div class="slots"></div></div></div>
 </div>
 <div id="msg"></div>
-<div id="power" class="hidden" title="Kiyi aşağı çək və burax">
+<div id="power" class="hidden" title="Kiyi aşağı çəkin və buraxın">
   <div id="pTrack"></div><div id="pFill"></div><div id="pCue"></div><div id="pPct"></div><div id="pLabel">GÜC</div>
 </div>
 <div id="right" class="hidden">
   <button id="menuBtn" title="Menyu">☰</button>
   <button id="soundBtn" title="Səs (M)">🔊</button>
-  <button id="spinBtn" title="Fırlanma (spin)"><div id="spinDot"></div></button>
+  <button id="spinBtn" title="Fırlanma"><div id="spinDot"></div></button>
   <div id="wheel" title="Dəqiq nişan"><div id="wheelRidges"></div><div id="wheelLabel">NİŞAN</div></div>
 </div>
 <div id="hint" class="hidden"></div>
@@ -134,24 +135,24 @@
   <div class="panel" id="mainPanel">
     <div class="logo"><div class="b8"><span>8</span></div><h1>8 BALL</h1></div>
     <div class="sub">Bilyard</div>
-    <label for="nameInput">Adın</label>
+    <label for="nameInput">Adınız</label>
     <input id="nameInput" maxlength="16" placeholder="Oyunçu">
     <button class="mbtn" id="mLocal">2 oyunçu (eyni cihaz)</button>
     <button class="mbtn purple" id="mBot">Bota qarşı</button>
     <div class="seg" id="levelSeg"><button data-l="easy">Asan</button><button data-l="medium" class="on">Orta</button><button data-l="hard">Çətin</button></div>
-    <button class="mbtn blue" id="mOnline">Online</button>
+    <button class="mbtn blue" id="mOnline">Onlayn</button>
     <div class="help">
-      <b>Siçan:</b> siçanı masada hərəkət etdir, nişan onun ardınca gedir. Sol düyməni bas, kiyi arxaya çək və burax.<br>
-      <b>Toxunma:</b> nişan üçün masada barmağını sürüşdür. Zərbə üçün kiyi tutub çək və ya soldakı güc panelindən istifadə et.<br>
-      <b>Dəqiq nişan:</b> siçan təkəri, ←/→ və ya sağdakı təkər. <b>Spin:</b> sağ yuxarıdakı ağ top.
+      <b>Siçan:</b> siçanı masada hərəkət etdirin, nişan onun ardınca gedir. Sol düyməni basın, kiyi arxaya çəkin və buraxın.<br>
+      <b>Toxunma:</b> nişan üçün barmağınızı masada sürüşdürün. Zərbə üçün kiyi tutub çəkin və ya soldakı güc panelindən istifadə edin.<br>
+      <b>Dəqiq nişan:</b> siçan təkəri, ←/→ və ya sağdakı təkər. <b>Fırlanma:</b> sağ yuxarıdakı ağ top.
     </div>
   </div>
   <div class="panel hidden" id="onlinePanel">
-    <div class="logo"><h1 style="font-size:26px">Online</h1></div>
-    <div class="sub">Dostunla oyna: otaq yarat və dəvət linkini göndər</div>
+    <div class="logo"><h1 style="font-size:26px">Onlayn</h1></div>
+    <div class="sub">Dostunuzla oynayın: otaq yaradın və dəvət linkini göndərin</div>
     <button class="mbtn blue" id="oHost">Otaq yarat</button>
     <div id="netStatus"></div>
-    <label for="codeInput">Və ya dostunun kodunu daxil et</label>
+    <label for="codeInput">Və ya dostunuzun kodunu daxil edin</label>
     <div class="row" style="margin:4px 0 12px">
       <input id="codeInput" maxlength="5" placeholder="KOD" style="text-transform:uppercase;letter-spacing:3px">
       <button class="mbtn" id="oJoin">Qoşul</button>
@@ -170,7 +171,7 @@
 
 <div id="spinModal" class="overlay hidden">
   <div class="panel">
-    <div style="font-weight:800;font-size:18px">Fırlanma (spin)</div>
+    <div style="font-weight:800;font-size:18px">Fırlanma</div>
     <div style="font-size:12px;opacity:.6;margin-top:4px">Yuxarı: irəli gedir · Aşağı: geri qayıdır · Yanlar: bortdan yana dönür</div>
     <div id="spinBig"><div id="spinBigDot"></div></div>
     <div class="row"><button class="mbtn gray" id="spinReset" style="flex:1;width:auto">Sıfırla</button><button class="mbtn" id="spinOk" style="flex:1;width:auto">Tamam</button></div>
@@ -861,8 +862,8 @@ function evaluate() {
   else if (si.firstHit === null) { foul = true; reason = 'heç bir topa dəyilmədi'; }
   else if (!G.isBreak) {
     if (grp) {
-      if (si.clearedBefore) { if (si.firstHit !== 8) { foul = true; reason = 'əvvəlcə 8-ə dəyməli idin'; } }
-      else if (!inGroup(si.firstHit, grp)) { foul = true; reason = 'əvvəlcə öz topuna dəyməli idin'; }
+      if (si.clearedBefore) { if (si.firstHit !== 8) { foul = true; reason = 'əvvəlcə 8-ə dəymək lazım idi'; } }
+      else if (!inGroup(si.firstHit, grp)) { foul = true; reason = 'əvvəlcə öz topuna dəymək lazım idi'; }
     } else if (si.firstHit === 8) { foul = true; reason = 'açıq masada əvvəlcə 8-ə dəymək olmaz'; }
   }
   if (pots.includes(8)) {
@@ -907,8 +908,8 @@ function showOver() {
   const w = G.winner;
   if (window.TNT && !G.tntRep && G.mode !== 'local') { G.tntRep = true; TNT.report('bilyard', { result: w === (G.mode === 'online' ? G.myIdx : 0) ? 'win' : 'loss', mode: G.mode === 'bot' ? 'bot' : 'online', level: ({ easy: 0, medium: 1, hard: 2 })[G.botLevel] ?? 1 }); }
   let title = `🏆 ${G.names[w]} qalib gəldi!`;
-  if (G.mode === 'bot') title = w === 0 ? '🏆 Qalib gəldin!' : 'Bot qalib gəldi';
-  if (G.mode === 'online') title = w === G.myIdx ? '🏆 Qalib gəldin!' : `${G.names[w]} qalib gəldi`;
+  if (G.mode === 'bot') title = w === 0 ? '🏆 Qalib gəldiniz!' : 'Bot qalib gəldi';
+  if (G.mode === 'online') title = w === G.myIdx ? '🏆 Qalib gəldiniz!' : `${G.names[w]} qalib gəldi`;
   $('overTitle').textContent = title; $('overSub').textContent = G.overReason || '';
   setTimeout(() => { if (phase === 'over') $('over').classList.remove('hidden'); }, 1000);
 }
@@ -1191,7 +1192,7 @@ function ballIcon(n) {
 function updateHUD() {
   for (let i = 0; i < 2; i++) {
     const el = $('pl' + i);
-    let nm = G.names[i]; if (G.mode === 'online' && i === G.myIdx) nm += ' (sən)';
+    let nm = G.names[i]; if (G.mode === 'online' && i === G.myIdx) nm += ' (siz)';
     el.querySelector('.pname').textContent = nm;
     el.querySelector('.av').textContent = (G.mode === 'bot' && i === 1) ? '🤖' : (G.names[i][0] || '?').toUpperCase();
     el.classList.toggle('bot', G.mode === 'bot' && i === 1);
@@ -1208,8 +1209,8 @@ function updateHUD() {
   }
   let t;
   if (phase === 'over') t = 'Oyun bitdi';
-  else if (G.mode === 'online') t = G.turn === G.myIdx ? 'Sənin növbən' : `${G.names[G.turn]} oynayır`;
-  else if (G.mode === 'bot') t = G.turn === 0 ? 'Sənin növbən' : 'Botun növbəsi';
+  else if (G.mode === 'online') t = G.turn === G.myIdx ? 'Sizin növbəniz' : `${G.names[G.turn]} oynayır`;
+  else if (G.mode === 'bot') t = G.turn === 0 ? 'Sizin növbəniz' : 'Botun növbəsi';
   else t = `${G.names[G.turn]} növbəsi`;
   $('turn').textContent = t;
   const g = G.groups[G.turn];
@@ -1220,10 +1221,10 @@ function toast(m) { const el = $('msg'); el.textContent = m; el.classList.add('s
 function updateHint() {
   let h = '';
   if (phase === 'aim') {
-    if (canControl()) h = G.ballInHand ? 'Ağ topu sürüşdürüb yerləşdir · sonra düyməni bas, kiyi arxaya çək, burax' : 'Siçanla nişan al · düyməni bas, kiyi arxaya çək və burax';
+    if (canControl()) h = G.ballInHand ? 'Ağ topu sürüşdürüb yerləşdirin · sonra düyməni basın, kiyi arxaya çəkib buraxın' : 'Nişan alın · kiyi arxaya çəkib buraxın';
     else if (isBotTurn()) h = 'Bot düşünür...';
     else if (G.mode === 'online') h = 'Rəqibin növbəsi...';
-  } else if (phase === 'wait') h = 'Rəqib ilə sinxronlaşdırılır...';
+  } else if (phase === 'wait') h = 'Rəqiblə sinxronlaşdırılır...';
   if ($('hint').textContent !== h) $('hint').textContent = h;
 }
 
@@ -1251,7 +1252,7 @@ $('oMenu').onclick = openMenu;
 $('oAgain').onclick = () => {
   const loser = G.winner === null || G.winner === undefined ? 0 : 1 - G.winner;
   if (G.mode === 'online') {
-    if (!conn || !conn.open) { toast('Rəqib ilə əlaqə yoxdur'); return; }
+    if (!conn || !conn.open) { toast('Rəqiblə əlaqə yoxdur'); return; }
     if (G.myIdx === 0) { startGame('online', loser); netSend({ t: 'start', s: serialize(`${G.names[G.turn]} açılış zərbəsini vurur`) }); }
     else { netSend({ t: 'rematch' }); $('overSub').textContent = 'Rəqibə təklif göndərildi...'; }
   } else startGame(G.mode, G.mode === 'bot' ? 0 : loser);
@@ -1264,11 +1265,11 @@ const netSend = o => { if (conn && conn.open) conn.send(o); };
 function cleanupNet() { lastNetRx = 0; connDead = false; try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} conn = null; peer = null; }
 function genCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 function netError(e) {
-  const map = { 'peer-unavailable': 'Bu kodla otaq tapılmadı', network: 'Şəbəkə xətası (internet bağlantısını yoxla)', 'server-error': 'Server xətası', 'browser-incompatible': 'Brauzer dəstəkləmir' };
+  const map = { 'peer-unavailable': 'Bu kodla otaq tapılmadı', network: 'Şəbəkə xətası (internet bağlantısını yoxlayın)', 'server-error': 'Server xətası', 'browser-incompatible': 'Brauzer dəstəkləmir' };
   setNet('⚠️ ' + (map[e.type] || ('Xəta: ' + e.type)));
 }
 function hostRoom() {
-  if (typeof Peer === 'undefined') { setNet('⚠️ PeerJS yüklənmədi'); return; }
+  if (typeof Peer === 'undefined') { setNet('⚠️ Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.'); return; }
   cleanupNet(); const code = genCode(); setNet('Otaq yaradılır...');
   peer = new Peer(NET_PREFIX + code);
   peer.on('open', () => showInvite(code));
@@ -1282,7 +1283,7 @@ function showInvite(code) {
   setNet(`Otaq kodu: <b>${code}</b>
     <div id="invite"><input id="inviteLink" readonly value="${link}" aria-label="Dəvət linki">
     <button id="copyInvite">Kopyala</button>${shareOk ? '<button id="shareInvite">Paylaş</button>' : ''}</div>
-    <div id="inviteNote">Linki dostuna göndər: açan kimi avtomatik qoşulacaq. Qoşulmasını gözləyirik...</div>`);
+    <div id="inviteNote">Linki dostunuza göndərin: açan kimi avtomatik qoşulacaq. Qoşulmasını gözləyirik...</div>`);
   $('inviteLink').onclick = e => e.target.select();
   $('copyInvite').onclick = async () => {
     const b = $('copyInvite');
@@ -1303,7 +1304,7 @@ function joinFromLink() {
   $('codeInput').value = code; joinRoom(code);
 }
 function joinRoom(code) {
-  if (typeof Peer === 'undefined') { setNet('⚠️ PeerJS yüklənmədi'); return; }
+  if (typeof Peer === 'undefined') { setNet('⚠️ Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.'); return; }
   cleanupNet(); setNet('Qoşulur...');
   peer = new Peer();
   peer.on('open', () => { conn = peer.connect(NET_PREFIX + code, { reliable: true }); wireConn(false); });
@@ -1481,6 +1482,6 @@ window.__b8 = { snd, get AC() { return AC; }, ensureAudio,  G, balls, POCKETS, R
   ff: () => { if (phase === 'strike') fire(); let n = 0; while (phase === 'moving' && n++ < 600000) { stepPhysics(DT); if (allStopped()) onSettle(); } return n * DT; },
   bot: dt => updateBot(dt) };
 </script>
-<script src="../tnt.js"></script>
+<script src="../tnt.js?v=6"></script>
 </body>
 </html>
