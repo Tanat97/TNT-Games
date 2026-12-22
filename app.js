@@ -250,6 +250,14 @@ function cover(id) {
     const I = ['#fffaf0', '#e6d6b4', '#cdb98f'], N = ['#cf2f4b', '#a01a34', '#7a1027'];
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaa678"/><stop offset=".45" stop-color="#c06f42"/><stop offset=".7" stop-color="#dd9566"/><stop offset="1" stop-color="#a85a31"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#0e3b41"/><ellipse cx="206" cy="166" rx="196" ry="128" fill="#03171a" opacity=".5"/><ellipse cx="200" cy="148" rx="196" ry="128" fill="#8a4726"/><ellipse cx="200" cy="144" rx="190" ry="123" fill="url(#${u})"/><g fill="none" stroke="#6b341a"><ellipse cx="200" cy="144" rx="168" ry="107" stroke-width="3"/><ellipse cx="200" cy="144" rx="156" ry="99" stroke-width="1.5"/></g>${dc(262, 84, 8, .82, [6, 2, 3], N, '#fff8e8')}${dc(132, 98, -10, .82, [3, 1, 5], N, '#fff8e8')}${dc(236, 172, -7, 1.08, [5, 4, 1], I, '#1d140c')}${dc(118, 186, 12, 1.08, [6, 3, 2], I, '#1d140c')}</svg>`;
   }
+  if (id === 'eseb') {
+    /* Çuxurun üstündən tullanan qəhrəman və ayaqları olan qaçan qapı */
+    const sp = (x, n) => [...Array(n).keys()].map(i => `<path d="M${x + i * 20} 196l10-24 10 24z"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#ffb52e"/><path d="M0 0H${W}V34H0zM0 196H128V${H}H0zM222 196H${W}V${H}H222z" fill="#7a2a12"/><g fill="#fff4d6">${sp(228, 3)}</g>
+      <g stroke="#7a2a12" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M66 118h30M54 138h36M70 158h24"/></g>
+      <g transform="translate(158 118) rotate(-10)"><path d="M-30-14L-35-50-9-30zM30-14L35-50 9-30z" fill="#1c0d12"/><rect x="-34" y="-32" width="68" height="62" rx="16" fill="#1c0d12"/><rect x="-24" y="26" width="17" height="18" fill="#1c0d12"/><rect x="8" y="26" width="17" height="18" fill="#1c0d12"/><rect x="-6" y="-14" width="13" height="22" fill="#fff"/><rect x="15" y="-14" width="13" height="22" fill="#fff"/></g>
+      <g transform="translate(330 116) rotate(8)"><path d="M-14 48l-14 26h-12M14 48l20 18 8-8" fill="none" stroke="#7a2a12" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="-36" y="-58" width="72" height="110" fill="#7a2a12"/><rect x="-28" y="-50" width="56" height="102" fill="#fff4d6"/><circle cx="-10" cy="-18" r="9" fill="#fff" stroke="#7a2a12" stroke-width="4"/><circle cx="14" cy="-18" r="9" fill="#fff" stroke="#7a2a12" stroke-width="4"/><circle cx="-14" cy="-18" r="4" fill="#7a2a12"/><circle cx="10" cy="-18" r="4" fill="#7a2a12"/><circle cx="18" cy="14" r="5" fill="#d9301a"/></g></svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -305,7 +313,8 @@ const CATS = {
   tiles: ['Daş və loto', ['domino', 'okey', 'loto']],
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
-  puzzle: ['Tapmaca', ['sudoku', 'reqem', 'solitaire']]
+  puzzle: ['Tapmaca', ['sudoku', 'reqem', 'solitaire']],
+  arcade: ['Arkada', ['eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {

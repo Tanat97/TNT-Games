@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<title>Əsəb: 30 level</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b0b12;color:#fff;font:700 17px/1.4 "Segoe UI","Trebuchet MS",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:16px;overflow:auto;touch-action:pan-y;text-align:center}
+.panel[hidden],[hidden]{display:none!important}
+#menu{background:#e8402a;background-image:linear-gradient(#e8402a 62%,#2a0d14 62%)}
+#end{background:#ffc21a;color:#2a0d14}
+h1{margin:0;font-size:clamp(44px,11vmin,92px);line-height:1;font-weight:900;color:#fff}
+#end h1{color:#2a0d14}
+p{margin:0;max-width:34em}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;width:min(100%,640px)}
+@media(max-width:560px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+button{font:inherit;color:#2a0d14;background:#fff;border:0;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}
+button:hover{background:#ffc21a}button:focus-visible{outline:4px solid #ffc21a;outline-offset:2px}
+#grid button{padding:0}#grid button.done{background:#ffc21a}#grid button:disabled{background:#5b2a33;color:#c99;cursor:default}
+#play{font-size:24px;min-height:60px;padding:0 44px}
+#bar{position:fixed;top:8px;right:8px;display:flex;gap:8px}
+#bar button{background:rgba(0,0,0,.45);color:#fff;min-width:44px;padding:0 12px}
+#pads button{position:fixed;bottom:18px;width:76px;height:76px;padding:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;touch-action:none}
+#pads button.down{background:rgba(255,255,255,.5)}
+#pads svg{width:34px;height:34px;fill:currentColor;pointer-events:none}
+#pl{left:16px}#pr{left:106px}#pj{right:18px}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="bar" hidden><button id="skip" hidden>Keç (ayıbdır)</button><button id="again">Yenidən</button><button id="mute" aria-pressed="false">Səs: var</button><button id="back">Menyu</button></div>
+<div id="pads" hidden>
+<button id="pl" aria-label="Sola"><svg viewBox="0 0 10 10"><path d="M8 0v10L1 5z"/></svg></button>
+<button id="pr" aria-label="Sağa"><svg viewBox="0 0 10 10"><path d="M2 0v10l7-5z"/></svg></button>
+<button id="pj" aria-label="Tullan"><svg viewBox="0 0 10 10"><path d="M0 8h10L5 1z"/></svg></button></div>
+<div id="menu" class="panel"><h1>Əsəb</h1><p>30 level. Hər birində bir qapı var. Sadəcə ona çatın.</p>
+<button id="play">Oyna</button><div id="grid"></div>
+<p id="stat"></p><p>Ox düymələri və ya A/D: hərəkət. Boşluq, W və ya yuxarı ox: tullanmaq. R: yenidən. Esc: menyu.</p></div>
+<div id="end" class="panel" hidden><h1>Bitdi. Doğrudan.</h1><p id="score"></p><button id="home">Menyuya qayıt</button></div>
+<script src="engine.js?v=1"></script><script src="levels.js?v=1"></script><script src="ui.js?v=1"></script>
+<script src="../tnt.js?v=7"></script>
+</body></html>
