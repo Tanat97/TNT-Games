@@ -22,14 +22,15 @@
     qutu:    { id: 'qutu',    name: 'Qutunu Bağla',      cx: 1, min: 8,  pl: '2',     desc: 'Shut the Box: zər at, cəmi düşən xala bərabər daşları bağla. Az xalla qalan qazanır, qutunu bağlayan ikiqat udur. Dostla onlayn və ya 3 səviyyəli bota qarşı.', added: 15 },
     dord:    { id: 'dord',    name: 'Dördlük',           cx: 2, min: 5,  pl: '2',     desc: 'Şaquli lövhəyə növbə ilə fişka at, dördünü yan-yana, üst-üstə və ya çəpinə düzən qazanır. Dostla onlayn, bir ekranda və ya 3 səviyyəli bota qarşı.', added: 16 },
     ucbucaq: { id: 'ucbucaq', name: 'Üçbucaq Zənciri',   cx: 2, min: 8,  pl: '2 - 4', desc: 'Rezinləri dirəklərə çək, üçbucaqları bağla və içinə öz fişkanı qoy. Ən çox üçbucaq tutan qazanır. Dostlarla onlayn və ya 1-3 bota qarşı.', added: 17 },
-    reqem:   { id: 'reqem',   name: 'Rəqəm Yolu',        cx: 2, min: 5,  pl: '1 - 2', desc: 'Rəqəmli daşları boş xanaya sürüşdür, 1-dən başlayaraq sıraya düz. 3×3, 4×4 və 5×5 lövhə. Tək oyna, rekordunu yenilə və ya dostunla eyni düzülüşdə onlayn yarış.', added: 18 }
+    reqem:   { id: 'reqem',   name: 'Rəqəm Yolu',        cx: 2, min: 5,  pl: '1 - 2', desc: 'Rəqəmli daşları boş xanaya sürüşdür, 1-dən başlayaraq sıraya düz. 3×3, 4×4 və 5×5 lövhə. Tək oyna, rekordunu yenilə və ya dostunla eyni düzülüşdə onlayn yarış.', added: 18 },
+    sudoku:  { id: 'sudoku',  name: 'Sudoku',            cx: 3, min: 15, pl: '1 - 2', desc: 'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a hər rəqəm bir dəfə. 4 çətinlik, qeydlər və izahlı ipucu. Tək oyna və ya dostunla eyni tapmacada onlayn yarış.', added: 19 }
   };
   var RANKS = [[1, 'Yeni başlayan'], [3, 'Həvəskar'], [5, 'Təcrübəli'], [8, 'Usta'], [12, 'Qrossmeyster']];
   function levelOf(xp) { return 1 + Math.floor(Math.sqrt((xp || 0) / 40)); }
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */
