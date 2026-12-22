@@ -47,7 +47,8 @@ function applyConfig(c) {
   ALL.forEach(id => { GAME_KEYS.forEach(k => delete G[id][k]); Object.assign(G[id], G0[id], { hidden: false, badge: '', img: '' }); });
   (c.games || []).forEach(x => { if (!G[x.id]) return; GAME_KEYS.forEach(k => { if (x[k] === undefined || x[k] === null) return; if ((k === 'name' || k === 'desc') && !String(x[k]).trim()) return; G[x.id][k] = x[k]; }); });
   const ord = (c.games || []).map(x => x.id).filter(id => G[id]);
-  ORDER = [...ord, ...ALL.slice().sort((a, b) => G[b].added - G[a].added)].filter((v, i, a) => a.indexOf(v) === i);
+  // admin sırası; sonradan əlavə olunmuş (sırada olmayan) yeni oyunlar ən önə düşür
+  ORDER = [...ALL.filter(id => !ord.includes(id)).sort((a, b) => G[b].added - G[a].added), ...ord];
   IDS = ORDER.filter(id => !G[id].hidden);
   TXT = Object.assign({}, TEXT_DEF);
   Object.keys(c.text || {}).forEach(k => { if (k in TEXT_DEF && String(c.text[k]).trim()) TXT[k] = c.text[k]; });
