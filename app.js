@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -164,6 +164,13 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".35"><stop offset="0" stop-color="#1f8a5c"/><stop offset="1" stop-color="#0a3a26"/></radialGradient><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8692f"/><stop offset="1" stop-color="#5e3511"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
       <g opacity=".9">${tile(150, 92, -10, 3, 12)}${tile(212, 84, 4, 3, 13, true)}${tile(274, 96, 14, -1, 0)}</g>
       <rect x="40" y="246" width="320" height="22" rx="6" fill="url(#${u}w)"/>${rack}</svg>`;
+  }
+  if (id === 'solitaire') {
+    const pc = (x, y, r, rk, su, red, up = true) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-34" y="-48" width="68" height="96" rx="7" fill="#0006" transform="translate(3 5)"/>${up ? `<rect x="-34" y="-48" width="68" height="96" rx="7" fill="#fffdf6" stroke="#0003" stroke-width="1.5"/><text x="-27" y="-28" font-size="17" font-weight="800" fill="${red ? '#cc2233' : '#1c1c24'}" font-family="Arial">${rk}</text><text y="18" font-size="40" text-anchor="middle" fill="${red ? '#cc2233' : '#1c1c24'}" font-family="Segoe UI Symbol,DejaVu Sans,serif">${su}</text>` : `<rect x="-34" y="-48" width="68" height="96" rx="7" fill="#b3262e" stroke="#fbf6ea" stroke-width="4"/><text y="6" font-size="15" text-anchor="middle" font-weight="800" fill="#fbf6ea" font-family="Arial">TNT</text>`}</g>`;
+    let col = ''; [['K', '♠', 0], ['Q', '♥', 1], ['J', '♣', 0], ['10', '♦', 1]].forEach(([rk, su, red], i) => { col += pc(230, 118 + i * 30, 0, rk, su, red); });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".35"><stop offset="0" stop-color="#22875a"/><stop offset="1" stop-color="#083a25"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      ${pc(70, 80, 0, '', '', 0, false)}${pc(150, 80, 0, '7', '♣', 0)}${pc(150, 196, 0, '', '', 0, false)}${pc(150, 206, 0, '', '', 0, false)}${col}
+      ${pc(330, 80, 0, 'A', '♥', 1)}${pc(330, 196, -6, 'A', '♠', 0)}</svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -370,7 +377,7 @@ function openPlayer(id, suffix) {
   TNT_track(id); startSession(id, suffix);
   const s = stat(prof, id), el = document.createElement('div'); el.className = 'player'; el.id = 'player';
   el.innerHTML = `<div class="pbar"><a class="btn ghost xs" href="#/">← Geri</a><span class="t">${esc(G[id].name)}</span>
-    <button class="btn xs" id="pInv">👥 Dosta dəvət et</button>
+    ${G[id].solo ? '' : '<button class="btn xs" id="pInv">👥 Dosta dəvət et</button>'}
     <span class="sp"><span class="badge" id="pLvl">★ ${TNT.levelOf(s.xp)}</span> <span id="pRt">${s.rating} reytinq</span></span></div>
     <iframe src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
   document.body.appendChild(el); document.body.classList.add('playing');
@@ -596,7 +603,7 @@ addEventListener('message', e => {
   if (e.data.type === 'tnt-room' && $('#player')) {
     room = { game: e.data.game, suffix: e.data.suffix };
     if (sess) { accum(); flushSession(false); sess.mode = 'online'; }
-    $('#pInv').classList.add('ready');
+    if ($('#pInv')) $('#pInv').classList.add('ready');
     if (inviteQueue) sendInvite(inviteQueue);
   }
 });

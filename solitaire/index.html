@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solitaire Classic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f1e8;--mut:#bfd8ca;--line:#ffffff30;--acc:#ffc94a;--cw:80px;--ch:112px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#22875a 0%,#11593a 55%,#083a25 100%);color:var(--ink);font:15px/1.4 "Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,select{font:600 14px/1 "Noto Sans",sans-serif;min-height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#0d4a30;color:var(--ink);cursor:pointer}
+button:hover{background:#13603f}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.pri{background:var(--acc);border-color:#ffe08f;color:#2b1d00}
+button.pri:hover{background:#ffd56b}
+select option{background:#0d4a30}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+#brand{font:800 24px/1 "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px;margin-right:auto}
+#brand i{font-style:normal;font-size:17px;display:inline-flex;gap:1px;background:#fffdf6;border-radius:6px;padding:2px 5px}
+#brand i b:nth-child(odd){color:#1c1c24}#brand i b:nth-child(even){color:#cc2233}
+#stats{display:flex;gap:14px;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;align-items:center}
+#stats b{color:var(--ink);font-weight:700}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+main{flex:1;min-height:0;position:relative;width:100%;max-width:1200px;margin:0 auto;touch-action:none}
+.slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);border:2px solid #ffffff26;background:#00000018;display:grid;place-items:center;color:#ffffff2e;font:800 calc(var(--cw)*.42)/1 "Baloo 2",sans-serif}
+.slot.waste{border-color:transparent;background:none}
+.slot.stock{cursor:pointer}
+.slot.hint{border-color:var(--acc);box-shadow:0 0 0 3px #ffc94a77}
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);transition:transform .24s cubic-bezier(.25,.8,.35,1);cursor:grab;touch-action:none}
+.card.drag{transition:none;cursor:grabbing}
+.card.drag>*{box-shadow:0 10px 22px #0008}
+.face,.back{position:absolute;inset:0;border-radius:inherit}
+.face{background:linear-gradient(#fffefa,#f3eedf);box-shadow:0 1px 3px #0007,inset 0 0 0 1px #0000001c;color:#1c1c24;overflow:hidden}
+.red .face{color:#cc2233}
+.back{background:radial-gradient(circle at 50% 50%,#ffffff22 0 18%,transparent 19%),repeating-linear-gradient(45deg,#b3262e 0 5px,#931c24 5px 10px);border:calc(var(--cw)*.055) solid #fbf6ea;box-shadow:0 1px 3px #0007;transition:opacity .18s;display:grid;place-items:center;font:800 calc(var(--cw)*.21)/1 "Baloo 2",sans-serif;color:#fbf6ea;letter-spacing:.04em;text-shadow:0 1px 2px #0008}
+.card.up .back{opacity:0}
+.cn{position:absolute;left:7%;top:3%;font:800 calc(var(--cw)*.26)/1.1 "Baloo 2",Arial,sans-serif;display:flex;align-items:center;gap:1px;letter-spacing:-.04em}
+.cn i{font-style:normal;font-size:.9em}
+.cn.br{left:auto;top:auto;right:7%;bottom:3%;transform:rotate(180deg)}
+.pip{position:absolute;left:0;right:0;top:28%;bottom:12%;display:grid;place-items:center;font-size:calc(var(--cw)*.56);line-height:1}
+.fc{position:absolute;left:19%;right:19%;top:28%;bottom:16%;border:2px solid currentColor;border-radius:calc(var(--cw)*.06);display:grid;place-items:center;align-content:center;background:currentColor}
+.fc b{font:800 calc(var(--cw)*.36)/1 "Baloo 2",sans-serif;color:#fffdf6}
+.fc i{font-style:normal;font-size:calc(var(--cw)*.24);line-height:1;color:#fffdf6}
+.card.hint .face{box-shadow:0 0 0 3px var(--acc),0 0 16px #ffc94acc}
+.card.no>*{animation:no .32s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;background:#06281aee;border:1px solid var(--line);padding:10px 16px;border-radius:12px;transition:.25s;pointer-events:none;z-index:3000;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#ov{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:2000;padding:16px}
+#ov.on{display:grid}
+.box{background:#0e4630;border:1px solid var(--line);border-radius:18px;padding:22px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px #000a;animation:pop .3s}
+.box h2{font:800 30px/1.1 "Baloo 2",sans-serif;margin:0 0 8px}
+.box p{margin:0 0 16px;color:var(--mut)}
+.box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.box dl{display:grid;grid-template-columns:auto auto;gap:4px 16px;justify-content:center;margin:0 0 18px;font-variant-numeric:tabular-nums}
+.box dt{color:var(--mut);text-align:right}.box dd{margin:0;text-align:left;font-weight:700}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#autoB{display:none}
+#autoB.on{display:inline-block;animation:pop .3s}
+@media (max-width:640px){
+  header{gap:6px;padding:6px 8px}
+  #brand{font-size:20px}
+  #stats{gap:10px;font-size:13px;order:3;width:100%;justify-content:center}
+  button,select{min-height:36px;padding:0 10px;font-size:13px}
+  .lbl{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div id="brand"><i><b>♠</b><b>♥</b><b>♣</b><b>♦</b></i>Solitaire</div>
+  <div id="stats"><span>⏱ <b id="tm">0:00</b></span><span>Gediş <b id="mv">0</b></span><span>Xal <b id="sc">0</b></span></div>
+  <div class="tools">
+    <select id="lvl" aria-label="Çətinlik">
+      <option value="0">1 kart · Asan</option>
+      <option value="1">3 kart · Orta</option>
+      <option value="2">3 kart, 3 dövr · Çətin</option>
+    </select>
+    <button id="undoB" title="Geri al (Ctrl+Z)">↶<span class="lbl"> Geri al</span></button>
+    <button id="hintB" title="İpucu (H)">💡<span class="lbl"> İpucu</span></button>
+    <button id="autoB" class="pri">Avtomatik bitir</button>
+    <button id="newB" class="pri" title="Yeni oyun (N)">Yeni oyun</button>
+  </div>
+</header>
+<main id="board" aria-label="Oyun masası"></main>
+<div id="toast" role="status"></div>
+<div id="ov"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SU = ['♠', '♥', '♦', '♣'], SN = ['pika', 'ürək', 'qərənfil', 'xaç'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const suit = id => id / 13 | 0, rank = id => id % 13 + 1, isRed = id => { const s = suit(id); return s === 1 || s === 2; };
+const LV = [{ n: 1, p: Infinity, name: 'Asan' }, { n: 3, p: Infinity, name: 'Orta' }, { n: 3, p: 3, name: 'Çətin' }];
+const board = $('board'), els = [], slots = {};
+let S = null, hist = [], M = {}, pos = [], drag = null, busy = false, modal = false;
+
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const fmt = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+
+/* ---------- DOM ---------- */
+function mkSlot(k, cls, txt) { const e = document.createElement('div'); e.className = 'slot ' + cls; e.dataset.k = k; e.textContent = txt || ''; board.appendChild(e); slots[k] = e; }
+mkSlot('stock', 'stock'); mkSlot('waste', 'waste');
+for (let i = 0; i < 4; i++) mkSlot('f' + i, 'f', 'A');
+for (let i = 0; i < 7; i++) mkSlot('t' + i, 't', 'K');
+for (let id = 0; id < 52; id++) {
+  const e = document.createElement('div'), r = RK[rank(id)], s = SU[suit(id)];
+  e.className = 'card' + (isRed(id) ? ' red' : ''); e.dataset.id = id;
+  e.setAttribute('aria-label', r + ' ' + SN[suit(id)]);
+  e.innerHTML = `<div class="face"><span class="cn"><b>${r}</b><i>${s}</i></span><span class="cn br"><b>${r}</b><i>${s}</i></span>${rank(id) > 10 ? `<span class="fc"><b>${r}</b><i>${s}</i></span>` : `<span class="pip">${s}</span>`}</div><div class="back">TNT</div>`;
+  board.appendChild(e); els.push(e);
+}
+
+/* ---------- state ---------- */
+function deal(level) {
+  const d = [...Array(52).keys()];
+  for (let i = 51; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+  const up = Array(52).fill(false), tab = [];
+  for (let c = 0; c < 7; c++) { tab.push(d.splice(0, c + 1)); up[tab[c][c]] = true; }
+  return { stock: d, waste: [], found: [[], [], [], []], tab, up, level, moves: 0, score: 0, time: 0, passes: 1, started: false, won: false, reported: false };
+}
+const pileOf = l => l.t === 'tab' ? S.tab[l.i] : l.t === 'found' ? S.found[l.i] : S[l.t];
+function locate(id) {
+  let k;
+  if ((k = S.stock.indexOf(id)) >= 0) return { t: 'stock', idx: k };
+  if ((k = S.waste.indexOf(id)) >= 0) return { t: 'waste', idx: k };
+  for (let i = 0; i < 4; i++) if ((k = S.found[i].indexOf(id)) >= 0) return { t: 'found', i, idx: k };
+  for (let i = 0; i < 7; i++) if ((k = S.tab[i].indexOf(id)) >= 0) return { t: 'tab', i, idx: k };
+}
+function canPlace(ids, dst) {
+  const c = ids[0], p = pileOf(dst), top = p[p.length - 1];
+  if (dst.t === 'found') return ids.length === 1 && (top === undefined ? rank(c) === 1 : suit(top) === suit(c) && rank(c) === rank(top) + 1);
+  if (dst.t === 'tab') return top === undefined ? rank(c) === 13 : S.up[top] && isRed(top) !== isRed(c) && rank(c) === rank(top) - 1;
+  return false;
+}
+const same = (a, b) => a.t === b.t && a.i === b.i;
+function save() { hist.push(JSON.stringify({ stock: S.stock, waste: S.waste, found: S.found, tab: S.tab, up: S.up, score: S.score, passes: S.passes })); if (hist.length > 400) hist.shift(); }
+function persist() { try { if (S.won) localStorage.removeItem('sol-save'); else localStorage.setItem('sol-save', JSON.stringify(S)); localStorage.setItem('sol-level', S.level); } catch (e) {} }
+function start() { S.started = true; }
+
+function doMove(src, idx, dst, noHist) {
+  if (!noHist) save();
+  const sp = pileOf(src), ids = sp.splice(idx);
+  pileOf(dst).push(...ids);
+  let sc = 0;
+  if (dst.t === 'found' && src.t !== 'found') sc += 10;
+  if (dst.t === 'tab') { if (src.t === 'waste') sc += 5; if (src.t === 'found') sc -= 15; }
+  if (src.t === 'tab' && sp.length && !S.up[sp[sp.length - 1]]) { S.up[sp[sp.length - 1]] = true; sc += 5; }
+  S.score = Math.max(0, S.score + sc); S.moves++; start(); after();
+}
+function draw() {
+  if (S.won || busy) return;
+  const L = LV[S.level];
+  if (S.stock.length) {
+    save();
+    const n = Math.min(L.n, S.stock.length);
+    for (let k = 0; k < n; k++) { const id = S.stock.pop(); S.up[id] = true; S.waste.push(id); }
+  } else if (S.waste.length) {
+    if (S.passes >= L.p) { toast('Dövr limiti bitdi: kolodanı daha çevirmək olmaz.'); return; }
+    save();
+    S.stock = S.waste.reverse(); S.waste = [];
+    S.stock.forEach(id => { S.up[id] = false; });
+    S.passes++;
+    if (S.level === 0) S.score = Math.max(0, S.score - 100);
+  } else return;
+  S.moves++; start(); after();
+}
+function undo() {
+  if (!hist.length || S.won || busy) return;
+  Object.assign(S, JSON.parse(hist.pop())); S.moves++; after();
+}
+function after() { clearHint(); render(); stats(); persist(); checkWin(); }
+
+/* ---------- layout ---------- */
+function layout() {
+  const W = board.clientWidth, H = board.clientHeight;
+  const g = Math.max(5, Math.min(18, W * .014));
+  const cw = Math.floor(Math.min((W - 8 * g) / 7, (H - 3 * g) / 3.8 / 1.4, 132)), ch = Math.round(cw * 1.4);
+  const ox = (W - (7 * cw + 6 * g)) / 2;
+  M = { W, H, g, cw, ch, X: c => ox + c * (cw + g), top: g, tabY: g * 2 + ch + Math.min(14, g) };
+  document.documentElement.style.setProperty('--cw', cw + 'px');
+  document.documentElement.style.setProperty('--ch', ch + 'px');
+  const put = (k, x, y) => { slots[k].style.transform = `translate(${x}px,${y}px)`; };
+  put('stock', M.X(0), M.top); put('waste', M.X(1), M.top);
+  for (let i = 0; i < 4; i++) put('f' + i, M.X(3 + i), M.top);
+  for (let i = 0; i < 7; i++) put('t' + i, M.X(i), M.tabY);
+}
+function computePos() {
+  const { cw, ch, X, top, tabY, H, g } = M;
+  S.stock.forEach((id, k) => { pos[id] = { x: X(0) + Math.min(4, k / 8 | 0) * 1.5, y: top - Math.min(4, k / 8 | 0) * 1.5, z: k + 1 }; });
+  const w = S.waste, show = LV[S.level].n === 1 ? 1 : 3, f0 = Math.max(0, w.length - show);
+  w.forEach((id, k) => { pos[id] = { x: X(1) + Math.max(0, k - f0) * cw * .24, y: top, z: k + 1 }; });
+  S.found.forEach((p, i) => p.forEach((id, k) => { pos[id] = { x: X(3 + i), y: top, z: k + 1 }; }));
+  S.tab.forEach((p, c) => {
+    const nd = p.filter(id => !S.up[id]).length, nu = p.length - nd;
+    let D = ch * .11, U = ch * .29;
+    const avail = H - tabY - ch - g * .5, need = nd * D + Math.max(0, nu - 1) * U;
+    if (need > avail && need > 0) { const f = avail / need; D *= f; U = Math.max(U * f, ch * .16); }
+    let y = tabY;
+    p.forEach((id, k) => { pos[id] = { x: X(c), y, z: k + 1 }; y += S.up[id] ? U : D; });
+  });
+}
+function render() {
+  computePos();
+  els.forEach((e, id) => {
+    const p = pos[id];
+    e.style.transform = `translate(${p.x}px,${p.y}px)`; e.style.zIndex = p.z;
+    e.classList.toggle('up', !!S.up[id]);
+  });
+  const L = LV[S.level];
+  slots.stock.textContent = S.stock.length ? '' : S.waste.length ? (S.passes < L.p ? '↻' : '✕') : '';
+  $('undoB').disabled = !hist.length || S.won;
+  const auto = !S.won && !S.stock.length && !S.waste.length && S.tab.some(p => p.length) && S.tab.every(p => p.every(id => S.up[id]));
+  $('autoB').classList.toggle('on', auto && !busy);
+}
+function stats() { $('tm').textContent = fmt(S.time); $('mv').textContent = S.moves; $('sc').textContent = S.score; }
+function dealAnim() {
+  computePos();
+  const sx = M.X(0), sy = M.top;
+  els.forEach(e => { e.style.transition = 'none'; e.style.transform = `translate(${sx}px,${sy}px)`; e.classList.remove('up'); });
+  void board.offsetWidth;
+  let k = 0;
+  S.tab.forEach(p => p.forEach(id => { els[id].style.transitionDelay = (k++ * 22) + 'ms'; }));
+  els.forEach(e => { e.style.transition = ''; });
+  render();
+  setTimeout(() => els.forEach(e => { e.style.transitionDelay = ''; }), 1200);
+}
+
+/* ---------- input ---------- */
+board.addEventListener('pointerdown', e => {
+  if (!S || S.won || busy || modal || drag || e.button > 0) return;
+  const ce = e.target.closest('.card'), se = e.target.closest('.slot');
+  if (ce) {
+    const id = +ce.dataset.id, l = locate(id);
+    if (l.t === 'stock') { draw(); return; }
+    if (!S.up[id]) return;
+    const p = pileOf(l);
+    if (l.t !== 'tab' && l.idx !== p.length - 1) return;
+    e.preventDefault();
+    drag = { ids: p.slice(l.idx), src: l, idx: l.idx, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, moved: false };
+    try { board.setPointerCapture(e.pointerId); } catch (er) {}
+  } else if (se && se.dataset.k === 'stock') draw();
+});
+board.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+  drag.moved = true; drag.dx = dx; drag.dy = dy;
+  drag.ids.forEach((id, k) => { const el = els[id]; el.classList.add('drag'); el.style.zIndex = 1000 + k; el.style.transform = `translate(${pos[id].x + dx}px,${pos[id].y + dy}px)`; });
+});
+function endDrag() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.ids.forEach(id => els[id].classList.remove('drag'));
+  if (!d.moved) { tapMove(d); return; }
+  const dst = dropTarget(d);
+  if (dst) doMove(d.src, d.idx, dst); else render();
+}
+board.addEventListener('pointerup', endDrag);
+board.addEventListener('pointercancel', () => { if (drag) { drag.moved = true; drag.dx = drag.dy = 1e6; endDrag(); } });
+
+function dropTarget(d) {
+  const { cw, ch, X, top, tabY } = M, p0 = pos[d.ids[0]];
+  const r = { x: p0.x + d.dx, y: p0.y + d.dy };
+  const ov = (x, y, w, h) => Math.max(0, Math.min(r.x + cw, x + w) - Math.max(r.x, x)) * Math.max(0, Math.min(r.y + ch, y + h) - Math.max(r.y, y));
+  let best = null, ba = 0;
+  const test = (dst, x, y, h) => { if (same(dst, d.src) || !canPlace(d.ids, dst)) return; const a = ov(x, y, cw, h); if (a > ba) { ba = a; best = dst; } };
+  for (let i = 0; i < 4; i++) test({ t: 'found', i }, X(3 + i), top, ch);
+  for (let i = 0; i < 7; i++) { const p = S.tab[i], last = p.length ? pos[p[p.length - 1]].y : tabY; test({ t: 'tab', i }, X(i), tabY, last - tabY + ch); }
+  return best;
+}
+function tapMove(d) {
+  const ids = d.ids; let dst = null;
+  if (ids.length === 1 && d.src.t !== 'found') for (let i = 0; i < 4 && !dst; i++) if (canPlace(ids, { t: 'found', i })) dst = { t: 'found', i };
+  if (!dst) {
+    const cand = [];
+    for (let i = 0; i < 7; i++) { const t = { t: 'tab', i }; if (!same(t, d.src) && canPlace(ids, t)) cand.push(t); }
+    dst = cand.find(t => S.tab[t.i].length) || (cand.length && !(d.src.t === 'tab' && d.idx === 0) ? cand[0] : null);
+  }
+  if (dst) doMove(d.src, d.idx, dst);
+  else { render(); shake(ids); }
+}
+function shake(ids) { ids.forEach(id => { const e = els[id]; e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 350); }); }
+
+/* ---------- hint & auto ---------- */
+function findHint() {
+  const tops = [];
+  if (S.waste.length) tops.push({ src: { t: 'waste' }, idx: S.waste.length - 1 });
+  S.tab.forEach((p, i) => { if (p.length) tops.push({ src: { t: 'tab', i }, idx: p.length - 1 }); });
+  for (const m of tops) { const ids = [pileOf(m.src)[m.idx]]; for (let i = 0; i < 4; i++) if (canPlace(ids, { t: 'found', i })) return Object.assign(m, { ids, dst: { t: 'found', i } }); }
+  for (let c = 0; c < 7; c++) {
+    const p = S.tab[c], k = p.findIndex(id => S.up[id]);
+    if (k < 0) continue;
+    const ids = p.slice(k);
+    for (let i = 0; i < 7; i++) { if (i === c || (!S.tab[i].length && k === 0)) continue; if (canPlace(ids, { t: 'tab', i })) return { src: { t: 'tab', i: c }, idx: k, ids, dst: { t: 'tab', i } }; }
+  }
+  if (S.waste.length) { const ids = [S.waste[S.waste.length - 1]]; for (let i = 0; i < 7; i++) if (canPlace(ids, { t: 'tab', i })) return { src: { t: 'waste' }, idx: S.waste.length - 1, ids, dst: { t: 'tab', i } }; }
+  if (S.stock.length || (S.waste.length && S.passes < LV[S.level].p)) return { stock: true };
+  return null;
+}
+let hintT = 0;
+function clearHint() { clearTimeout(hintT); document.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); }
+function hint() {
+  if (S.won || busy) return;
+  clearHint();
+  const h = findHint();
+  if (!h) { toast('Mümkün gediş qalmadı. Yeni oyuna başlayın.'); return; }
+  if (h.stock) { const t = S.stock[S.stock.length - 1]; (t !== undefined ? els[t] : slots.stock).classList.add('hint'); if (t === undefined) toast('Kolodanı çevirin.'); }
+  else {
+    h.ids.forEach(id => els[id].classList.add('hint'));
+    const p = pileOf(h.dst), t = p[p.length - 1];
+    (t !== undefined ? els[t] : slots[(h.dst.t === 'found' ? 'f' : 't') + h.dst.i]).classList.add('hint');
+  }
+  hintT = setTimeout(clearHint, 1600);
+}
+function autoFinish() {
+  if (busy || S.won) return;
+  busy = true; $('autoB').classList.remove('on');
+  const step = () => {
+    let best = null;
+    S.tab.forEach((p, c) => {
+      if (!p.length) return;
+      const id = p[p.length - 1];
+      for (let i = 0; i < 4; i++) if (canPlace([id], { t: 'found', i }) && (!best || rank(id) < rank(best.id))) best = { id, c, i };
+    });
+    if (!best) { busy = false; render(); return; }
+    doMove({ t: 'tab', i: best.c }, S.tab[best.c].length - 1, { t: 'found', i: best.i }, true);
+    if (!S.won) setTimeout(step, 95); else busy = false;
+  };
+  save(); step();
+}
+
+/* ---------- win / loss ---------- */
+function report(result) {
+  if (S.reported) return;
+  S.reported = true;
+  try { window.TNT && TNT.report('solitaire', { result, mode: 'bot', level: S.level }); } catch (e) {}
+}
+function checkWin() {
+  if (S.won || S.found.reduce((a, p) => a + p.length, 0) < 52) return;
+  S.won = true; report('win'); persist(); render();
+  let best = null, wins = 0;
+  try {
+    const k = 'sol-best-' + S.level, b = +localStorage.getItem(k) || 0;
+    best = !b || S.time < b ? S.time : b; localStorage.setItem(k, best);
+    wins = (+localStorage.getItem('sol-wins-' + S.level) || 0) + 1; localStorage.setItem('sol-wins-' + S.level, wins);
+  } catch (e) {}
+  celebrate(() => showBox(`<h2>Təbriklər! 🎉</h2><p>Bütün kartları yığdınız.</p>
+    <dl><dt>Çətinlik</dt><dd>${LV[S.level].name}</dd><dt>Vaxt</dt><dd>${fmt(S.time)}</dd><dt>Gediş</dt><dd>${S.moves}</dd><dt>Xal</dt><dd>${S.score}</dd>${best !== null ? `<dt>Ən yaxşı vaxt</dt><dd>${fmt(best)}</dd><dt>Qələbələr</dt><dd>${wins}</dd>` : ''}</dl>
+    <div class="row"><button class="pri" id="again">Yeni oyun</button></div>`, () => { $('again').onclick = () => { hideBox(); newGame(S.level); }; $('again').focus(); }));
+}
+function celebrate(done) {
+  const order = []; for (let r = 13; r >= 1; r--) for (let s = 0; s < 4; s++) order.push(s * 13 + r - 1);
+  order.forEach((id, k) => setTimeout(() => {
+    const e = els[id], x = Math.random() * (M.W - M.cw), rot = (Math.random() * 2 - 1) * 540;
+    e.style.zIndex = 500 + k;
+    e.style.transition = `transform ${1 + Math.random() * .6}s cubic-bezier(.45,-.35,.7,1)`;
+    e.style.transform = `translate(${x}px,${M.H + 40}px) rotate(${rot}deg)`;
+  }, 200 + k * 35));
+  setTimeout(done, 200 + 52 * 35 + 900);
+}
+function newGame(level) {
+  hideBox();
+  S = deal(level | 0); hist = []; $('lvl').value = S.level;
+  els.forEach(e => { e.style.transition = ''; });
+  stats(); persist(); dealAnim();
+}
+function askNew(level) {
+  if (busy) return;
+  if (!S || !S.moves || S.won || S.reported) { newGame(level); return; }
+  showBox(`<h2>Yeni oyun?</h2><p>Bu oyun yarımçıq qalıb — məğlubiyyət kimi sayılacaq.</p>
+    <div class="row"><button id="no">Davam et</button><button class="pri" id="yes">Bəli, yeni oyun</button></div>`, () => {
+    $('no').onclick = () => { hideBox(); $('lvl').value = S.level; };
+    $('yes').onclick = () => { report('loss'); newGame(level); };
+    $('yes').focus();
+  });
+}
+function showBox(html, bind) { modal = true; $('ov').innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`; $('ov').classList.add('on'); bind && bind(); }
+function hideBox() { modal = false; $('ov').classList.remove('on'); $('ov').innerHTML = ''; }
+let toastT = 0;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
+
+/* ---------- controls ---------- */
+$('newB').onclick = () => askNew(S.level);
+$('lvl').onchange = e => askNew(+e.target.value);
+$('undoB').onclick = undo;
+$('hintB').onclick = hint;
+$('autoB').onclick = autoFinish;
+addEventListener('keydown', e => {
+  if (modal || e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); }
+  else if (k === 'h') hint();
+  else if (k === 'n') askNew(S.level);
+  else if (k === ' ' || k === 'd') { e.preventDefault(); draw(); }
+});
+addEventListener('resize', () => { if (S.won) return; layout(); render(); });
+setInterval(() => {
+  if (!S || !S.started || S.won || modal || document.hidden) return;
+  S.time++; stats(); if (S.time % 5 === 0) persist();
+}, 1000);
+
+/* ---------- start ---------- */
+layout();
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem('sol-save')); } catch (e) {}
+if (saved && !saved.won && Array.isArray(saved.tab) && saved.tab.length === 7 && LV[saved.level]) {
+  S = saved; $('lvl').value = S.level; stats(); render();
+} else {
+  let lv = 0; try { lv = +localStorage.getItem('sol-level') || 0; } catch (e) {}
+  newGame(LV[lv] ? lv : 0);
+}
+</script>
+<script src="../tnt.js"></script>
+</body>
+</html>
