@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -171,6 +171,14 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".35"><stop offset="0" stop-color="#22875a"/><stop offset="1" stop-color="#083a25"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
       ${pc(70, 80, 0, '', '', 0, false)}${pc(150, 80, 0, '7', '♣', 0)}${pc(150, 196, 0, '', '', 0, false)}${pc(150, 206, 0, '', '', 0, false)}${col}
       ${pc(330, 80, 0, 'A', '♥', 1)}${pc(330, 196, -6, 'A', '♠', 0)}</svg>`;
+  }
+  if (id === 'poker') {
+    const S = { s: '♠', h: '♥', d: '♦', c: '♣' }, pc = (x, y, r, k, su, z) => { const f = su === 'h' || su === 'd' ? '#c4202f' : '#1d1a20'; return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-30" y="-42" width="60" height="84" rx="6" fill="#0007" transform="translate(3 5)"/><rect x="-30" y="-42" width="60" height="84" rx="6" fill="#fffaf0"/><text x="-24" y="-16" font-size="26" font-weight="800" fill="${f}" font-family="Arial">${k}</text><text x="8" y="32" font-size="42" text-anchor="middle" fill="${f}" font-family="Segoe UI Symbol,DejaVu Sans,serif">${S[su]}</text></g>`; };
+    const chip = (x, y, c) => `<g transform="translate(${x} ${y})"><ellipse cy="5" rx="21" ry="13" fill="#0008"/><ellipse rx="21" ry="13" fill="${c}"/><ellipse rx="17" ry="10" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 7"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".4"><stop offset="0" stop-color="#a3303c"/><stop offset="1" stop-color="#56111d"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#1e0d11"/><ellipse cx="200" cy="130" rx="214" ry="128" fill="#3a2216"/><ellipse cx="200" cy="128" rx="198" ry="113" fill="url(#${u})"/>
+      ${pc(96, 88, 0, '10', 's', .8)}${pc(148, 88, 0, 'J', 's', .8)}${pc(200, 88, 0, 'Q', 's', .8)}${pc(252, 88, 0, '4', 'd', .8)}${pc(304, 88, 0, '7', 'h', .8)}
+      ${[0, 1, 2, 3].map(i => chip(86, 192 - i * 8, '#d9912b')).join('')}${[0, 1].map(i => chip(126, 208 - i * 8, '#24405c')).join('')}${[0, 1, 2].map(i => chip(308, 200 - i * 8, '#24405c')).join('')}
+      ${pc(180, 200, -9, 'A', 's', 1.2)}${pc(226, 202, 8, 'K', 's', 1.2)}</svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -523,7 +531,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
