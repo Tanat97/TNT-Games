@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -184,6 +184,13 @@ function cover(id) {
     const X = (x, y) => `<path d="M${x - 24} ${y - 25}Q${x} ${y - 2} ${x + 25} ${y + 26}M${x + 24} ${y - 26}Q${x + 2} ${y - 3} ${x - 25} ${y + 24}" stroke="#1f55c4"/>`, O = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="25" ry="27" transform="rotate(-12 ${x} ${y})" stroke="#c92f3d"/>`;
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><pattern id="${u}" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c9d9e6" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" fill="#f7f5ec"/><rect width="${W}" height="${H}" fill="url(#${u})"/>
       <g fill="none" stroke-width="10" stroke-linecap="round"><path d="M160 14V226M240 14V226M94 80H306M94 160H306" stroke="#22304a" stroke-width="5"/>${X(120, 42)}${O(200, 42)}${X(280, 42)}${O(120, 120)}${X(200, 120)}${X(120, 198)}${O(280, 198)}<path d="M88 230L312 10" stroke="#22304a" stroke-width="7"/></g></svg>`;
+  }
+  if (id === 'loto') {
+    const keg = (x, y, n, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="25" cy="5" fill="#0006"/><circle r="25" fill="#dba869"/><circle r="20" fill="#f0cb92" stroke="#a86f33" stroke-width="2.5"/><text y="8" font-size="22" text-anchor="middle" font-weight="900" fill="#3b1c06" font-family="Rockwell,Georgia,serif">${n}</text></g>`;
+    const nums = [[0, 14, 0, 37, 0, 52, 68, 0, 90], [5, 0, 23, 0, 41, 0, 0, 77, 81], [0, 19, 28, 0, 46, 0, 63, 79, 0]], on = [14, 52, 90, 23, 77, 28, 46];
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><pattern id="${u}" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#8a1c2d"/><path d="M30 4L56 30 30 56 4 30z" fill="none" stroke="#a93343" stroke-width="3"/><path d="M30 22l8 8-8 8-8-8z" fill="#c2454f"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <circle cx="200" cy="72" r="88" fill="#14233f" stroke="#e0a436" stroke-width="8"/>${[[150, 104, 7], [198, 122, 33], [247, 106, 61], [172, 60, 22], [224, 62, 85], [198, 18, 11]].map(a => keg(...a)).join('')}
+      <g transform="translate(47 168) rotate(-3)"><rect x="-8" y="-8" width="322" height="106" rx="8" fill="#f6ead2"/>${nums.map((r, y) => r.map((n, x) => `<rect x="${x * 34}" y="${y * 30}" width="33" height="29" fill="${n ? '#fffaf0' : '#8cbcbb'}"/>${!n ? '' : on.includes(n) ? keg(x * 34 + 16.5, y * 30 + 14, n, .56) : `<text x="${x * 34 + 16.5}" y="${y * 30 + 21}" font-size="19" text-anchor="middle" font-weight="900" fill="#21180f" font-family="Rockwell,Georgia,serif">${n}</text>`}`).join('')).join('')}</g></svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -536,7 +543,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
