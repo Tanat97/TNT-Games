@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker və kart — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -144,6 +144,17 @@ function cover(id) {
       ${[[14, 14], [200, 10], [386, 14], [14, 261], [200, 265], [386, 261]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#111"/>`).join('')}
       <line x1="20" y1="200" x2="110" y2="150" stroke="#e9c48a" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="200" x2="40" y2="189" stroke="#1d1d1d" stroke-width="7" stroke-linecap="round"/>
       <g transform="translate(130 140)"><circle r="19" cy="4" fill="#0005"/><circle r="19" fill="#fff"/><circle r="6" cx="-7" cy="-8" fill="#fff" opacity=".7"/></g>${b}</svg>`;
+  }
+  if (id === 'rus' || id === 'snuker') {
+    const sn = id === 'snuker';
+    const ball = (x, y, c, n) => `<g transform="translate(${x} ${y})"><circle r="17" cy="4" fill="#0005"/><circle r="17" fill="${c}"/>${n ? `<text y="5" font-size="13" text-anchor="middle" font-weight="900" fill="${n % 2 ? '#a3241b' : '#1b1b1b'}" font-family="Arial">${n}</text>` : ''}<circle r="5" cx="-6" cy="-7" fill="#fff" opacity=".55"/></g>`;
+    let b = '', k = 0; for (let r = 0; r < 5; r++) for (let i = 0; i <= r; i++) { k++; b += ball(236 + r * 30, 140 + (i - r / 2) * 35, sn ? '#c8141c' : '#f4efdf', sn ? 0 : k); }
+    if (sn) [['#f2c80f', 70, 92], ['#6b3d1c', 70, 140], ['#11874a', 70, 188], ['#1f4fd0', 168, 140], ['#f07aa6', 212, 140], ['#111', 380, 140]].forEach(([c, x, y]) => { b += ball(x, y, c, 0); });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".45" cy=".5"><stop offset="0" stop-color="${sn ? '#239a55' : '#2bb36a'}"/><stop offset="1" stop-color="${sn ? '#08451f' : '#0b5a33'}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="${sn ? '#3a1c0c' : '#5a2e14'}"/><rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="10" fill="url(#${u})"/>
+      ${[[14, 14], [200, 10], [386, 14], [14, 261], [200, 265], [386, 261]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${sn ? 11 : 9}" fill="#111"/>`).join('')}
+      ${sn ? '<line x1="70" y1="20" x2="70" y2="260" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M70 92 A48 48 0 0 0 70 188" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>' : ''}
+      <line x1="20" y1="230" x2="110" y2="${sn ? 150 : 170}" stroke="#e9c48a" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="230" x2="40" y2="${sn ? 212 : 216}" stroke="#1d1d1d" stroke-width="7" stroke-linecap="round"/>
+      <g transform="translate(${sn ? 120 : 130} ${sn ? 132 : 155})"><circle r="17" cy="4" fill="#0005"/><circle r="17" fill="${sn ? '#f6f3ea' : '#f0c23a'}"/><circle r="5" cx="-6" cy="-7" fill="#fff" opacity=".7"/></g>${b}</svg>`;
   }
   if (id === 'okey') {
     const KC = ['#d18e00', '#1565c0', '#1f1f1f', '#c62828'];

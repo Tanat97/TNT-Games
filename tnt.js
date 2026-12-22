@@ -11,14 +11,16 @@
     bilyard: { id: 'bilyard', name: '8 Ball Bilyard',    cx: 3, min: 10, pl: '2',     desc: 'Real fizika və fırlanma. Siçanla nişan al, kiyi arxaya çəkib burax.', added: 4 },
     nerd:    { id: 'nerd',    name: 'Nərd',              cx: 3, min: 15, pl: '2',     desc: 'Uzun nərd: 15 daş başdan, vurmaq yoxdur. Dostu dəvət edin və ya kompüterə qarşı oynayın.', added: 5 },
     kart:    { id: 'kart',    name: 'Son Kart',          cx: 1, min: 10, pl: '2 - 4', desc: 'Rəngə və ya rəqəmə uyğun kart qoy, Joker və +4 ilə rəqibləri yubat. Dostlarla onlayn və ya 1-3 kompüterə qarşı.', added: 6 },
-    okey:    { id: 'okey',    name: 'Okey',              cx: 3, min: 20, pl: '2 - 4', desc: 'Klassik türk okeyi: göstərgə, okey və sahte okey. Seriya və qrupları düz, 15-ci daşı ataraq bitir. Dostlarla onlayn və ya 3 kompüterə qarşı.', added: 7 }
+    okey:    { id: 'okey',    name: 'Okey',              cx: 3, min: 20, pl: '2 - 4', desc: 'Klassik türk okeyi: göstərgə, okey və sahte okey. Seriya və qrupları düz, 15-ci daşı ataraq bitir. Dostlarla onlayn və ya 3 kompüterə qarşı.', added: 7 },
+    rus:     { id: 'rus',     name: 'Rus Bilyardı',      cx: 4, min: 20, pl: '2',     desc: 'Piramida: 15 ağ top, sarı top və dar ciblər. Hər salınan top 1 xal, 8 xala ilk çatan qalib gəlir.', added: 8 },
+    snuker:  { id: 'snuker',  name: 'Snuker',            cx: 4, min: 25, pl: '2',     desc: 'Qırmızı, sonra rəngli: sarıdan qaraya qədər. Böyük masa, real fizika və fırlanma; ən çox xal toplayan qalib gəlir.', added: 9 }
   };
   var RANKS = [[1, 'Yeni başlayan'], [3, 'Həvəskar'], [5, 'Təcrübəli'], [8, 'Usta'], [12, 'Qrossmeyster']];
   function levelOf(xp) { return 1 + Math.floor(Math.sqrt((xp || 0) / 40)); }
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */
