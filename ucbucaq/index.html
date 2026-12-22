@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Üçbucaq Zənciri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#24211d;--mut:#6d6458;--line:#d8c7ab;--pan:#fffaf1;--deep:#f3e8d5;--acc:#ff7a1a;--b:min(100vw - 16px,(100dvh - 262px)/.9)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='240'%3E%3Cg fill='none' stroke='%23c79a62' stroke-width='2' opacity='.45'%3E%3Cpath d='M0 22Q130 10 260 24T520 22M0 48Q150 60 280 46T520 48M0 96Q90 84 190 98T360 94T520 96M0 150Q160 138 300 152T520 150M0 172Q120 184 260 170T520 172M0 214Q140 204 270 216T520 214'/%3E%3C/g%3E%3Cg stroke='%23a87a45' stroke-width='2'%3E%3Cpath d='M0 1H520M0 121H520M180 1V121M420 121V240'/%3E%3C/g%3E%3C/svg%3E") #dfb67f}
+button,select{font:800 15px/1.1 Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#fbeed9}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1560b4;outline-offset:2px}
+button.pri{background:var(--acc);border-color:#c04e00;color:#2b1200}
+button.pri:hover{background:#ff9240}
+input{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--deep);color:var(--ink);width:100%}
+select{width:100%;background:var(--deep)}
+h1,h2{font-weight:900;margin:0;line-height:1.05}
+header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#26272b;color:#fff;flex:none}
+#brand{font-weight:900;font-size:22px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{white-space:nowrap;min-height:40px;padding:0 12px;background:#3a3c42;border-color:#54575f;color:#fff}
+header button:hover{background:#4a4d55}
+main{flex:1;min-height:0;display:grid;gap:8px;justify-content:center;align-content:center;padding:8px;
+  grid-template:"p1 p2" auto "bd bd" auto "p0 p3" auto "st st" auto / calc(var(--b)/2 - 4px) calc(var(--b)/2 - 4px)}
+main.two{grid-template-areas:"p2 p2" "bd bd" "p0 p0" "st st"}
+#board{grid-area:bd;align-self:center;width:var(--b);height:calc(var(--b)*.9);display:block;overflow:visible;touch-action:none;outline:none}
+#stat:empty{visibility:hidden}
+#stat{grid-area:st;justify-self:center;background:#fffaf1e8;border-radius:12px;padding:4px 14px;text-align:center;font-weight:800;font-size:17px;min-height:50px;line-height:24px;display:flex;align-items:center;justify-content:center}
+/* oyunçular: qara qutudakı fişkalar kimi */
+.pl{position:relative;display:flex;align-items:center;gap:10px;background:#26272b;color:#fff;border-radius:14px;padding:7px 12px;border:3px solid #26272b;min-height:62px;overflow:hidden}
+.pl.on{border-color:var(--c)}
+.pl.out{opacity:.5}
+.pl svg{width:34px;height:34px;flex:none}
+.pl .t{flex:1}
+.pl b{display:block;font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl small{display:block;color:#c9c5bd;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .n{font-weight:900;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--l)}
+.pl .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c);transform-origin:left;transform:scaleX(0)}
+/* lövhə */
+.peg .cap{fill:#5b5e67}
+.peg.can .cap{fill:#fff}
+.peg.sel .cap{fill:var(--me)}
+.peg .ring{fill:none;stroke:var(--me);stroke-width:.06;opacity:0}
+.peg.sel .ring,.peg.end .ring{opacity:1}
+.peg.end .ring{animation:pulse .7s infinite alternate ease-in-out}
+@keyframes pulse{to{stroke-width:.12}}
+.peg{outline:none}
+.peg:focus-visible .foc{stroke:#fff;stroke-width:.05;stroke-dasharray:.1 .07}
+.band{fill:none;stroke:#f4efe4;stroke-width:.05}
+.band.last{stroke:var(--c);stroke-width:.075}
+#pre .band{stroke:var(--me);stroke-width:.08;stroke-dasharray:.16 .1}
+#pre .gh{opacity:.6}
+/* pəncərələr */
+.ov{position:fixed;inset:0;background:#2a1d0cb0;display:flex;padding:14px;overflow:auto;z-index:20}
+.panel{margin:auto;width:min(480px,100%);background:var(--pan);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 50px #0006}
+.panel p{margin:0;color:var(--mut)}
+.panel h1{font-size:36px}.panel h2{font-size:27px}
+.row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1}
+label small{display:block;color:var(--mut);margin-bottom:4px;font-size:13px;font-weight:700}
+.sep{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
+details{border:1px solid var(--line);border-radius:12px;padding:0 14px}summary{padding:12px 0;cursor:pointer;font-weight:800}
+details ul{margin:0 0 12px;padding-left:18px;font-size:15px}details li{margin-bottom:6px}
+#codeBig{font-weight:900;font-size:42px;line-height:1;letter-spacing:.14em;color:#b34700;text-align:center;user-select:text;-webkit-user-select:text}
+.plist{display:flex;flex-direction:column;gap:6px}.plist div{display:flex;align-items:center;gap:10px;background:var(--deep);padding:9px 12px;border-radius:10px;font-weight:800}.plist em{font-style:normal;font-weight:700;color:var(--mut);margin-left:auto;text-align:right;white-space:nowrap}
+.plist s{width:0;height:0;border:8px solid #0000;border-top:0;border-bottom:14px solid var(--c);flex:none}
+#warn:empty,#onl:empty{display:none}.panel #onl,.panel #warn{color:#9a3b00;font-weight:700}
+#toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-240px);background:#26272b;color:#fff;font-weight:800;padding:11px 18px;border-radius:12px;transition:transform .25s;z-index:40;max-width:92vw;pointer-events:none;box-shadow:0 6px 18px #0006}
+#toast.on{transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media (min-width:900px) and (min-aspect-ratio:6/5){
+  :root{--b:min((100dvh - 136px)/.9,100vw - 470px)}
+  main,main.two{gap:8px 20px;grid-template:"p1 bd p2" 1fr "p0 bd p3" 1fr "st st st" auto / 200px var(--b) 200px}
+  .pl{min-height:88px;padding:10px 12px;gap:8px}.pl b{font-size:16px}.pl small{font-size:14px}.pl .n{font-size:36px}.pl svg{width:32px;height:32px}
+  .p1,.p2{align-self:start}.p0,.p3{align-self:end}
+  #stat{min-height:36px;font-size:19px}
+}
+@media (max-width:899px) and (max-height:520px),(max-height:520px){
+  :root{--b:min((100dvh - 92px)/.9,100vw - 330px)}
+  main,main.two{gap:4px 10px;padding:4px;grid-template:"p1 bd p2" 1fr "p0 bd p3" 1fr "st st st" auto / 145px var(--b) 145px}
+  .p1,.p2{align-self:start}.p0,.p3{align-self:end}
+  .pl{padding:5px 8px;min-height:54px}.pl svg{display:none}#stat{min-height:24px;font-size:15px}header{padding:3px 10px}header button{min-height:36px}
+}
+@media (max-width:520px){.pl{gap:7px;padding:6px 9px}.pl svg{width:26px;height:26px}.pl .n{font-size:26px}#stat{font-size:16px;line-height:21px}header{padding:6px 10px;gap:6px}#brand{font-size:18px}header button{font-size:13px;padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.peg.end .ring{animation:none}}
+</style>
+</head>
+<body>
+<header><div id="brand">Üçbucaq Zənciri</div><button id="pauseB" hidden>Fasilə</button><button id="sndB" aria-pressed="true">Səs: açıq</button><button id="menuB">Menyu</button></header>
+<main>
+  <svg id="board" viewBox="-3.95 -3.5 7.9 7.11" role="group" aria-label="Oyun lövhəsi, 37 dirək"></svg>
+  <div id="stat" role="status" aria-live="polite"></div>
+</main>
+
+<div class="ov" id="menu"><div class="panel">
+  <h1>Üçbucaq Zənciri</h1>
+  <p>Rezinləri dirəklərə çək, üçbucaqları bağla və içinə öz fişkanı qoy. Ən çox üçbucaq tutan qazanır.</p>
+  <label><small>Adınız</small><input id="nm" maxlength="16" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+  <label><small>Rezin sayı</small><select id="oR"><option value="0">Klassik: 2 nəfərə 10, 3–4 nəfərə 12 rezin</option><option value="1">Limitsiz: lövhə dolana və ya 21 fişka bitənədək</option></select></label>
+  <div class="row">
+    <label><small>Rəqib botlar</small><select id="bots"><option value="1" selected>1 bot</option><option value="2">2 bot</option><option value="3">3 bot</option></select></label>
+    <label><small>Botların gücü</small><select id="lvl"><option value="0">Asan</option><option value="1" selected>Orta</option><option value="2">Çətin</option></select></label>
+  </div>
+  <button id="mBot" class="pri">Botlara qarşı oyna</button>
+  <hr class="sep">
+  <button id="mNew">Onlayn otaq yarat (2–4 nəfər)</button>
+  <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="mJoin" style="flex:0 0 auto">Qoşul</button></div>
+  <div id="onl" role="status"></div>
+  <details><summary>Qaydalar</summary><ul>
+    <li>Növbəniz çatanda bir rezin çəkirsiniz. Rezin düz xətt üzrə düz 4 dirəyi tutur: nə az, nə çox.</li>
+    <li>İlk rezin istənilən yerə çəkilir. Sonrakıların hər biri ən azı bir çəkilmiş rezinə toxunmalıdır.</li>
+    <li>Rezin eyni xətdəki rezinin üstünə qismən düşə bilər, amma ən azı bir yeni parça örtməlidir.</li>
+    <li>Çəkdiyiniz rezin üçbucağın son tərəfini bağlayırsa, içinə öz fişkanızı qoyursunuz. Bir rezinlə bir neçə üçbucaq bağlamaq olar. O biri tərəfləri kimin çəkdiyinin fərqi yoxdur.</li>
+    <li>Üçbucaq bağlamaq əlavə gediş vermir, növbə keçir.</li>
+    <li>Rezinlər və ya boş üçbucaqlar bitəndə ən çox fişka qoyan qazanır. 21 fişkasının hamısını qoyan dərhal qalib gəlir. Say bərabərdirsə, heç-heçədir.</li>
+    <li>Necə çəkməli: barmağınızı dirəkdən o biri uca sürüşdürün, ya da əvvəl bir dirəyə, sonra işarələnən dirəyə toxunun.</li>
+    <li>Klaviatura: ox düymələri ilə dirək seçin, Enter ilə təsdiqləyin, Esc ilə ləğv edin.</li>
+    <li>Onlayn oyunda gedişə 30 saniyə verilir, sonra gediş avtomatik edilir. Əlaqəsi 60 saniyədən çox kəsilən oyundan çıxır.</li>
+  </ul></details>
+  <p id="warn"></p>
+  <button id="close" hidden>Oyuna qayıt</button>
+</div></div>
+
+<div class="ov" id="room" hidden><div class="panel">
+  <h2>Otaq</h2><div id="codeBig"></div><p id="roomP"></p>
+  <div class="row"><input id="link" readonly aria-label="Dəvət linki"><button id="copyL" style="flex:0 0 auto">Linki kopyala</button></div>
+  <div class="plist" id="plist"></div>
+  <p id="roomO"></p>
+  <div class="row" id="lobOpt">
+    <label><small>Boş yerlərə bot</small><select id="lobBots"></select></label>
+    <label><small>Botların gücü</small><select id="lobLvl"><option value="0">Asan</option><option value="1" selected>Orta</option><option value="2">Çətin</option></select></label>
+  </div>
+  <div class="row"><button id="roomMenu">Otaqdan çıx</button><button id="startB" class="pri">Oyunu başlat</button></div>
+  <small id="roomS"></small>
+</div></div>
+
+<div class="ov" id="win" hidden><div class="panel">
+  <h2 id="winT"></h2><p id="winP"></p><div class="plist" id="winS"></div>
+  <div class="row"><button id="winMenu">Menyu</button><button id="again" class="pri">Yeni oyun</button></div>
+</div></div>
+<canvas id="fx"></canvas>
+<div id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PFX = 'tnt-ucbucaq-v1-', NAMES = ['Leyla', 'Murad', 'Nigar'], MAX = 4;
+const COL = ['#2f8df0', '#35b54a', '#ff7a1a', '#ffc91f'], DARK = ['#1560b4', '#1c7c2e', '#c04e00', '#c08a00'], LITE = ['#86c0ff', '#8fe39c', '#ffb37a', '#ffe88a'];   // mavi, yaşıl, narıncı, sarı
+const TIME = { turn: 30000, idle: 3000, away: 60000 };        // millisaniyə
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- səs ---------- */
+let snd = store.get('ucbucaq-snd') !== '0', ac = null;
+function audio() { if (!snd) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
+function tone(f, t = 0, d = .15, v = .13, type = 'sine', to = 0) { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(a.destination); o.start(s); o.stop(s + d); }
+function knock(t = 0, v = .3, f = 900) {
+  const a = audio(); if (!a) return; const n = a.sampleRate * .05 | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+  const s = a.createBufferSource(), q = a.createBiquadFilter(), g = a.createGain(); q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 3; g.gain.value = v * 2.5; s.buffer = b; s.connect(q).connect(g).connect(a.destination); s.start(a.currentTime + t);
+}
+function showSnd() { $('sndB').textContent = 'Səs: ' + (snd ? 'açıq' : 'bağlı'); $('sndB').setAttribute('aria-pressed', snd); }
+$('sndB').onclick = () => { snd = !snd; store.set('ucbucaq-snd', snd ? '1' : '0'); showSnd(); if (snd) knock(); }; showSnd();
+
+/* ---------- lövhə ---------- */
+const $$ = s => document.querySelectorAll(s), XY = UB.PEGS.map((_, i) => UB.xy(i)), MID = UB.TRIS.map(t => [0, 1].map(k => t.p.reduce((s, p) => s + XY[p][k], 0) / 3));
+const tri = (i, k) => { const [x, y] = MID[i]; return UB.TRIS[i].p.map(p => [(XY[p][0] - x) * k, (XY[p][1] - y) * k]); };
+const pts = a => a.map(p => p.map(v => v.toFixed(3)).join()).join(' ');
+/* Fişka: üç üzlü, ucu yumru piramida */
+function piece(c, a) {
+  const s = 'stroke-linejoin="round" stroke-width=".09"', f = [LITE[c], COL[c], DARK[c]], e = a.map((p, i) => [p, a[(i + 1) % 3]]).sort((m, n) => (m[0][0] + m[1][0] + (m[0][1] + m[1][1]) * 1.4) - (n[0][0] + n[1][0] + (n[0][1] + n[1][1]) * 1.4));
+  return `<polygon points="${pts(a)}" fill="${DARK[c]}" stroke="${DARK[c]}" ${s} transform="translate(0 .05)"/><polygon points="${pts(a)}" fill="${COL[c]}" stroke="${COL[c]}" ${s}/>${e.map((q, i) => `<polygon points="${pts([...q, [0, -.03]])}" fill="${f[i]}"/>`).join('')}<circle cy="-.03" r=".045" fill="${LITE[c]}"/>`;
+}
+function drawBoard() {
+  const hex = (r, dy) => Array.from({ length: 6 }, (_, k) => [Math.cos(k * Math.PI / 3) * r, Math.sin(k * Math.PI / 3) * r + dy]);
+  const out = UB.PEGS.map((p, i) => i).filter(i => Math.max(Math.abs(UB.PEGS[i][0]), Math.abs(UB.PEGS[i][1]), Math.abs(UB.PEGS[i][0] + UB.PEGS[i][1])) === 3);
+  const body = (dy, f, k = 0) => `<g fill="${f}"><polygon points="${pts(hex(3.4 - k, dy))}"/>${out.map(i => `<circle cx="${XY[i][0]}" cy="${XY[i][1] + dy}" r="${.6 - k}"/>`).join('')}</g>`;
+  const pit = UB.TRIS.map((t, i) => { const a = tri(i, .5), [x, y] = MID[i]; return `<g transform="translate(${x} ${y})"><polygon points="${pts(a)}" fill="#4a4c54" stroke="#4a4c54" stroke-width=".1" stroke-linejoin="round" transform="translate(0 .03)"/><polygon points="${pts(a)}" fill="#141518" stroke="#141518" stroke-width=".08" stroke-linejoin="round"/></g>`; }).join('');
+  $('board').innerHTML = `${body(.27, '#5a3a1640')}${body(.15, '#101114')}${body(0, '#3b3d44')}${body(.03, '#2a2b30', .07)}${pit}<g id="bands"></g><g id="pcs"></g><g id="pre"></g><g id="pegs">${XY.map(([x, y], i) =>
+    `<g class="peg" data-i="${i}" transform="translate(${x.toFixed(3)} ${y.toFixed(3)})" role="button" tabindex="${i === 18 ? 0 : -1}" aria-label="Dirək ${i + 1}"><circle r=".3" fill="#0000"/><circle class="foc" r=".3" fill="none"/><circle class="ring" r=".24"/><circle r=".125" cy=".03" fill="#08080a"/><circle class="cap" r=".1" cy="-.01"/></g>`).join('')}</g>`;
+}
+/* Rezin 4 dirəyin ətrafına dolanan ilgəkdir; eyni xətdə üst-üstə düşənlər bir az enli çəkilir */
+function bandEl(b, wide, cls) {
+  const B = UB.BANDS[b], [x, y] = XY[B.p[0]], [X, Y] = XY[B.p[3]], w = .15 + .035 * wide, r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('class', 'band ' + (cls || '')); r.setAttribute('x', -w); r.setAttribute('y', -w); r.setAttribute('rx', w); r.setAttribute('height', w * 2); r.W = w; reach(r, 3);
+  r.setAttribute('transform', `translate(${x} ${y}) rotate(${(Math.atan2(Y - y, X - x) * 180 / Math.PI).toFixed(2)})`); return r;
+}
+function reach(r, l) { r.setAttribute('width', l + r.W * 2); }
+/* Fişkanın düşməsi atributla çəkilir: SVG-də WAAPI animasiyası bitəndən sonra köhnə kadr ekranda qala bilirdi */
+function fall(e) {
+  const t0 = performance.now(), T = (y, k) => e.setAttribute('transform', `translate(0 ${y.toFixed(3)}) scale(${k.toFixed(3)})`); T(-.5, 1.7); setTimeout(() => e.removeAttribute('transform'), 400);
+  (function f(t) { const k = Math.max(0, Math.min(1, (t - t0) / 220)), q = 1 - k * k; if (k < 1) { T(-.5 * q, 1 + .7 * q); requestAnimationFrame(f); } else e.removeAttribute('transform'); })(t0);
+}
+const shared = (b, list) => list.filter(o => o !== b && UB.BANDS[o].d === UB.BANDS[b].d && UB.BANDS[o].s.some(s => UB.BANDS[b].s.includes(s))).length;
+function pieceEl(t, c, cls) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), [x, y] = MID[t]; g.setAttribute('transform', `translate(${x} ${y})`); g.innerHTML = `<g class="${cls || ''}">${piece(c, tri(t, .56))}</g>`; return g; }
+
+/* ---------- konfeti ---------- */
+function confetti() {
+  if (calm) return; const c = $('fx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const P = Array.from({ length: 150 }, () => ({ x: innerWidth * Math.random(), y: -20 - Math.random() * innerHeight * .6, v: 130 + Math.random() * 190, w: 6 + Math.random() * 7, a: Math.random() * 6, s: 1 + Math.random() * 5, c: [...COL, '#fff8e8'][Math.random() * 5 | 0] }));
+  let l = performance.now(), t0 = l; (function f(t) { const d = Math.max(0, Math.min(.04, (t - l) / 1000)); l = t; x.clearRect(0, 0, c.width, c.height); if (t - t0 > 6500) return; P.forEach(p => { p.y += p.v * d; p.a += p.s * d; x.save(); x.translate(p.x + Math.sin(p.a) * 14, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2 * Math.abs(Math.cos(p.a)) + 1); x.restore(); }); requestAnimationFrame(f); })(l);
+}
+
+/* ---------- vəziyyət ---------- */
+let key = null; try { key = sessionStorage.getItem('ucbucaq-key'); } catch (e) {}
+if (!key) { key = Array.from(crypto.getRandomValues(new Uint32Array(4)), x => x.toString(36)).join(''); try { sessionStorage.setItem('ucbucaq-key', key); } catch (e) {} }
+let mode = null, G = null, V = null, opt = null, level = 1, paused = false, stT = null, stF = null, stAt = 0, stLeft = 0, reported = {}, sent = -1;
+let animEnd = 0, seenN = 0, dlN = -1, deadline = 0;            // otaq sahibi: animasiyanın sonu və gedişin son vaxtı
+let peer = null, conns = [], isHost = false, hostConn = null, code = null, lobby = [], lob = null, tries = 0, linkT = null, hbT = null, heard = 0;
+const myName = () => { const n = $('nm').value.trim().slice(0, 16); store.set('ucbucaq-name', n); return n || 'Oyunçu'; };
+$('nm').value = store.get('ucbucaq-name') || '';
+const onl = t => { $('onl').textContent = t; };
+let toastT; function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+const seatOf = k => G ? G.players.findIndex(p => p.id === k) : -1, lead = () => mode === 'bot' || isHost;
+const readOpt = () => ({ free: $('oR').value === '1' });
+const optText = o => o.free ? 'rezin limitsizdir, lövhə dolana qədər' : 'hərəyə 12 rezin (iki nəfərlik oyunda 10)';
+
+/* Bir gedişin ekranda çəkdiyi vaxt: həm animasiya, həm də otaq sahibinin tempi buna baxır */
+const dur = e => 520 + e.t.length * 190 + 120;
+
+/* Növbəti addım: yalnız bot rejimində və otaq sahibində işləyir */
+function after(ms, f) { clearTimeout(stT); stF = f; stLeft = ms; stAt = Date.now(); if (!paused) stT = setTimeout(() => { stF = null; f(); }, ms); }
+function halt() { clearTimeout(stT); stF = null; paused = false; }
+function myView(i) { const v = UB.view(G, i); v.tl = mode === 'online' && G.phase !== 'over' && human() ? Math.max(0, deadline - Date.now()) : 0; return v; }
+const human = () => { const p = G.players[G.turn]; return !p.bot && !p.off; };
+/* Hər dəyişiklikdən sonra: növbəti hərəkəti kim və nə vaxt edəcək */
+function changed() {
+  if (!G) return; const now = Date.now();
+  G.log.forEach(e => { if (e.n > seenN) { seenN = e.n; animEnd = Math.max(now, animEnd) + dur(e); } });
+  const p = G.players[G.turn], wait = Math.max(0, animEnd - now);
+  if (dlN !== G.n + ':' + G.turn + ':' + p.off || deadline < now) { dlN = G.n + ':' + G.turn + ':' + p.off; deadline = animEnd + (p.idle > 1 ? TIME.idle : TIME.turn); if (deadline < now) deadline = now + TIME.turn; }
+  if (isHost) broadcast();
+  V = myView(seatOf(key)); render();
+  if (G.phase === 'over') { halt(); return; }
+  if (p.bot || p.off) after(wait + (p.off ? 900 : 650), auto);
+  else if (mode === 'online') after(Math.max(200, deadline - now), () => { G.players[G.turn].idle++; auto(); });
+  else { clearTimeout(stT); stF = null; }
+}
+function auto() {
+  if (!G || G.phase === 'over') return; const i = G.turn, p = G.players[i];
+  UB.put(G, i, UB.pick(G, i, p.bot ? G.level : 1)); changed();
+}
+function hostAct(i, m) {                                      // insanın hərəkəti; m.n köhnəlibsə (vaxt bitib), qəbul olunmur
+  if (!G || G.phase === 'over' || m.n !== G.n) return 'old';
+  const e = UB.put(G, i, m.k); if (e) return e;
+  G.players[i].idle = 0; changed(); return '';
+}
+function begin(players) { halt(); seenN = animEnd = 0; dlN = -1; deadline = 0; G = UB.newGame(players, { ...opt, level }); animEnd = Date.now() + 900; changed(); }
+function setPause(p) {
+  if (mode !== 'bot' || !G || G.phase === 'over' || p === paused) return; paused = p;
+  if (p) { clearTimeout(stT); stLeft = Math.max(50, stLeft - (Date.now() - stAt)); } else if (stF) after(stLeft, stF);
+  $('pauseB').textContent = p ? 'Davam et' : 'Fasilə'; controls();
+}
+$('pauseB').onclick = () => setPause(!paused);
+let autoP = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'bot' && !paused) { setPause(true); autoP = paused; } } else if (autoP) { autoP = false; if ($('menu').hidden) setPause(false); } });
+
+/* ---------- ekran: lövhədə görünən vəziyyət hadisələrin ardınca gedir ---------- */
+let ui = {}, disp = [], queue = [], playing = 0, sel = -1, pre = -1, opts = [];
+const say = t => { if ($('stat').textContent !== t) $('stat').textContent = t; };
+function mark(b, i) { $$('#bands .last').forEach(e => e.classList.remove('last')); const r = bandEl(b, shared(b, disp), 'last'); r.style.setProperty('--c', COL[V.players[i].c]); $('bands').appendChild(r); disp.push(b); return r; }
+function build() {
+  playing++; queue = []; ui = { mid: V.mid, n: V.n }; const k = (4 - V.players[V.mi].c) % 4;       // özüm həmişə solda aşağıdayam
+  $$('.pl').forEach(e => e.remove()); $('board').style.setProperty('--me', LITE[V.players[V.mi].c]); document.querySelector('main').classList.toggle('two', V.players.length === 2);
+  ui.pl = V.players.map(p => { const d = document.createElement('div'), s = (p.c + k) % 4; d.className = 'pl p' + s; d.style.cssText = `--c:${COL[p.c]};--l:${LITE[p.c]};grid-area:p${s}`; d.innerHTML = `<svg viewBox="-.5 -.55 1 1" aria-hidden="true">${piece(p.c, [[0, -.36], [.36, .26], [-.36, .26]])}</svg><div class="t"><b></b><small></small></div><div class="n" aria-label="Üçbucaq sayı">0</div><div class="bar"></div>`; document.querySelector('main').appendChild(d); return d; });
+  sync(); $('win').hidden = true; $('pauseB').hidden = mode !== 'bot'; $('pauseB').textContent = 'Fasilə';
+}
+/* Lövhəni birbaşa V-yə uyğun qurur (yeni oyun, yenidən qoşulma, geridə qalma) */
+function sync() {
+  drawBoard(); disp = []; sel = pre = -1; V.bands.forEach(([b, i]) => mark(b, i)); ui.pts = V.players.map(p => p.pts);
+  V.own.forEach((o, t) => { if (o >= 0) $('pcs').appendChild(pieceEl(t, V.players[o].c)); }); score();
+}
+function score() { ui.pl.forEach((d, i) => { d.querySelector('.n').textContent = ui.pts[i]; }); }
+async function play() {
+  const id = ++playing; ui.busy = true; controls();
+  while (queue.length && id === playing) {
+    const e = queue.shift(); if (disp.includes(e.b)) continue;
+    const me = e.i === V.mi, who = V.players[e.i]; ui.act = e.i; actives(); unpick();
+    const r = mark(e.b, e.i); tone(150, 0, .3, .12, 'triangle', 330);
+    if (!calm && !document.hidden) await new Promise(res => { let ok = false; const end = () => { if (!ok) { ok = true; reach(r, 3); res(); } }, t0 = performance.now(); setTimeout(end, 700);
+      (function f(t) { if (ok || id !== playing) return end(); const k = Math.max(0, Math.min(1, (t - t0) / 420)); reach(r, 3 * (1 - Math.pow(1 - k, 3) * Math.cos(k * 9))); k < 1 ? requestAnimationFrame(f) : end(); })(t0); });
+    if (id !== playing) return; knock(0, .3, 1400);
+    if (e.t.length) say(`${me ? 'Siz' : who.name}: +${e.t.length} üçbucaq`);
+    for (const t of e.t) {
+      const g = pieceEl(t, who.c); $('pcs').appendChild(g); ui.pts[e.i]++; score(); knock(.12, .4, 500); tone(440 + ui.pts[e.i] * 22, .1, .22, .12, 'triangle');
+      if (!calm && !document.hidden) fall(g.firstChild);
+      await sleep(190); if (id !== playing) return;
+    }
+    await sleep(100);
+  }
+  if (id !== playing) return; ui.busy = false;
+  if (disp.length !== V.bands.length || V.players.some((p, i) => p.pts !== ui.pts[i])) sync();
+  settle();
+}
+function settle() { ui.act = V.turn; controls(); if (V.phase === 'over' && ui.done !== V.mid) { ui.done = V.mid; outcome(); } }
+const ready = () => !!V && V.phase === 'move' && V.turn === V.mi && !V.players[V.mi].out && !ui.busy && !paused && sent !== V.n && $('menu').hidden && $('win').hidden;
+function actives() { ui.pl.forEach((d, i) => d.classList.toggle('on', V.phase !== 'over' && i === ui.act)); }
+function controls() {
+  if (!V) return; actives(); const r = ready(); opts = r ? UB.moves(V) : []; if (!r) unpick(); else paint();
+  if (ui.busy) return; const p = V.players[V.turn];
+  say(V.phase === 'over' ? 'Oyun bitdi' : paused ? 'Fasilə' : V.turn !== V.mi ? p.name + (p.bot ? ' düşünür…' : ': növbə ondadır') : sent === V.n ? 'Göndərilir…' : sel >= 0 ? 'Rezinin o biri ucunu işarəli dirəyə çəkin' : !V.bands.length ? 'İlk gediş sizindir: rezini istənilən yerə çəkin' : 'Növbəniz: ağ dirəklərin birindən rezin çəkin');
+}
+function render() {
+  if (!V) { halt(); playing++; queue = []; ui = {}; opts = []; sel = pre = -1; $$('.pl').forEach(e => e.remove()); drawBoard(); say(''); $('pauseB').hidden = true; return; }
+  if (ui.mid !== V.mid) build();
+  V.players.forEach((p, i) => { const d = ui.pl[i]; d.classList.toggle('out', p.out); d.querySelector('b').textContent = p.name + (i === V.mi ? ' (siz)' : ''); d.querySelector('small').textContent = p.out ? 'oyundan çıxdı' : p.off ? 'əlaqə yoxdur' : p.left < 0 ? `${UB.PIECES - p.pts} fişka` : `${p.left} rezin`; });
+  if (ui.bar !== V.n + ':' + V.turn) {                        // gediş vaxtı zolağı (yalnız onlayn)
+    ui.bar = V.n + ':' + V.turn; ui.pl.forEach(d => d.lastChild.getAnimations().forEach(a => a.cancel()));
+    if (V.tl > 0) ui.pl[V.turn].lastChild.animate([{ transform: `scaleX(${Math.min(1, V.tl / TIME.turn)})` }, { transform: 'scaleX(0)' }], { duration: V.tl });
+  }
+  const fresh = V.log.filter(e => e.n > ui.n); ui.n = V.n;
+  if (fresh.length) { queue.push(...fresh); if (!ui.busy) play(); } else if (!ui.busy) settle();
+}
+function act(m) {
+  if (!ready()) return; audio(); m.n = V.n;
+  if (lead()) { const e = hostAct(seatOf(key), m); if (e && e !== 'old') toast(e); return; }
+  if (hostConn && hostConn.open) { sent = V.n; hostConn.send(m); controls(); const n = V.n; setTimeout(() => { if (sent === n && V && V.n === n) { sent = -1; controls(); } }, 3000); } else toast('Əlaqə yoxdur, yenidən qoşulur…');
+}
+
+/* ---------- rezin çəkmək: sürüşdürmə və ya iki toxunuş ---------- */
+const other = (b, p) => { const q = UB.BANDS[b].p; return q[0] === p ? q[3] : q[3] === p ? q[0] : -1; };
+const from = p => opts.filter(b => other(b, p) >= 0);
+function paint() {
+  const E = sel >= 0 ? from(sel).map(b => other(b, sel)) : [], S = new Set(opts.flatMap(b => [UB.BANDS[b].p[0], UB.BANDS[b].p[3]]));
+  $$('.peg').forEach((e, i) => { e.classList.toggle('can', S.has(i)); e.classList.toggle('sel', i === sel); e.classList.toggle('end', E.includes(i)); });
+}
+function preview(b) {
+  if (b === pre) return; pre = b; $('pre').innerHTML = ''; if (b < 0) return;
+  $('pre').appendChild(bandEl(b, shared(b, disp))); UB.closes(V, b).forEach(t => $('pre').appendChild(pieceEl(t, V.players[V.mi].c, 'gh')));
+}
+function unpick() { sel = -1; preview(-1); paint(); }
+function choose(p) { sel = p; preview(-1); paint(); controls(); }
+function commit(b) { unpick(); act({ t: 'put', k: b }); }
+function touch(p) {                                           // dirəyə toxunuş; rezin çəkilibsə true
+  if (!ready()) return false; const b = sel >= 0 ? from(sel).find(x => other(x, sel) === p) : undefined;
+  if (b !== undefined) { commit(b); return true; }
+  if (p === sel) unpick(); else if (from(p).length) { choose(p); knock(0, .15, 1100); } else { unpick(); toast('Bu dirəkdən rezin çəkmək olmaz'); }
+  controls(); return false;
+}
+const spot = e => new DOMPoint(e.clientX, e.clientY).matrixTransform($('board').getScreenCTM().inverse());
+const near = (q, m) => { let r = -1; XY.forEach(([x, y], i) => { const d = Math.hypot(x - q.x, y - q.y); if (d < m) { m = d; r = i; } }); return r; };
+function aim(q) {                                             // seçilmiş dirəkdən göstərilən istiqamətdəki rezin
+  const [x, y] = XY[sel], dx = q.x - x, dy = q.y - y, l = Math.hypot(dx, dy); if (l < .8) return -1; let r = -1, m = .88;
+  from(sel).forEach(b => { const o = XY[other(b, sel)], c = ((o[0] - x) * dx + (o[1] - y) * dy) / 3 / l; if (c > m) { m = c; r = b; } }); return r;
+}
+let drag = null; const B = $('board');
+B.addEventListener('pointerdown', e => {
+  if (e.button || !ready()) return; audio(); const q = spot(e), p = near(q, .5);
+  if (p < 0) { if (sel >= 0) { unpick(); controls(); } return; }
+  e.preventDefault(); const was = sel; if (p !== was && touch(p)) return;
+  if (sel === p) { drag = { id: e.pointerId, p, was }; try { B.setPointerCapture(e.pointerId); } catch (x) {} }
+});
+B.addEventListener('pointermove', e => { if (sel < 0 || !ready()) return; if (drag ? drag.id !== e.pointerId : e.pointerType === 'touch') return; preview(aim(spot(e))); });
+B.addEventListener('pointerup', e => {
+  const d = drag; drag = null; if (!d || d.id !== e.pointerId || sel !== d.p || !ready()) return; const q = spot(e), b = aim(q);
+  if (b >= 0 && Math.hypot(q.x - XY[sel][0], q.y - XY[sel][1]) > 1.6) commit(b); else { preview(-1); if (d.was === d.p && near(q, .5) === d.p) { unpick(); controls(); } }
+});
+B.addEventListener('pointercancel', () => { drag = null; preview(-1); });
+addEventListener('keydown', e => {
+  const el = document.activeElement; if (!V || !el || !el.classList.contains('peg')) return; const i = +el.dataset.i, D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (D) { e.preventDefault(); let r = -1, m = 1e9; XY.forEach(([x, y], k) => { const dx = x - XY[i][0], dy = y - XY[i][1], a = dx * D[0] + dy * D[1], o = Math.abs(dx * D[1]) + Math.abs(dy * D[0]); if (k !== i && a > .3 && a >= o && a + o * 2 < m) { m = a + o * 2; r = k; } }); if (r >= 0) { const n = $$('.peg')[r]; el.tabIndex = -1; n.tabIndex = 0; n.focus(); if (ready() && sel >= 0) { const b = from(sel).find(x => other(x, sel) === r); preview(b === undefined ? -1 : b); } } }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) touch(i); } else if (e.key === 'Escape') { unpick(); controls(); }
+});
+
+/* ---------- nəticə ---------- */
+function report(r) { if (!V || reported[V.mid]) return; reported[V.mid] = 1; window.TNT && TNT.report('ucbucaq', { result: r, mode: mode === 'online' ? 'online' : 'bot', level: mode === 'online' ? 1 : level }); }
+const WHY = { bands: 'Rezinlər bitdi, ən çox üçbucaq tutan qazanır.', full: 'Lövhədə boş üçbucaq qalmadı.', pieces: '21 fişkanın hamısı lövhədədir.', walk: 'Digər oyunçular oyundan çıxdı.' };
+function outcome() {
+  const me = V.tops.includes(V.mi), tie = V.tops.length > 1, W = V.tops.map(i => V.players[i].name); report(me ? tie ? 'draw' : 'win' : 'loss');
+  $('winT').textContent = tie ? 'Heç-heçə' : me ? 'Qalib sizsiniz!' : 'Qalib: ' + W[0];
+  $('winP').textContent = (WHY[V.end] || '') + (tie ? ' Birinci yeri bölüşdülər: ' + W.join(', ') + '.' : '') + (lead() ? '' : ' Yeni oyunu otaq sahibi başladacaq.');
+  $('winS').innerHTML = V.players.map((p, i) => ({ p, i })).sort((a, b) => a.p.out - b.p.out || b.p.pts - a.p.pts).map(({ p, i }) => `<div style="--c:${COL[p.c]}"><s></s>${esc(p.name)}${i === V.mi ? ' (siz)' : ''}<em>${p.out ? 'çıxdı' : p.pts + ' üçbucaq'}</em></div>`).join('');
+  $('again').hidden = !lead(); $('menu').hidden = true; const mid = V.mid;
+  setTimeout(() => { if (V && V.mid === mid && V.phase === 'over') { $('win').hidden = false; if (me && !tie) { confetti(); [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .4, .14, 'triangle')); } } }, 700);
+}
+/* Yarımçıq oyunu tərk etmək məğlubiyyətdir */
+const inMatch = () => V && V.phase !== 'over' && !V.players[V.mi].out;
+function leave() { if (inMatch()) report('loss'); closeNet(); halt(); G = V = null; mode = null; sent = -1; render(); $('win').hidden = true; }
+
+/* ---------- düymələr ---------- */
+let menuP = false;
+function openMenu() { menuP = mode === 'bot' && !paused && inMatch(); if (menuP) setPause(true); $('close').hidden = !inMatch(); $('warn').textContent = inMatch() ? 'Oyun davam edir. Yeni oyuna başlasanız, bu oyun məğlubiyyət sayılacaq.' : ''; $('menu').hidden = false; }
+$('menuB').onclick = openMenu;
+$('close').onclick = () => { $('menu').hidden = true; if (menuP) setPause(false); controls(); };
+$('winMenu').onclick = () => { leave(); openMenu(); };
+$('again').onclick = () => { $('win').hidden = true; if (mode === 'bot') startBots(); else { G = V = null; render(); lobby = lobby.filter(x => x.key === key || conns.some(c => c.key === x.key)); broadcast(); showLobby(); } };
+function startBots() {
+  leave(); audio(); mode = 'bot'; level = +$('lvl').value; opt = readOpt(); $('menu').hidden = true;
+  begin([{ id: key, name: myName() }, ...NAMES.slice(0, +$('bots').value).map((n, i) => ({ id: 'bot' + i, name: n, bot: true }))]);
+}
+$('mBot').onclick = startBots;
+
+/* ---------- onlayn (PeerJS / WebRTC): otaq sahibi oyunu aparır ---------- */
+let peerP = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve(true);
+  return peerP = peerP || new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(!!window.Peer); s.onerror = () => { peerP = null; res(false); }; document.head.appendChild(s); });
+}
+const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from(crypto.getRandomValues(new Uint8Array(5)), x => A[x % 32]).join(''); };
+function closeNet() {
+  clearInterval(hbT); clearTimeout(linkT);
+  const p = peer, all = isHost ? conns : hostConn ? [hostConn] : [];
+  all.forEach(c => { try { c.send({ t: 'bye' }); } catch (e) {} });
+  peer = null; conns = []; isHost = false; hostConn = null; lobby = []; lob = null; tries = 0; heard = 0; $('room').hidden = true;
+  if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, all.length ? 400 : 0);
+}
+const botCount = () => Math.min(+$('lobBots').value || 0, MAX - lobby.length);
+function sendState(c) {
+  if (!c.open || !c.key) return; const i = seatOf(c.key);
+  try { c.send(G && i >= 0 ? { t: 'st', V: myView(i) } : { t: 'lob', names: lobby.map(x => x.name), mi: lobby.findIndex(x => x.key === c.key), bots: botCount(), opt: optText(opt) }); } catch (e) {}
+}
+function broadcast() { conns.forEach(sendState); }
+const seat = (L, i) => L.names.length + L.bots < 3 ? i * 2 : i;         // iki nəfər üz-üzə oturur
+function showLobby() {
+  $('menu').hidden = true; $('codeBig').textContent = code; $('link').value = location.origin + location.pathname + '?otaq=' + code;
+  if (isHost) { const s = $('lobBots'), v = +s.value || 0, mx = MAX - lobby.length; s.innerHTML = Array.from({ length: mx + 1 }, (_, i) => `<option value="${i}">${i ? i + ' bot' : 'Bot olmasın'}</option>`).join(''); s.value = Math.min(v, mx); }
+  const L = isHost ? { names: lobby.map(x => x.name), mi: 0, bots: botCount(), opt: optText(opt) } : lob; if (!L) return;
+  $('roomP').textContent = isHost ? 'Dostlarınız bu kodu daxil etsin və ya dəvət linkini açsın. Səhifəniz oyun bitənə qədər açıq qalmalıdır.' : 'Otağa qoşuldunuz. Oyunu otaq sahibi başladacaq.';
+  $('plist').innerHTML = L.names.map((n, i) => `<div style="--c:${COL[seat(L, i)]}"><s></s>${esc(n)}${i === L.mi ? ' (siz)' : ''}<em>${i ? '' : 'otaq sahibi'}</em></div>`).join('') + NAMES.slice(0, L.bots).map((n, i) => `<div style="--c:${COL[seat(L, L.names.length + i)]}"><s></s>${n}<em>bot</em></div>`).join('');
+  $('roomO').textContent = 'Şərtlər: ' + L.opt;
+  $('lobOpt').hidden = $('startB').hidden = !isHost; $('startB').disabled = L.names.length < 2;
+  $('roomS').textContent = !isHost ? 'Gözlənilir…' : L.names.length < 2 ? 'Ən azı bir dost gözlənilir…' : L.names.length + ' oyunçu hazırdır';
+  $('room').hidden = false;
+}
+$('lobBots').onchange = () => { broadcast(); showLobby(); };
+async function createOnline() {
+  leave(); audio(); opt = readOpt(); onl('Bağlantı qurulur…');
+  if (!await loadPeer()) { onl('Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.'); return; }
+  code = newCode(); const p = peer = new Peer(PFX + code.toLowerCase()); isHost = true;
+  p.on('open', () => { if (p !== peer || mode === 'online') return; onl(''); mode = 'online'; lobby = [{ key, name: myName() }]; showLobby(); window.TNT && TNT.room('?otaq=' + code); hbT = setInterval(heartbeat, 5000); });
+  p.on('connection', wire);
+  p.on('error', e => { if (p !== peer) return; const t = e && e.type; if (t === 'unavailable-id') createOnline(); else if (mode !== 'online') { closeNet(); onl('Bağlantı xətası: ' + (t || e)); } });
+  p.on('disconnected', () => { if (p === peer) setTimeout(() => { try { if (p === peer && !p.destroyed) p.reconnect(); } catch (e) {} }, 2000); });
+}
+function quitSeat(i) { UB.quit(G, i); changed(); }
+function setAway(k, t) {                                                // t = 0: qayıtdı
+  const i = seatOf(k); if (i < 0) return; const p = G.players[i]; if (!!p.off === !!t || p.out) return;
+  p.off = t; toast(p.name + (t ? ' ilə əlaqə kəsildi' : ' qayıtdı')); changed();
+}
+function heartbeat() {
+  const now = Date.now();
+  if (isHost) { conns.slice().forEach(c => { if (now - c.at > 20000) drop(c); }); if (G && G.phase !== 'over') G.players.forEach((p, i) => { if (G && G.phase !== 'over' && p.off && !p.out && now - p.off > TIME.away) quitSeat(i); }); }
+  else if (hostConn) { if (hostConn.open) try { hostConn.send({ t: 'ping' }); } catch (e) {} if (heard && now - heard > 20000) lost(hostConn); }
+}
+function drop(c, bye) {
+  if (!conns.includes(c)) return;
+  conns = conns.filter(x => x !== c); try { c.close(); } catch (e) {}
+  const i = seatOf(c.key);
+  if (G && G.phase !== 'over' && i >= 0) { if (bye) { toast(G.players[i].name + ' oyundan çıxdı'); quitSeat(i); } else setAway(c.key, Date.now()); }
+  else { lobby = lobby.filter(x => x.key !== c.key); if (!G) { broadcast(); showLobby(); } }
+}
+function wire(c) {
+  c.at = Date.now();
+  c.on('data', m => {
+    if (!isHost || !m || typeof m !== 'object') return; c.at = Date.now();
+    if (m.t === 'ping') { try { c.send({ t: 'pong' }); } catch (e) {} return; }
+    if (m.t === 'bye') { drop(c, true); return; }
+    if (m.t === 'hello') {
+      const k = String(m.key || '').slice(0, 60), name = String(m.name || '').trim().slice(0, 16) || 'Oyunçu'; if (k.length < 8 || k === key) return;
+      const busy = G && G.phase !== 'over', full = t => { c.send({ t: 'full', m: t }); };
+      if (busy) { const i = seatOf(k); if (i < 0) return full('Oyun artıq başlayıb'); if (G.players[i].out) return full('Siz bu oyundan çıxmısınız'); }
+      else if (!lobby.some(x => x.key === k)) { if (lobby.length >= MAX) return full('Otaq doludur (4 nəfər)'); lobby.push({ key: k, name }); }
+      c.key = k; const old = conns.filter(x => x.key === k && x !== c); conns = conns.filter(x => x.key !== k); conns.push(c); old.forEach(x => { try { x.close(); } catch (e) {} });
+      if (busy) { setAway(k, 0); sendState(c); } else if (!G) { broadcast(); showLobby(); } else sendState(c);
+      return;
+    }
+    if (m.t === 'put' && c.key && G && seatOf(c.key) >= 0) { const e = hostAct(seatOf(c.key), { n: Number(m.n), k: Math.floor(Number(m.k)) }); if (e) { if (e !== 'old') c.send({ t: 'err', m: e }); sendState(c); } }
+  });
+  c.on('close', () => drop(c));
+}
+/* Şəbəkədən gələn vəziyyət: yalnız gözlənilən sahələr, rəqəmlər rəqəm kimi */
+function clean(v) {
+  const I = (x, a, b) => Math.max(a, Math.min(b, Math.floor(Number(x)) || 0)), S = x => String(x == null ? '' : x).slice(0, 20), A = (a, k) => (Array.isArray(a) ? a : []).slice(0, k), O = x => x && typeof x === 'object', NB = UB.BANDS.length - 1, NT = UB.TRIS.length;
+  const P = A(v.players, MAX).filter(O).map(p => ({ name: S(p.name), bot: !!p.bot, c: I(p.c, 0, 3), pts: I(p.pts, 0, UB.PIECES), left: I(p.left, -1, 12), off: I(p.off, 0, 1), out: !!p.out })), m = P.length - 1; if (m < 1) return null;
+  const own = A(v.own, NT).map(x => I(x, -1, m)), tops = A(v.tops, MAX).map(x => I(x, 0, m)), over = v.phase === 'over'; if (own.length !== NT || (over && !tops.length)) return null;
+  return { mid: S(v.mid), seq: I(v.seq, 0, 1e9), n: I(v.n, 0, 1e9), phase: over ? 'over' : 'move', turn: I(v.turn, 0, m), free: !!v.free, tops, end: S(v.end), mi: I(v.mi, 0, m), tl: I(v.tl, 0, 60000), players: P, own,
+    bands: A(v.bands, NB + 1).filter(Array.isArray).map(x => [I(x[0], 0, NB), I(x[1], 0, m)]), log: A(v.log, 8).filter(O).map(e => ({ n: I(e.n, 0, 1e9), i: I(e.i, 0, m), b: I(e.b, 0, NB), t: A(e.t, 6).map(x => I(x, 0, NT - 1)) })) };
+}
+function kick(t) { closeNet(); G = V = null; mode = null; sent = -1; render(); $('win').hidden = true; openMenu(); onl(t); }
+function lost(c) {
+  if (c !== hostConn || mode !== 'online' || isHost) return;
+  hostConn = null; heard = 0; try { c.close(); } catch (e) {}
+  if (!V && !lob) { kick('Otaq tapılmadı və ya otaq sahibinin səhifəsi bağlıdır.'); return; }
+  if (++tries > 20) { kick('Otaq sahibi ilə əlaqə bərpa olunmadı.'); return; }
+  toast('Əlaqə kəsildi, yenidən qoşulur…'); clearTimeout(linkT); linkT = setTimeout(link, 3000);
+}
+function link() {
+  if (!peer || peer.destroyed || isHost) return;
+  if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} clearTimeout(linkT); linkT = setTimeout(link, 3000); if (++tries > 20) kick('Otaq sahibi ilə əlaqə bərpa olunmadı.'); return; }
+  const c = hostConn = peer.connect(PFX + code.toLowerCase(), { reliable: true }); if (!c) { hostConn = null; return; }
+  let ok = false;
+  c.on('open', () => c.send({ t: 'hello', key, name: myName() }));
+  c.on('data', m => {
+    if (c !== hostConn || !m || typeof m !== 'object') return; heard = Date.now(); ok = true; tries = 0;
+    if (m.t === 'st' && m.V) { const v = clean(m.V); if (!v) return; if (!V || V.mid !== v.mid) { sent = -1; $('menu').hidden = true; } V = v; lob = lob || {}; onl(''); $('room').hidden = true; render(); }
+    else if (m.t === 'lob') { lob = { names: (Array.isArray(m.names) ? m.names : []).slice(0, MAX).map(n => String(n).slice(0, 16)), mi: m.mi | 0, bots: Math.max(0, Math.min(3, m.bots | 0)), opt: String(m.opt || '').slice(0, 120) }; onl(''); V = null; $('win').hidden = true; render(); showLobby(); }
+    else if (m.t === 'full') kick(String(m.m || 'Otaq doludur').slice(0, 80));
+    else if (m.t === 'bye') { if (V && V.phase !== 'over') reported[V.mid] = 1; kick('Otaq sahibi otağı bağladı.'); }
+    else if (m.t === 'err') { sent = -1; toast(String(m.m).slice(0, 80)); }
+  });
+  c.on('close', () => lost(c)); setTimeout(() => { if (!ok) lost(c); }, 12000);
+}
+async function joinOnline(cd) {
+  cd = (cd || '').trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(cd)) { onl('Kod 5 simvoldan ibarət olmalıdır.'); return; }
+  leave(); onl('Qoşulur…'); if (!await loadPeer()) { onl('Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.'); return; }
+  code = cd; mode = 'online'; const p = peer = new Peer(); let first = true;
+  p.on('open', () => { if (p === peer && first) { first = false; link(); hbT = setInterval(heartbeat, 5000); } });
+  p.on('error', e => {
+    if (p !== peer) return; const t = e && e.type;
+    if (t === 'peer-unavailable') { if (V || lob) { if (hostConn) lost(hostConn); } else kick('Bu kodla otaq tapılmadı. Otaq sahibinin səhifəsi açıq olmalıdır.'); }
+    else if (!V && !lob) kick('Bağlantı xətası: ' + (t || e));
+  });
+}
+$('mNew').onclick = createOnline;
+$('mJoin').onclick = () => { audio(); joinOnline($('code').value); };
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') joinOnline($('code').value); });
+$('startB').onclick = () => {
+  if (!isHost || lobby.length < 2) return; level = +$('lobLvl').value; $('room').hidden = true;
+  begin([...lobby.map(x => ({ id: x.key, name: x.name })), ...NAMES.slice(0, botCount()).map((n, i) => ({ id: 'bot' + i, name: n, bot: true }))]);
+};
+$('roomMenu').onclick = () => { leave(); openMenu(); };
+$('copyL').onclick = () => { const l = $('link'); (navigator.clipboard ? navigator.clipboard.writeText(l.value) : Promise.reject()).then(() => toast('Kopyalandı'), () => { l.select(); toast('Kopyalamaq üçün Ctrl+C'); }); };
+
+render();
+const q = new URLSearchParams(location.search).get('otaq');
+if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
+</script>
+<script src="../tnt.js"></script>
+</body>
+</html>

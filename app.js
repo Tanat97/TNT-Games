@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, dördlük, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, dördlük, üçbucaq zənciri, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -215,6 +215,17 @@ function cover(id) {
     const G = ['.......', '...1...', '..101..', '.10010.', '0110100'], q = 46, x0 = 39, y0 = 6;   // hər rəqəm bir fişka, nöqtə boş deşikdir
     const hole = G.map((s, r) => [...s].map((v, c) => { const x = x0 + q * (c + .5), y = y0 + q * (r + .5); return `<circle cx="${x}" cy="${y}" r="19" fill="${v === '.' ? '#a79fd0' : v === '1' ? '#f7bd22' : '#dc2436'}" stroke="#191c7c" stroke-width="3"/>` + (v === '.' ? '' : v === '1' ? `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="3" transform="rotate(45 ${x} ${y})" fill="none" stroke="#0002" stroke-width="3"/>` : `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#0002" stroke-width="3"/>`); }).join('')).join('');
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#d3c8e2"/><rect y="206" width="${W}" height="60" fill="#f6f4f8"/><rect x="29" y="-20" width="342" height="258" rx="8" fill="#2a2fb8"/>${hole}<path d="M18 236H382L370 262H30z" fill="#23289f"/><path d="M18 236H382" stroke="#5a60e6" stroke-width="3"/></svg>`;
+  }
+  if (id === 'ucbucaq') {
+    const C = [['#86c0ff', '#2f8df0', '#1560b4'], ['#8fe39c', '#35b54a', '#1c7c2e'], ['#ffb37a', '#ff7a1a', '#c04e00'], ['#ffe88a', '#ffc91f', '#c08a00']], q = 78, h = q * .866;
+    const P = (c, r) => [44 + c * q + (r % 2 ? q / 2 : 0), 6 + r * h];                                   // dirəklər
+    const pc = (x, y, k, up) => { const s = up ? 1 : -1, a = [[0, -25 * s], [22, 13 * s], [-22, 13 * s]], f = (i, j, n) => `<path d="M${a[i]}L${a[j]}L0 -2z" fill="${C[k][n]}"/>`; return `<g transform="translate(${x} ${y})"><path d="M${a.join('L')}z" fill="${C[k][2]}" stroke="${C[k][2]}" stroke-width="7" stroke-linejoin="round" transform="translate(0 5)"/><path d="M${a.join('L')}z" fill="${C[k][1]}" stroke="${C[k][1]}" stroke-width="7" stroke-linejoin="round"/>${f(2, 0, 0)}${f(0, 1, 2)}${f(1, 2, 1)}</g>`; };
+    const pit = (x, y, up) => { const s = up ? 1 : -1; return `<path d="M0 ${-24 * s}L21 ${12 * s}L-21 ${12 * s}z" transform="translate(${x} ${y})" fill="#141518" stroke="#141518" stroke-width="6" stroke-linejoin="round"/>`; };
+    const on = { '0,0d': 3, '0,1u': 2, '1,1d': 0, '1,1u': 1, '1,2d': 2, '1,2u': 0, '1,3d': 3, '2,1u': 2, '2,1d': 1, '2,2u': 3, '2,2d': 2, '0,2d': 1, '0,2u': 3 }; let t = '', g = '';
+    for (let r = 0; r < 4; r++) for (let c = -1; c < 6; c++) { const [x, y] = P(c, r), U = [x + q / 2, y + h / 3], D = [x + q, y + h * 2 / 3], a = on[r + ',' + c + 'd'], b = on[r + ',' + c + 'u']; t += (a === undefined ? pit(...U, 0) : pc(...U, a, 0)) + (b === undefined ? pit(...D, 1) : pc(...D, b, 1)); }
+    for (let r = 0; r < 5; r++) for (let c = -1; c < 6; c++) { const [x, y] = P(c, r); g += `<circle cx="${x}" cy="${y + 4}" r="10" fill="#08080a"/><circle cx="${x}" cy="${y}" r="8" fill="#6a6d77"/>`; }
+    const band = (a, r, k) => `<rect x="-14" y="-14" width="${q * 3 + 28}" height="28" rx="14" fill="none" stroke="${k || '#f4efe4'}" stroke-width="4" transform="translate(${a}) rotate(${r})"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#2a2b30"/>${t}${band(P(1, 1), 0)}${band(P(1, 2), 0)}${band(P(1, 3), 0)}${band(P(2, 0), 60)}${band(P(3, 0), 120)}${band(P(4, 0), 120, '#ff9240')}${g}</svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -567,7 +578,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
