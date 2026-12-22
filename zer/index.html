@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zər</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Firuzəyi süfrənin üstündə mis məcməyi: aşağıda sizin sümük zərlər, yuxarıda rəqibin nar rəngli zərləri */
+:root{color-scheme:dark;--cloth:#0e3b41;--deep:#082a2f;--line:#2f6a70;--ink:#f3efe4;--mut:#a9c8c8;--cu:#c9784a;--cu2:#7d3f22;--acc:#ffb648;--ivory:#f8efdc;--nar:#b01f3a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;background:var(--cloth) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23164c53' stroke-width='3'%3E%3Cpath id='b' d='M22 36c-12 0-16-10-10-18C17 11 26 12 34 4c1 10 2 32-12 32zM22 28c-4 0-5-4-3-7 2-2 5-2 8-5 0 5 0 12-5 12z'/%3E%3Cpath d='M66 80c-12 0-16-10-10-18 5-7 14-6 22-14 1 10 2 32-12 32zM66 72c-4 0-5-4-3-7 2-2 5-2 8-5 0 5 0 12-5 12z'/%3E%3C/svg%3E")}
+button,input{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:var(--ink);min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--deep);padding:0 16px}
+button{cursor:pointer;touch-action:manipulation}
+button:hover{background:#124a51}
+button.pri{background:var(--acc);border-color:var(--acc);color:#2c1704}
+button.pri:hover{background:#ffc873}
+button:disabled{opacity:.5;cursor:default}
+#go:disabled{opacity:1;background:#2b4a45;border-color:#2b4a45;color:#a9c8c8}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,p,ul{margin:0}
+h1,h2{font-weight:900;line-height:1.1}
+
+#menu{height:100%;overflow:auto;display:grid;padding:16px}
+.sheet{margin:auto;width:100%;max-width:440px;background:#0b3338;border:2px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:18px}
+.hd{display:flex;align-items:center;justify-content:space-between}
+.hd h1{font-size:38px}
+.grp{display:grid;gap:10px}
+.grp h2{font-size:18px}
+#cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#cnt button{padding:12px 4px 10px;display:grid;gap:8px;justify-items:center;align-content:space-between;height:112px}
+#cnt button[aria-pressed=true]{background:var(--cu2);border-color:var(--acc)}
+#cnt svg{height:56px;width:auto;display:block;margin:auto}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#code{text-transform:uppercase;letter-spacing:.12em;width:100%}
+#code::placeholder{text-transform:none;letter-spacing:0;color:var(--mut);opacity:1}
+.err{color:#ffb3b3;font-weight:800}
+
+#game{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,560px);justify-content:center;gap:6px;padding:8px 10px 12px}
+.bar{display:flex;gap:8px;align-items:center}
+.bar button{min-height:44px;padding:0 12px;font-size:14px}
+#rd{flex:1;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto 74px;align-items:center;gap:10px;background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:4px 12px;min-height:54px;transition:border-color .3s,background .3s}
+.pl>i{width:14px;height:14px;border-radius:4px;background:var(--ivory)}
+#pOp>i{background:var(--nar)}
+.pl b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl.win{background:var(--cu2);border-color:var(--acc)}
+.pts{display:flex;gap:5px}
+.pts u{width:13px;height:13px;border-radius:50%;border:2px solid #7fa9aa}
+.pts u.f{background:var(--acc);border-color:var(--acc)}
+.pts u.new{animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(0)}}
+.tot{font-weight:900;font-size:38px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.tot.in{animation:in .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes in{0%{transform:scale(.3)}}
+.fit{position:relative;min-height:0}
+#stage{position:absolute;left:50%;top:50%;width:640px;height:700px;margin:-350px 0 0 -320px;perspective:1500px;pointer-events:none}
+#plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(20deg)}
+#tray{position:absolute;left:20px;top:50px;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,#0000 0 56px,#6b341a 57px 59px,#0000 60px 68px,#6b341a 69px 71px,#0000 72px 226px,#6b341a99 227px 229px,#0000 230px 254px,#6b341a 255px 258px,#e9a274 259px 262px,#0000 263px),
+  repeating-conic-gradient(#0000 0 4deg,#6b341a2b 4deg 5deg),
+  conic-gradient(from 40deg,#c06f42,#e39b6c 14%,#b5653a 27%,#cd8052 45%,#eaa678 60%,#b06137 76%,#c06f42);
+  box-shadow:0 0 0 5px #8a4726,0 26px 40px 6px #03171ab3,inset 0 0 0 7px #f0b48a55,inset 0 14px 34px #4a1f0b99}
+#star{position:absolute;left:270px;top:300px;width:100px;height:100px;fill:none;stroke:#6b341a;stroke-width:2.500}
+.sh{position:absolute;left:320px;top:350px;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:24%;background:#2a0f04;filter:blur(5px)}
+.die,.hop,.cube{position:absolute;transform-style:preserve-3d}
+.die{left:320px;top:350px;width:var(--s);height:var(--s);margin:calc(var(--s)/-2)}
+.hop,.cube{inset:0}
+.face{position:absolute;inset:0;border-radius:17%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:11%;place-items:center;backface-visibility:hidden;transition:filter .3s;
+  background:radial-gradient(circle at 50% 45%,#fffaf0,#efe0c2 78%,#d8c39c);box-shadow:inset 0 0 0 1px #b79f7466}
+.core{position:absolute;inset:3%;background:#dcc8a3}
+.face u{width:66%;height:66%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0b0805,#37291c)}
+.op .face{background:radial-gradient(circle at 50% 45%,#cf2f4b,#a81b36 78%,#7d1026);box-shadow:inset 0 0 0 1px #5a071966}
+.op .core{background:#8c142b}
+.op .face u{background:radial-gradient(circle at 50% 35%,#d9cdb5,#fff8e8)}
+.lose .face{filter:brightness(.62)}
+.wait .hop{animation:bob 1.1s calc(var(--i)*-.27s) infinite alternate ease-in-out}
+@keyframes bob{to{transform:translateZ(22px)}}
+.won .hop{animation:jump .55s calc(var(--i)*.07s) 2 cubic-bezier(.3,0,.6,1)}
+@keyframes jump{50%{transform:translateZ(95px) rotateZ(50deg)}}
+.foot{display:grid;gap:8px;text-align:center}
+#st{font-weight:900;font-size:18px;line-height:24px;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#go{min-height:54px;font-size:20px;width:100%}
+.bit{position:fixed;left:50%;top:45%;width:12px;height:12px;border-radius:3px;pointer-events:none}
+dialog{border:2px solid var(--line);border-radius:20px;background:#0b3338;color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#041a1dc4}
+dialog form{display:grid;gap:14px}
+dialog h2{font-size:26px}
+dialog ul{padding-left:20px;display:grid;gap:6px}
+#rc{font-weight:900;font-size:40px;letter-spacing:.14em;color:var(--acc);text-align:center}
+.tb{max-height:38dvh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-weight:800;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.w{font-weight:900;color:var(--acc)}
+@media(max-width:400px){.pl{gap:8px;padding:4px 10px;grid-template-columns:14px minmax(0,1fr) auto 56px}.tot{font-size:32px}.pts{gap:3px}.pts u{width:11px;height:11px}.bar button{padding:0 9px}}
+@media(max-height:520px) and (orientation:landscape){#game{grid-template:auto auto 1fr auto/minmax(0,1fr) minmax(250px,40%);gap:6px 14px}.fit{grid-area:1/1/5/2}.bar{grid-area:1/2}#pOp{grid-area:2/2}#pMe{grid-area:3/2;align-self:start}.foot{grid-area:4/2}#st{white-space:normal;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.wait .hop,.won .hop,.tot.in,.pts u.new{animation:none}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <div class="sheet">
+    <div class="hd"><h1>Zər</h1><button id="rul">Qaydalar</button></div>
+    <div class="grp"><h2>Neçə zərlə?</h2><div id="cnt" role="group" aria-label="Zərlərin sayı"></div></div>
+    <button class="pri" id="goBot">Botla oyna</button>
+    <div class="grp">
+      <h2>Dostla onlayn</h2>
+      <button id="mk">Otaq yarat</button>
+      <form class="row" id="jf"><input id="code" maxlength="5" autocomplete="off" placeholder="Otaq kodu" aria-label="Otaq kodu"><button>Qoşul</button></form>
+      <p class="err" id="err" role="alert" hidden></p>
+    </div>
+  </div>
+</main>
+<main id="game" hidden>
+  <div class="bar"><button id="back">Menyu</button><span id="rd"></span><button id="snd"></button></div>
+  <div class="pl" id="pOp"><i></i><b></b><span class="pts"></span><span class="tot"></span></div>
+  <div class="fit" id="fit"><div id="stage" aria-hidden="true"><div id="plane"><div id="tray"></div><svg id="star" viewBox="-50 -50 100 100"><path d="M-34-34H34V34H-34zM0-48L48 0 0 48-48 0z"/><circle r="22"/></svg></div></div></div>
+  <div class="pl" id="pMe"><i></i><b></b><span class="pts"></span><span class="tot"></span></div>
+  <div class="foot"><p id="st" role="status"></p><button class="pri" id="go">Zər at</button></div>
+</main>
+<dialog id="dRul"><form method="dialog"><h2>Qaydalar</h2><ul>
+  <li>Oyundan əvvəl zərlərin sayını seçin: 1, 2 və ya 4.</li>
+  <li>Hər atışda iki oyunçu da eyni sayda zər atır.</li>
+  <li>Zərlərin cəmi çox olan atışı qazanır və 1 xal alır.</li>
+  <li>Cəmlər bərabərdirsə, xal verilmir və zərlər yenidən atılır.</li>
+  <li>5 xala ilk çatan oyunu udur.</li>
+  <li>Onlayn oyunda atış üçün 20 saniyə var, vaxt bitəndə zərlər özü atılır.</li>
+</ul><button class="pri">Aydındır</button></form></dialog>
+<dialog id="dRoom"><form method="dialog"><h2>Dostunuzu gözləyirik</h2><p id="rn"></p><p>Yuxarıdakı “Dosta dəvət et” ilə çağırın, linki göndərin və ya bu kodu deyin. Səhifəniz açıq qalmalıdır.</p><div id="rc"></div><div class="row"><button type="button" id="cpC">Kodu kopyala</button><button type="button" id="cpL">Linki kopyala</button></div><button type="button" id="rX">Otağı bağla</button></form></dialog>
+<dialog id="dEnd"><form method="dialog"><h2 id="eT"></h2><p id="eP"></p><div class="tb"><table id="eR"></table></div><button type="button" class="pri" id="again">Yenidən oyna</button><button type="button" id="eM">Menyu</button></form></dialog>
+<dialog id="dAsk"><form method="dialog"><h2>Oyundan çıxırsınız?</h2><p>Oyun yarımçıqdır, çıxsanız məğlubiyyət yazılacaq.</p><div class="row"><button class="pri">Oyuna qayıt</button><button type="button" id="qY">Çıx</button></div></form></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const NEED = 5, TURN = 20, AWAY = 60, PFX = 'tntgames-zer-', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches, ROLL = 2000;
+const rid = n => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => A[x % A.length]).join(''); };
+const die = () => { const r = new Uint8Array(1); do crypto.getRandomValues(r); while (r[0] >= 252); return r[0] % 6 + 1; };
+let cnt = [1, 2, 4].includes(+LS('zer-cnt')) ? +LS('zer-cnt') : 2, sound = LS('zer-sound') === '0' ? 0 : 1;
+/* S — oyunun vəziyyəti. Onlayn oyunda onu otaq sahibi aparır, qonağa göndərir.
+   phase: roll (hər iki oyunçu atır) → end (atışın qalibi bəllidir) → roll … → over */
+let mode = null, S = null, my = 0, tm = null, dl = 0, away = 0, note = '', sent = 0, seen = null, settle = [0, 0];
+const myName = () => (LS('zer-name') || 'Oyunçu').slice(0, 24);
+const fresh = names => ({ mid: rid(10), n: cnt, round: 1, score: [0, 0], hist: [], phase: 'roll', r: [0, 0], dice: [[], []], sd: [0, 0], res: null, names, again: [0, 0], mv: 0 });
+const total = p => S.dice[p].reduce((a, b) => a + b, 0);
+
+/* ---------- oyunun gedişi (bot rejimi və otaq sahibi) ---------- */
+function act(p) {
+  if (!S || S.phase !== 'roll' || S.r[p] || away) return false;
+  S.dice[p] = Array.from({ length: S.n }, die); S.sd[p] = Math.floor(Math.random() * 1e6); S.r[p] = 1; S.mv++;
+  if (S.r[1 - p]) {
+    const a = total(0), b = total(1); S.res = a === b ? -1 : a > b ? 0 : 1;
+    if (S.res >= 0) S.score[S.res]++;
+    S.hist.push([a, b, S.res]); S.phase = Math.max(...S.score) >= NEED ? 'over' : 'end';
+  }
+  arm(); sync(); return true;
+}
+/* Cari mərhələyə uyğun taymeri qurur (əlaqə bərpa olunanda da çağırılır) */
+function arm() {
+  clearTimeout(tm); dl = 0; if (away) return;
+  const s = S, later = (f, ms) => { tm = setTimeout(() => { if (S === s && !away) f(); }, ms); };
+  if (S.phase === 'end') later(() => { Object.assign(S, { phase: 'roll', r: [0, 0], res: null, round: S.round + 1 }); S.mv++; arm(); sync(); }, ROLL + 2300);
+  else if (S.phase === 'roll') {
+    if (mode === 'online') { dl = Date.now() + TURN * 1000; later(() => { act(0); act(1); }, TURN * 1000 + 400); }
+    else if (S.r[0]) later(() => act(1), 900);
+  }
+}
+const final = () => S.score[0] > S.score[1] ? 0 : 1;
+function sync() { if (mode === 'online' && isHost) tell(); render(); }
+function report(r) {
+  const k = 'zer-r-' + S.mid; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, 1); } catch (e) {}
+  /* Şans bərabərdir, ona görə bot həmişə orta səviyyə sayılır */
+  window.TNT && TNT.report('zer', { result: r, mode, level: 1 });
+}
+
+/* ---------- səs ---------- */
+let ac = null;
+function tone(at, f, vol, len = .09, type = 'triangle', k = .45) {
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * k, t + len);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+  } catch (e) {}
+}
+
+/* ---------- zərlər: hərəkət, sıçrayış və diyirlənmə ---------- */
+const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const FACE = { 1: '', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+const SHOW = { 1: '', 6: 'rotateY(180deg)', 3: 'rotateY(-90deg)', 4: 'rotateY(90deg)', 2: 'rotateX(-90deg)', 5: 'rotateX(90deg)' };
+const SIZE = { 1: 118, 2: 100, 4: 70 }, GAP = { 1: 0, 2: 170, 4: 104 };
+const HOPS = [[0, .2, 70], [.2, .4, 62], [.4, .56, 26], [.56, .67, 8]];
+let sides = [[], []];   // 0 — aşağı (siz), 1 — yuxarı (rəqib)
+function build(n) {
+  $('plane').querySelectorAll('.die,.sh').forEach(e => e.remove()); const s = SIZE[n];
+  sides = [0, 1].map(k => Array.from({ length: n }, (_, i) => {
+    const sh = document.createElement('div'), d = document.createElement('div'), fz = f => `${FACE[f]} translateZ(${s / 2}px)`;
+    sh.className = 'sh'; d.className = 'die' + (k ? ' op' : ''); [sh, d].forEach(e => { e.style.setProperty('--s', s + 'px'); e.style.setProperty('--i', i); });
+    d.innerHTML = `<div class="hop"><div class="cube">${[1, 2, 3, 4, 5, 6].map(f => `<div class="core" style="transform:${FACE[f]} translateZ(${s / 2 - 2.5}px)"></div><div class="face" style="transform:${fz(f)}">${PIPS[f].map(c => `<u style="grid-area:${Math.floor(c / 3) + 1}/${c % 3 + 1}"></u>`).join('')}</div>`).join('')}</div></div>`;
+    $('plane').append(sh, d); const o = { d, sh, cube: d.querySelector('.cube'), x: 0, y: 0, z: 0 }; o.cube.style.transform = SHOW[(i * 2 + k * 3) % 6 + 1]; return o;
+  }));
+}
+const D = Math.PI / 180;
+const tf = (x, y, z, ax, ay, th, ps) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotate3d(${ax.toFixed(4)},${ay.toFixed(4)},0,${th.toFixed(3)}rad) rotateZ(${ps.toFixed(3)}rad)`;
+const shT = (x, y, h) => ({ transform: `translate(${(x + h * .12).toFixed(1)}px,${(y + h * .2).toFixed(1)}px) scale(${(1.04 + h / 420).toFixed(3)})`, opacity: Math.max(.12, .62 - h / 260).toFixed(2) });
+const hand = (k, i, n) => [(i - (n - 1) / 2) * (SIZE[n] + 16), k ? -258 : 292, 74 + SIZE[n] / 2];
+/* İki vəziyyət arasında hərəkəti kadr-kadr qurur; g(t) → [x, y, hündürlük, ax, ay, bucaq, fırlanma] */
+function play(o, ms, g) {
+  const s = parseFloat(o.d.style.getPropertyValue('--s')), A = [], B = [], N = ms > 1000 ? 90 : 24;
+  for (let i = 0; i <= N; i++) {
+    const [x, y, h, ax, ay, th, ps] = g(i / N), c = Math.cos(ps), q = Math.sin(ps);
+    /* Əyilmiş kubun ən aşağı küncü masaya dəyməlidir */
+    const z = h + s / 2 * (Math.abs(Math.cos(th)) + Math.abs(Math.sin(th)) * (Math.abs(ay * c - ax * q) + Math.abs(ay * q + ax * c)));
+    A.push({ transform: tf(x, y, z, ax, ay, th, ps) }); B.push(shT(x, y, h));
+    if (i === N) { o.d.style.transform = A[N].transform; Object.assign(o.sh.style, B[N]); o.x = x; o.y = y; o.z = h; o.ps = ps; }
+  }
+  [o.d, o.sh].forEach(e => e.getAnimations().forEach(a => a.cancel()));
+  if (ms && !CALM) { o.d.animate(A, { duration: ms, easing: 'linear' }); o.sh.animate(B, { duration: ms, easing: 'linear' }); }
+}
+function toHand(k, now) {
+  const n = sides[k].length;
+  sides[k].forEach((o, i) => {
+    const [x, y, z] = hand(k, i, n), h = z - SIZE[n] / 2, x0 = o.x, y0 = o.y, z0 = o.z, p0 = o.ps || 0; o.d.classList.remove('won', 'lose'); o.d.classList.add('wait');
+    play(o, now ? 0 : 520, t => { const e = t * t * (3 - 2 * t); return [x0 + (x - x0) * e, y0 + (y - y0) * e, z0 + (h - z0) * e + Math.sin(t * Math.PI) * 60, 1, 0, now ? 0 : (1 - e) * (k ? -1 : 1) * Math.PI * 2, p0 * (1 - e)]; });
+  });
+}
+function toss(k, vals, seed, now) {
+  const n = vals.length, dir = k ? -1 : 1; let q = seed + 1; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647; rnd(); rnd();
+  sides[k].forEach((o, i) => {
+    const v = vals[i], cx = (i - (n - 1) / 2) * SIZE[n] * .5, cy = k ? -264 : 300, jx = n === 4 ? 12 : 44;
+    const x = (i - (n - 1) / 2) * GAP[n] + (rnd() - .5) * jx, y = dir * (118 + (rnd() - .5) * (n === 4 ? 44 : 34));
+    const L = Math.hypot(x - cx, y - cy), ax = -(y - cy) / L, ay = (x - cx) / L, turns = 3 + Math.floor(rnd() * 2), f = rnd() * 6, hx = o.x, hh = o.z;
+    let ps = Math.atan2(y - cy, x - cx) + (rnd() - .5) * .5; ps -= Math.round(ps / (Math.PI / 2)) * Math.PI / 2;
+    const sway = (rnd() - .5) * 60, lag = rnd() * .05;
+    o.cube.style.transform = SHOW[v]; o.d.classList.remove('wait', 'won', 'lose');
+    play(o, now ? 0 : ROLL, t => {
+      if (now) return [x, y, 0, ax, ay, 0, ps];
+      if (t < .2) { const w = t / .2, e = Math.min(1, w * 2), a = Math.sin(w * 26 + f); return [hx + (cx - hx) * e + a * 9 * e, cy + Math.cos(w * 31 + f) * 13 * e, hh + (70 - hh) * e + Math.abs(a) * 16, ax, ay, -turns * 2 * Math.PI - (1 - w) * 5, ps]; }
+      const u = Math.min(1, (t - .2) / (.8 - lag)), e = 1 - Math.pow(1 - u, 2.3), b = HOPS.find(b => u < b[1]);
+      let h = 0; if (b) { const w = (u - b[0]) / (b[1] - b[0]); h = b[0] ? 4 * b[2] * w * (1 - w) : b[2] * (1 - w * w) + 60 * w * (1 - w); }
+      return [cx + (x - cx) * e + Math.sin(u * Math.PI) * sway * (1 - u), cy + (y - cy) * e, h, ax, ay, -turns * 2 * Math.PI * (1 - e), ps];
+    });
+  });
+  if (now) return;
+  const T = ROLL / 1000; for (let i = 0; i < 5; i++) tone(i * .075, 900 + Math.random() * 500, .07, .05);
+  HOPS.forEach((b, j) => { for (let i = 0; i < Math.min(n, 3); i++) { const at = T * (.2 + .8 * b[1]) + i * .035; tone(at, 520 + Math.random() * 300, .2 / (j + 1), .08); tone(at, 1900 + Math.random() * 300, .05 / (j + 1), .35, 'sine', .98); } });
+}
+const fit = () => { const r = $('fit').getBoundingClientRect(); $('stage').style.transform = `scale(${Math.min(r.width / 640, r.height / 700)})`; };
+new ResizeObserver(fit).observe($('fit'));
+function party() {
+  if (CALM) return;
+  for (let i = 0; i < 60; i++) {
+    const e = document.createElement('i'), a = Math.random() * 6.283, r = 120 + Math.random() * 320; e.className = 'bit'; e.style.background = ['#ffb648', '#f8efdc', '#e39b6c', '#b01f3a'][i % 4]; document.body.append(e);
+    e.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 90}px) rotate(${r * 2}deg)`, opacity: 1, offset: .5, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * r * 1.2}px,${Math.sin(a) * r + 330}px) rotate(${r * 4}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => e.remove();
+  }
+}
+
+/* ---------- görünüş ---------- */
+let shownRes = '';
+function render() {
+  if (!S) return;
+  $('menu').hidden = true; $('game').hidden = false;
+  const now = Date.now(), first = !seen || seen.mid !== S.mid;
+  if (first) { fit(); build(S.n); settle = [0, 0]; shownRes = ''; }
+  [0, 1].forEach(k => {
+    const p = k ? 1 - my : my, sig = S.round * 2 + S.r[p], old = first ? null : seen.sig[p];
+    if (sig === old) return;
+    if (S.r[p]) { toss(k, S.dice[p], S.sd[p], first); settle[p] = first ? 0 : now + (CALM ? 300 : ROLL); if (!first) setTimeout(render, settle[p] - now + 20); }
+    else { toHand(k, first); settle[p] = 0; }
+  });
+  seen = { mid: S.mid, sig: [0, 1].map(p => S.round * 2 + S.r[p]) };
+  const still = p => S.r[p] && now >= settle[p], done = S.res !== null && still(0) && still(1), rk = S.mid + S.round, reveal = done && shownRes !== rk;
+  if (reveal) {
+    shownRes = rk;
+    [0, 1].forEach(k => { const p = k ? 1 - my : my; if (S.res >= 0) sides[k].forEach(o => o.d.classList.add(S.res === p ? 'won' : 'lose')); });
+    if (S.phase === 'over' && S.res === my) { party(); [523, 659, 784, 1047].forEach((f, i) => tone(i * .11, f, .16, .3, 'triangle', 1)); }
+    else if (S.res === my) [659, 880].forEach((f, i) => tone(i * .1, f, .13, .2, 'triangle', 1));
+    else if (S.res >= 0) tone(0, 300, .12, .25, 'triangle', .7);
+  }
+  [['pMe', my], ['pOp', 1 - my]].forEach(([id, p]) => {
+    const e = $(id), sc = S.score[p] - (S.res === p && !done && S.forfeit === undefined ? 1 : 0), t = e.querySelector('.tot'), txt = still(p) ? String(total(p)) : '';
+    e.classList.toggle('win', done && S.res === p); e.querySelector('b').textContent = S.names[p] + (mode === 'online' && p === my ? ' (siz)' : '');
+    const h = Array.from({ length: NEED }, (_, i) => `<u class="${i < sc ? 'f' : ''}${done && S.res === p && i === sc - 1 ? ' new' : ''}"></u>`).join(''), ps = e.querySelector('.pts');
+    if (ps.dataset.h !== h) { ps.dataset.h = h; ps.innerHTML = h; ps.setAttribute('role', 'img'); ps.setAttribute('aria-label', `${sc} xal`); }
+    if (t.textContent !== txt) { t.textContent = txt; t.classList.toggle('in', !!txt); }
+  });
+  const op = S.names[1 - my], can = S.phase === 'roll' && !S.r[my] && !away && sent !== rk;
+  $('go').disabled = !can; $('go').textContent = S.n === 1 ? 'Zəri at' : 'Zərləri at';
+  $('st').textContent = away ? (isHost ? 'Rəqibin əlaqəsi kəsildi, gözləyirik…' : 'Əlaqə bərpa olunur…')
+    : S.forfeit !== undefined ? 'Oyun bitdi'
+    : done ? (S.res < 0 ? `Bərabər: ${total(my)} – ${total(1 - my)}. Yenidən atılır` : S.res === my ? `Atışı qazandınız: ${total(my)} – ${total(1 - my)}` : `Atışı uduzdunuz: ${total(my)} – ${total(1 - my)}`)
+    : can ? (still(1 - my) ? `${op} ${total(1 - my)} topladı. Sizin növbəniz` : 'Zər atın, cəmi çox olan qazanır')
+    : S.r[my] && !still(my) ? 'Zərlər yuvarlanır…'
+    : S.r[my] ? `${total(my)} topladınız. ${op} atır…` : 'Göndərilir…';
+  tick(); ending(Math.max(0, ...settle.map(x => x - now)));
+}
+function tick() {
+  if (!S) return; const at = away || (S.phase === 'roll' && dl);
+  $('rd').textContent = `Atış ${S.round}` + (at ? ` · ${Math.max(0, Math.ceil((at - Date.now()) / 1000))} san` : '');
+}
+setInterval(() => { tick(); netTick(); }, 500);
+let endFor = null, endT = null;
+function ending(wait) {
+  if (S.phase !== 'over') { if ($('dEnd').open) $('dEnd').close(); clearTimeout(endT); endFor = null; return; }
+  const f = S.forfeit !== undefined ? S.forfeit : final();
+  if (endFor !== S.mid) {
+    endFor = S.mid; if ($('dAsk').open) $('dAsk').close(); const s = S;
+    clearTimeout(endT); endT = setTimeout(() => { if (S && S.mid === s.mid && S.phase === 'over') { report(f === my ? 'win' : 'loss'); if (!$('dEnd').open) $('dEnd').showModal(); } }, S.forfeit !== undefined ? 0 : wait + 2000);
+    const tb = $('eR'), row = (tag, c, w) => { const r = tb.insertRow(); c.forEach((x, i) => { const e = document.createElement(tag); e.textContent = x; if (i && i - 1 === w) e.className = 'w'; r.append(e); }); };
+    tb.innerHTML = ''; tb.hidden = !S.hist.length; row('th', ['Atış', S.names[my], S.names[1 - my]], -1);
+    S.hist.forEach((h, i) => row('td', [i + 1, h[my], h[1 - my]], h[2] < 0 ? -1 : h[2] === my ? 0 : 1));
+  }
+  $('eT').textContent = f === my ? 'Qalib gəldiniz!' : 'Məğlub oldunuz';
+  $('eP').textContent = note || `Hesab: ${S.score[my]}:${S.score[1 - my]}` + (mode === 'online' && S.again[1 - my] ? '. Rəqib yenidən oynamaq istəyir.' : '');
+  $('again').hidden = mode === 'online' && !!note;
+  $('again').disabled = mode === 'online' && !!S.again[my];
+  $('again').textContent = $('again').disabled ? 'Rəqib gözlənilir…' : 'Yenidən oyna';
+}
+/* Son atış oynanılandan sonra nəticə pəncərəsini gözləmədən çıxanda da nəticə yazılmalıdır */
+const flush = () => { if (S && S.phase === 'over') report((S.forfeit !== undefined ? S.forfeit : final()) === my ? 'win' : 'loss'); };
+function toMenu(msg) {
+  clearTimeout(tm); clearTimeout(endT); closeNet(); mode = null; S = null; away = 0; note = ''; endFor = null; dl = 0; sent = 0; seen = null; settle = [0, 0];
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('game').hidden = true; $('menu').hidden = false; err(msg);
+}
+const err = m => { $('err').textContent = m || ''; $('err').hidden = !m; };
+
+/* ---------- onlayn (PeerJS / WebRTC) ---------- */
+let peer = null, conn = null, isHost = false, code = '', heard = 0, joinT = null, gone = false, lastTry = 0, guestKey = null, peerP = null;
+const key = (() => { try { let k = sessionStorage.getItem('zer-key'); if (!k) sessionStorage.setItem('zer-key', k = rid(12)); return k; } catch (e) { return rid(12); } })();
+function loadPeer() {
+  if (window.Peer) return Promise.resolve(true);
+  return peerP = peerP || new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(!!window.Peer); s.onerror = () => { peerP = null; res(false); }; document.head.append(s); });
+}
+function closeNet() { const p = peer; peer = null; conn = null; isHost = false; guestKey = null; clearTimeout(joinT); if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, 400); }
+const send = (m, c = conn) => { try { if (c && c.open) c.send(m); } catch (e) {} };
+const tell = () => send({ t: 'st', S, left: dl ? dl - Date.now() : 0 });
+const busy = b => { $('mk').disabled = b; $('jf').querySelector('button').disabled = b; };
+function keep(p) { p.on('disconnected', () => setTimeout(() => { try { if (p === peer && !p.destroyed) p.reconnect(); } catch (e) {} }, 2000)); }
+
+async function createRoom() {
+  err(); busy(true); const ok = await loadPeer(); busy(false);
+  if (!ok) return err('Onlayn hissə yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.');
+  closeNet(); code = rid(5); isHost = true; const p = peer = new Peer(PFX + code.toLowerCase());
+  let ready = false; busy(true);
+  p.on('open', () => { if (p !== peer || ready) return; ready = true; busy(false); $('rc').textContent = code; $('rn').textContent = `Oyun ${cnt} zərlə oynanılacaq.`; $('dRoom').showModal(); window.TNT && TNT.room('?otaq=' + code); });
+  p.on('connection', c => { if (p === peer) hostWire(c); });
+  p.on('error', e => { if (p !== peer || ready) return; busy(false); closeNet(); e.type === 'unavailable-id' ? createRoom() : err('Otaq yaradılmadı. İnterneti yoxlayıb yenidən cəhd edin.'); });
+  keep(p);
+}
+function hostWire(c) {
+  c.on('data', m => {
+    if (!peer || !isHost || !m) return;
+    if (m.t === 'hi') {
+      if (guestKey && guestKey !== m.key) { send({ t: 'full' }, c); return; }
+      if (note) { send({ t: 'full' }, c); return; }
+      const old = conn; conn = c; heard = Date.now(); if (old && old !== c) try { old.close(); } catch (e) {}
+      if (!guestKey) {
+        guestKey = String(m.key); mode = 'online'; my = 0; $('dRoom').close();
+        S = fresh([myName(), String(m.name || 'Rəqib').slice(0, 24)]); arm();
+      } else if (away) { away = 0; arm(); }
+      sync(); return;
+    }
+    if (c !== conn) return; heard = Date.now();
+    if (m.t === 'mv') { if (m.id !== S.mid + S.round || !act(1)) tell(); }
+    else if (m.t === 'again') again(1);
+    else if (m.t === 'bye') oppLeft();
+  });
+  c.on('close', () => { if (c === conn) lost(); });
+}
+async function joinRoom(cd) {
+  cd = cd.trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(cd)) return err('Otaq kodu 5 simvoldur.');
+  err(); busy(true); const ok = await loadPeer();
+  if (!ok) { busy(false); return err('Onlayn hissə yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.'); }
+  closeNet(); code = cd; const p = peer = new Peer(); let first = true;
+  const fail = m => { if (p === peer && !S) { busy(false); toMenu(m); } };
+  p.on('open', () => { if (p === peer && first) { first = false; dial(); } });
+  p.on('error', e => { if (p !== peer) return; if (e.type === 'peer-unavailable') { gone = true; fail('Bu kodla otaq tapılmadı. Dostunuzun səhifəsi açıq olmalıdır.'); } else fail('Qoşulmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); });
+  keep(p); joinT = setTimeout(() => fail('Otaq cavab vermir. Yenidən cəhd edin.'), 20000);
+}
+function dial() {
+  if (!peer || peer.destroyed || peer.disconnected) return;
+  lastTry = Date.now(); const c = peer.connect(PFX + code.toLowerCase(), { reliable: true }); if (!c) return;
+  c.on('open', () => send({ t: 'hi', key, name: myName() }, c));
+  c.on('data', m => {
+    if (!peer || isHost || !m) return;
+    if (m.t === 'full') { if (!S || away) { busy(false); toMenu('Bu otaq artıq doludur.'); } return; }
+    conn = c; heard = Date.now();
+    if (m.t === 'st') { clearTimeout(joinT); busy(false); mode = 'online'; my = 1; away = 0; gone = false; S = m.S; sent = 0; dl = m.left > 0 ? Date.now() + m.left : 0; render(); }
+    else if (m.t === 'bye') oppLeft();
+  });
+  c.on('close', () => { if (c === conn) lost(); });
+}
+function lost() {
+  conn = null; if (!S || away || note) return;
+  if (S.phase === 'over') { note = 'Rəqib otaqdan çıxdı.'; render(); return; }
+  clearTimeout(tm); dl = 0; away = Date.now() + AWAY * 1000; gone = false; render();
+}
+function oppLeft() { if (!S || note) return; note = 'Rəqib otaqdan çıxdı.'; away = 0; clearTimeout(tm); if (S.phase !== 'over') { S.phase = 'over'; S.forfeit = my; } render(); }
+let pingT = 0;
+function netTick() {
+  if (mode !== 'online' || note) return; const now = Date.now();
+  if (conn) { if (now - pingT > 4000) { pingT = now; send({ t: 'ping' }); } if (now - heard > 20000) { const c = conn; lost(); try { c.close(); } catch (e) {} } return; }
+  if (!away) return;
+  if (!isHost && now - lastTry > 4000) dial();
+  if (now > away) {
+    /* Qələbə yalnız öz əlaqəmiz yerində olanda yazılır */
+    if (peer && !peer.disconnected && navigator.onLine && (isHost || gone)) oppLeft(); else toMenu('Əlaqə bərpa olunmadı. Bu oyunun nəticəsi yazılmadı.');
+  }
+}
+function again(p) {
+  if (mode === 'bot') { S = fresh(S.names); arm(); return render(); }
+  if (S.phase !== 'over' || note) return;
+  if (!isHost) { S.again[1] = 1; send({ t: 'again' }); return render(); }
+  S.again[p] = 1; if (S.again[0] && S.again[1]) { S = fresh(S.names); arm(); } sync();
+}
+
+/* ---------- idarəetmə ---------- */
+function roll() {
+  if (!S || S.phase !== 'roll' || S.r[my] || away) return;
+  if (mode === 'online' && !isHost) { sent = S.mid + S.round; send({ t: 'mv', id: sent }); render(); } else act(my);
+}
+$('go').onclick = roll;
+const mini = (n, on) => { const P = { 1: [[36, 36, 5]], 2: [[2, 36, 6], [78, 36, 3]], 4: [[2, 2, 4], [78, 2, 1], [2, 76, 2], [78, 76, 5]] }[n]; return `<svg viewBox="0 0 146 ${n === 4 ? 144 : 140}" aria-hidden="true">${P.map(([x, y, v]) => `<g transform="translate(${x} ${y})"><rect width="66" height="66" rx="13" fill="#f8efdc"/>${PIPS[v].map(c => `<circle cx="${15 + c % 3 * 18}" cy="${15 + Math.floor(c / 3) * 18}" r="6.500" fill="#1d140c"/>`).join('')}</g>`).join('')}</svg>`; };
+$('cnt').innerHTML = [1, 2, 4].map(n => `<button data-v="${n}">${mini(n)}<span>${n} zər</span></button>`).join('');
+const showCnt = () => [...$('cnt').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === cnt)); showCnt();
+$('cnt').onclick = e => { const b = e.target.closest('button'); if (b) { cnt = +b.dataset.v; LS('zer-cnt', cnt); showCnt(); } };
+const sndT = () => { $('snd').textContent = sound ? 'Səs: var' : 'Səs: yox'; }; sndT();
+$('snd').onclick = () => { sound = 1 - sound; LS('zer-sound', sound); sndT(); };
+$('rul').onclick = () => $('dRul').showModal();
+$('goBot').onclick = () => { closeNet(); err(); mode = 'bot'; my = 0; S = fresh([myName(), 'Bot']); arm(); render(); $('go').focus({ preventScroll: true }); };
+$('mk').onclick = createRoom;
+$('jf').onsubmit = e => { e.preventDefault(); joinRoom($('code').value); };
+$('rX').onclick = () => toMenu(); $('dRoom').oncancel = e => e.preventDefault(); $('dEnd').oncancel = e => e.preventDefault();
+const copy = (b, t) => { const o = b.dataset.o = b.dataset.o || b.textContent; navigator.clipboard.writeText(t).then(() => b.textContent = 'Kopyalandı', () => b.textContent = 'Kopyalanmadı').then(() => setTimeout(() => b.textContent = o, 1500)); };
+$('cpC').onclick = e => copy(e.target, code); $('cpL').onclick = e => copy(e.target, location.origin + location.pathname + '?otaq=' + code);
+$('again').onclick = () => again(my);
+const quit = () => { flush(); send({ t: 'bye' }); toMenu(); };
+$('eM').onclick = quit;
+$('back').onclick = () => S && S.phase !== 'over' && S.mv ? $('dAsk').showModal() : quit();
+$('qY').onclick = () => { if (S && S.phase !== 'over') report('loss'); quit(); };
+</script>
+<script src="../tnt.js"></script>
+<script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
+</body>
+</html>
