@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rəqəm Yolu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Cib oyuncağı: qum rəngli plastik çərçivə, içində metal lövhə, tünd qırmızı rəqəmlər; fon — soluq zeytun kağız */
+:root{color-scheme:light;--bg:#d9d8c0;--sand:#d9ae6c;--edge:#a87a3c;--tile:#ecc98f;--lip:#b98a4b;--red:#8e1b16;--ink:#3d2609;--mut:#69532f;--paper:#f8f5e6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;background:var(--bg)}
+button,input{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:var(--ink);min-height:46px;border-radius:12px;border:2px solid var(--edge);background:#fffdf4;padding:0 16px}
+button{cursor:pointer;touch-action:manipulation}
+button:hover{background:#f7e9cb}
+button.pri{background:var(--red);border-color:var(--red);color:#fff6e0}
+button.pri:hover{background:#6f120e}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+h1,h2,p{margin:0}
+.num{font-family:Archivo,"Arial Black",sans-serif;font-style:italic;font-weight:800;font-stretch:125%}
+
+#menu{min-height:100%;display:grid;place-items:center;padding:20px 14px}
+.sheet{width:100%;max-width:440px;background:var(--paper);border-radius:22px;box-shadow:0 16px 36px #5a45203d;overflow:hidden}
+.ttl{background:var(--sand);padding:16px;border-bottom:5px solid var(--edge)}
+.ttl div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#77695a;border-radius:10px;padding:5px}
+.ttl span{height:58px;display:grid;place-items:center;font-size:30px;font-weight:900;line-height:1;color:var(--red);background:var(--tile);border-radius:8px;box-shadow:inset 0 -4px 0 var(--lip),inset 0 2px 0 #ffe9c2}
+.in{padding:20px;display:grid;gap:20px}
+.grp{display:grid;gap:10px}
+.grp+.grp{border-top:2px solid #e2dabd;padding-top:18px}
+.grp h2{font-size:18px;font-weight:900}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#e6dfc3;border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:6px 4px;font-size:19px}
+.seg small{display:block;font-size:13px;color:var(--mut)}
+.seg button:hover{background:#fff8}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red);box-shadow:0 1px 4px #3d260940}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#code{text-transform:uppercase;letter-spacing:.12em;width:100%}
+#code::placeholder{text-transform:none;letter-spacing:0;color:var(--mut);opacity:1}
+.err{color:#a3150f;font-weight:800}
+
+#game{height:100%;min-height:430px;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);justify-items:center;padding:10px 12px 12px;gap:8px;overflow:hidden}
+#info{width:100%;max-width:560px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0;text-align:center}
+.stats dt{font-size:13px;color:var(--mut)}
+.stats dd{margin:0;font-size:25px;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums}
+.race{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px}
+.race .pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
+.pl b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{color:var(--mut);font-size:14px}
+.pl i{font-style:normal;font-weight:900;font-size:20px;min-width:1.2em;text-align:right}
+#mini{grid-area:1/2/3/3;width:76px;height:76px;display:grid;gap:1px;background:#77695a;border:4px solid var(--sand);border-radius:8px}
+#mini span{background:var(--tile);display:grid;place-items:center;font-size:12px;line-height:1;color:var(--red);border-radius:2px}
+#mini span.z{visibility:hidden}
+#st{font-weight:900;font-size:18px;text-align:center;min-height:27px;font-variant-numeric:tabular-nums}
+#fit{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+#bd{--w:320px;--n:4;--pad:calc(var(--w)*.05);--c:calc((var(--w) - var(--pad)*2)/var(--n));width:var(--w);background:linear-gradient(160deg,#e6c081,var(--sand) 45%,#cd9f5b);border-radius:calc(var(--w)*.06);padding:0 var(--pad) var(--pad);box-shadow:inset 0 2px 0 #f7dfb0,inset 0 calc(var(--w)*-.018) 0 var(--edge),0 calc(var(--w)*.03) calc(var(--w)*.06) #5a452059;user-select:none;-webkit-user-select:none}
+#lbl{height:calc(var(--w)*.13);display:flex;align-items:center;justify-content:space-between;color:var(--red);font-weight:900;font-size:calc(var(--w)*.047);line-height:1}
+#pit{position:relative;height:calc(var(--c)*var(--n));border-radius:calc(var(--c)*.12);background:linear-gradient(135deg,#7d7063,#94897b 40%,#6d6156);box-shadow:0 0 0 calc(var(--w)*.008) #6b4b1f;touch-action:none}
+#pit button{position:absolute;left:0;top:0;width:var(--c);height:var(--c);min-height:0;padding:0;border:0;background:none;transform:translate(calc(var(--c)*var(--x) + var(--dx,0px)),calc(var(--c)*var(--y) + var(--dy,0px)));transition:transform .11s cubic-bezier(.3,.7,.4,1);-webkit-tap-highlight-color:transparent;touch-action:none}
+#pit button.drag{transition:none}
+#pit span{position:absolute;inset:1.6%;display:grid;place-items:center;border-radius:calc(var(--c)*.13);background:linear-gradient(170deg,#f3d5a2,var(--tile) 55%,#e0b877);box-shadow:inset 0 calc(var(--c)*.025) 0 #ffeccb,inset 0 calc(var(--c)*-.055) 0 var(--lip);color:var(--red);font-size:calc(var(--c)*.44);line-height:1;padding-bottom:4%}
+#pit span::after{content:"";position:absolute;inset:9% 9% 13%;border-radius:calc(var(--c)*.09);border:1.5px solid #b98a4b80}
+#pit button:focus-visible{outline:0;z-index:1}#pit button:focus-visible span{outline:3px solid #1f5fa8;outline-offset:-3px}
+#pit.off button{cursor:default}
+#pit.won span{animation:hop .5s calc(var(--k)*45ms) ease-in-out}
+@keyframes hop{40%{transform:translateY(-16%)}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bar button{font-size:15px;padding:0 13px;min-height:44px}
+dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:22px;width:min(430px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto}
+dialog::backdrop{background:#3d260999}
+dialog form{display:grid;gap:14px}
+dialog h2{font-size:24px;font-weight:900;line-height:1.15}
+dialog h3{font-size:17px;font-weight:900;margin:4px 0 0}
+dialog ul,dialog ol{margin:0;padding-left:22px;display:grid;gap:7px}
+#rc{font-size:40px;font-weight:900;letter-spacing:.14em;color:var(--red);text-align:center}
+@media(max-width:380px){.bar{gap:6px}.bar button{padding:0 9px;font-size:14px}}
+@media(max-height:560px) and (orientation:landscape){#game{min-height:240px;grid-template:auto auto 1fr/minmax(200px,280px) minmax(0,1fr);column-gap:16px;align-items:start}#fit{grid-area:1/2/4/3}.bar{align-self:end}}
+@media(prefers-reduced-motion:reduce){#pit button{transition:none}#pit.won span{animation:none}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <div class="sheet">
+    <h1 class="ttl" aria-label="Rəqəm Yolu"><div aria-hidden="true"><span>R</span><span>Ə</span><span>Q</span><span>Ə</span><span>M</span><span>Y</span><span>O</span><span>L</span><span>U</span></div></h1>
+    <div class="in">
+      <div class="grp">
+        <p>Daşları boş xanaya sürüşdürün və rəqəmləri 1-dən başlayaraq sıraya düzün.</p>
+        <h2 id="nh">Lövhə</h2>
+        <div class="seg" id="sz" role="group" aria-labelledby="nh"><button data-v="3">3×3<small>Asan</small></button><button data-v="4">4×4<small>Orta</small></button><button data-v="5">5×5<small>Çətin</small></button></div>
+      </div>
+      <div class="grp">
+        <h2>Tək oyun</h2>
+        <button class="pri" id="cont" hidden></button>
+        <button class="pri" id="solo">Yeni oyun</button>
+      </div>
+      <div class="grp">
+        <h2>Dostla yarış</h2>
+        <p>İkinizə eyni düzülüş verilir, birinci yığan qazanır.</p>
+        <button class="pri" id="mk">Onlayn otaq yarat</button>
+        <form class="row" id="jf"><input id="code" maxlength="5" autocomplete="off" placeholder="Otaq kodu" aria-label="Otaq kodu"><button>Qoşul</button></form>
+        <p class="err" id="err" role="alert" hidden></p>
+      </div>
+    </div>
+  </div>
+</main>
+<main id="game" hidden>
+  <div id="info">
+    <dl class="stats" id="sSolo"><div><dt>Vaxt</dt><dd id="tT"></dd></div><div><dt>Gediş</dt><dd id="tM"></dd></div><div><dt>Rekord</dt><dd id="tB"></dd></div></dl>
+    <div class="race" id="sRace"><div class="pl" id="pMe"><b></b><span></span><i></i></div><div class="pl" id="pOp"><b></b><span></span><i></i></div><div id="mini" class="num" role="img" aria-label="Rəqibin lövhəsi"></div></div>
+  </div>
+  <p id="st" role="status"></p>
+  <div id="fit"><div id="bd"><div id="lbl" aria-hidden="true"><span>Rəqəm Yolu</span><span id="lb2"></span></div><div id="pit" role="group" aria-label="Lövhə"></div></div></div>
+  <div class="bar"><button id="back">Menyu</button><button id="new">Yeni oyun</button><button id="hlp">Qaydalar</button><button id="snd"></button></div>
+</main>
+<dialog id="dRoom"><form method="dialog"><h2>Dostunuzu gözləyirik</h2><p>Yuxarıdakı “Dosta dəvət et” ilə çağırın, linki göndərin və ya bu kodu deyin. Səhifəniz açıq qalmalıdır.</p><div id="rc"></div><div class="row"><button type="button" id="cpC">Kodu kopyala</button><button type="button" id="cpL">Linki kopyala</button></div><button type="button" id="rX">Otağı bağla</button></form></dialog>
+<dialog id="dEnd"><form method="dialog"><h2 id="eT"></h2><p id="eP"></p><button type="button" class="pri" id="again"></button><button type="button" id="eM">Menyu</button></form></dialog>
+<dialog id="dAsk"><form method="dialog"><h2 id="aT"></h2><p id="aP"></p><div class="row"><button class="pri">Oyuna qayıt</button><button type="button" id="qY"></button></div></form></dialog>
+<dialog id="dHlp"><form method="dialog"><h2>Qaydalar</h2><ul>
+  <li>Lövhədə bir xana boşdur. Yalnız boş xana ilə eyni sətirdə və ya sütunda olan daş tərpənir.</li>
+  <li>Daşa toxunun və ya onu barmaqla sürüşdürün. Uzaqdakı daşı itələsəniz, aradakılar da onunla birlikdə gedir və bu, bir gediş sayılır.</li>
+  <li>Klaviaturada ox düymələri qonşu daşı ox istiqamətində boş xanaya sürüşdürür.</li>
+  <li>Rəqəmlər soldan sağa, yuxarıdan aşağı sıralananda və boş xana sağ aşağı küncdə qalanda tapmaca həll olunur.</li>
+  <li>Hər düzülüşün həlli var. Tək oyunda vaxt ilk gedişlə başlayır.</li>
+</ul><h3>Yığmaq texnikası (4×4 üzərində)</h3><ol>
+  <li>Əvvəl üst sətri yığın: 1 və 2 rahat yerləşir.</li>
+  <li>Sətrin son iki daşı üçün 4-ü 3-ün yerinə, 3-ü onun düz altına qoyun, boş xananı küncə gətirin. Sonra 4-ü sağa, 3-ü yuxarı sürüşdürün.</li>
+  <li>İkinci sətri də eyni üsulla yığın və hazır sətirlərə toxunmayın.</li>
+  <li>Son iki sətri sütun-sütun yığın: 13-ü 9-un yerinə, 9-u onun sağına qoyun, boş xananı küncə gətirin. Sonra 13-ü aşağı, 9-u sola sürüşdürün.</li>
+  <li>Axırda qalan üç daşı düz sıraya gələnə qədər dairə boyu fırladın.</li>
+</ol><button class="pri">Bağla</button></form></dialog>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const AWAY = 60, COUNT = 3000, PFX = 'tntgames-reqem-';
+const rid = n => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => A[x % A.length]).join(''); };
+let size = +LS('reqem-size'); if (![3, 4, 5].includes(size)) size = 4;
+let sound = LS('reqem-sound') !== '0';
+/* S — oyunun vəziyyəti. b[p], mv[p] — p oyunçusunun lövhəsi və gedişləri (tək oyunda yalnız 0).
+   Onlayn yarışda hər iki lövhəni otaq sahibi yoxlayır, qalibi də o müəyyən edir. mode: solo | online */
+let mode = null, S = null, my = 0, tm = null, goAt = 0, t0 = 0, away = 0, note = '';
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const myName = () => (LS('reqem-name') || 'Oyunçu').slice(0, 24);
+const fresh = (n, names, score) => { const b = YOL.shuffle(n); return { mid: rid(10), n, b: names.map(() => b.slice()), mv: names.map(() => 0), phase: 'play', el: 0, win: null, names, score: score || [0, 0], again: [0, 0] }; };
+const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtX = ms => fmt(ms) + ',' + Math.floor(ms / 100) % 10;
+
+/* ---------- vaxt ---------- */
+const elapsed = () => S.el + (t0 ? performance.now() - t0 : 0);
+const run = () => { if (!t0) t0 = performance.now(); };
+const halt = () => { if (t0) { S.el += performance.now() - t0; t0 = 0; } };
+document.addEventListener('visibilitychange', () => { if (mode !== 'solo' || !S || S.phase !== 'play') return; if (document.hidden) { halt(); persist(); } else if (S.mv[0]) run(); });
+addEventListener('pagehide', () => persist());
+
+/* ---------- oyunun gedişi ---------- */
+const canMove = () => S && S.phase === 'play' && !away && !note && !YOL.solved(S.b[my]);
+function step(p, i) {
+  const b = YOL.slide(S.b[p], S.n, i); if (!b) return false;
+  S.b[p] = b; S.mv[p]++; return true;
+}
+function move(i) {
+  if (!canMove()) return false;
+  const k = S.mv[my], cnt = (YOL.line(S.b[my], S.n, i) || []).length; if (!step(my, i)) return false;
+  click(cnt); run();
+  const done = YOL.solved(S.b[my]);
+  if (mode === 'solo') { if (done) finish(0); else persist(); }
+  else if (isHost) { send({ t: 'op', i, k }); if (done) finish(0); }
+  else send({ t: 'mv', i, k });
+  render(); return true;
+}
+function finish(p) { halt(); S.phase = 'over'; S.win = p; if (mode === 'online') { S.score[p]++; tell(); } }
+function countdown(ms) {                                // yarış hər ikisi üçün eyni anda başlayır
+  clearTimeout(tm); halt(); S.phase = 'count'; goAt = Date.now() + ms;
+  tm = setTimeout(() => { if (S && S.phase === 'count' && !away) { S.phase = 'play'; run(); tone(660, .12, .16); render(); } }, ms);
+}
+function persist() { if (mode !== 'solo' || !S || S.phase !== 'play') return; LS('reqem-save', JSON.stringify({ n: S.n, b: S.b[0], mv: S.mv[0], el: Math.round(elapsed()), mid: S.mid })); }
+function saved() {
+  try { const s = JSON.parse(LS('reqem-save')); if (s && [3, 4, 5].includes(s.n) && Array.isArray(s.b) && s.b.length === s.n * s.n && YOL.goal(s.n).every(v => s.b.includes(v)) && YOL.solvable(s.b, s.n) && !YOL.solved(s.b) && s.mv > 0) return s; } catch (e) {}
+  return null;
+}
+function report(result, n, mid, m) {
+  const k = 'reqem-r-' + mid; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, 1); } catch (e) {}
+  window.TNT && TNT.report('reqem', { result, mode: m === 'online' ? 'online' : 'bot', level: m === 'online' ? 1 : n - 3 });
+}
+
+/* ---------- səs: plastik daşın metal üzərində taqqıltısı ---------- */
+let AC = null;
+function tone(f, vol, len, at = 0) {
+  if (!sound || !AC || AC.state !== 'running') return;
+  const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len + .01);
+}
+const click = n => { for (let k = 0; k < n; k++) tone(760 - k * 45 + Math.random() * 60, .2, .05, k * .016); };
+const audio = () => { try { AC = AC || new (window.AudioContext || webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} };
+addEventListener('pointerdown', audio); addEventListener('keydown', audio);
+
+/* ---------- görünüş ---------- */
+let tiles = [], drawn = '';
+const fit = () => { const r = $('fit').getBoundingClientRect(); if (r.width) $('bd').style.setProperty('--w', Math.max(170, Math.floor(Math.min(r.width - 4, (r.height - 14) / 1.08, 560))) + 'px'); };
+new ResizeObserver(fit).observe($('fit'));
+function build() {
+  drawn = S.mid; $('pit').textContent = ''; tiles = []; drag = null;
+  $('bd').style.setProperty('--n', S.n); $('lb2').textContent = S.n + '×' + S.n;
+  for (let v = 1; v < S.n * S.n; v++) { const b = document.createElement('button'), s = document.createElement('span'); b.dataset.v = v; b.style.setProperty('--k', v); s.className = 'num'; s.textContent = v; b.append(s); $('pit').append(b); tiles[v] = b; }
+}
+function render() {
+  if (!S) return;
+  if ($('game').hidden) { $('menu').hidden = true; $('game').hidden = false; scrollTo(0, 0); }
+  if (drawn !== S.mid) build();
+  ending();
+  const b = S.b[my], n = S.n;
+  b.forEach((v, i) => { if (v) { const e = tiles[v]; e.style.setProperty('--x', i % n); e.style.setProperty('--y', i / n | 0); e.setAttribute('aria-label', `${v}, sətir ${(i / n | 0) + 1}, sütun ${i % n + 1}`); } });
+  $('pit').classList.toggle('off', !canMove()); $('pit').classList.toggle('won', S.phase === 'over' && S.win === my);
+  const on = mode === 'online'; $('sSolo').hidden = on; $('sRace').hidden = !on; $('new').hidden = on;
+  if (on) {
+    [['pMe', my], ['pOp', 1 - my]].forEach(([id, p]) => { const [x, y, z] = $(id).children; x.textContent = S.names[p] + (p === my ? ' (siz)' : ''); y.textContent = `${YOL.placed(S.b[p])}/${n * n - 1} yerində`; z.textContent = S.score[p]; });
+    const o = S.b[1 - my], m = $('mini');
+    if (m.children.length !== o.length) { m.textContent = ''; o.forEach(() => m.append(document.createElement('span'))); m.style.gridTemplateColumns = `repeat(${n},1fr)`; [...m.children].forEach(c => c.style.fontSize = n === 5 ? '8px' : n === 4 ? '10px' : '14px'); }
+    o.forEach((v, i) => { const c = m.children[i]; c.textContent = v || ''; c.className = v ? '' : 'z'; });
+  } else {
+    $('tM').textContent = S.mv[0]; const r = best(n); $('tB').textContent = r ? fmt(r) : '–';
+  }
+  tick();
+}
+const best = n => +LS('reqem-best-' + n) || 0;
+function tick() {
+  if (!S) return;
+  const t = fmt(elapsed()); if (mode === 'solo') $('tT').textContent = t;
+  $('st').textContent = away ? `${isHost ? 'Rəqibin əlaqəsi kəsildi, gözləyirik' : 'Əlaqə bərpa olunur'}: ${Math.max(0, Math.ceil((away - Date.now()) / 1000))} san`
+    : S.phase === 'count' ? 'Hazırlaşın: ' + Math.max(1, Math.ceil((goAt - Date.now()) / 1000))
+    : S.phase === 'over' ? (S.win === my ? 'Hamısı yerindədir!' : 'Rəqib birinci yığdı')
+    : mode === 'online' ? (YOL.solved(S.b[my]) ? 'Nəticə yoxlanılır…' : t) : S.mv[0] ? '' : 'Vaxt ilk gedişlə başlayır';
+}
+setInterval(() => { tick(); netTick(); }, 200);
+let endFor = '', endT = null, rec = '';
+function ending() {
+  if (S.phase !== 'over') { if ($('dEnd').open) $('dEnd').close(); clearTimeout(endT); endFor = ''; return; }
+  const won = S.win === my, on = mode === 'online';
+  if (endFor !== S.mid) {
+    endFor = S.mid; rec = '';
+    if (!on) { const o = best(S.n), t = Math.round(S.el); LS('reqem-save', null); if (!o || t < o) { LS('reqem-best-' + S.n, t); if (o) rec = ' Yeni rekord!'; } }
+    report(won ? 'win' : 'loss', S.n, S.mid, mode);
+    if (won) [523, 659, 784, 1047].forEach((f, i) => tone(f, .14, .22, .12 + i * .11));
+    ['dAsk', 'dHlp'].forEach(d => { if ($(d).open) $(d).close(); });
+    clearTimeout(endT); endT = setTimeout(() => { if (S && S.phase === 'over' && !$('dEnd').open) $('dEnd').showModal(); }, note ? 0 : won && !calm.matches ? 1500 : 900);
+  }
+  $('eT').textContent = !on ? 'Yığdınız!' : won ? 'Qalib gəldiniz!' : 'Rəqib qabaqladı';
+  $('eP').textContent = note || (on ? `Vaxt ${fmtX(S.el)}. Hesab ${S.score[my]}:${S.score[1 - my]}.` + (S.again[1 - my] ? ' Rəqib yenidən yarışmaq istəyir.' : '') : `${S.n}×${S.n} lövhə, ${fmtX(S.el)}, ${S.mv[0]} gediş.${rec}`);
+  $('again').hidden = on && !!note; $('again').disabled = on && !!S.again[my];
+  $('again').textContent = $('again').disabled ? 'Rəqib gözlənilir…' : on ? 'Yenidən yarış' : 'Yeni oyun';
+}
+function menuState() { const s = saved(); $('cont').hidden = !s; if (s) $('cont').textContent = `Davam et: ${s.n}×${s.n}, ${fmt(s.el)}`; $('solo').classList.toggle('pri', !s); }
+function toMenu(msg) {
+  persist(); clearTimeout(tm); clearTimeout(endT); closeNet(); mode = null; S = null; t0 = 0; away = 0; note = ''; endFor = ''; drag = null;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('game').hidden = true; $('menu').hidden = false; err(msg); menuState();
+}
+const err = m => { $('err').textContent = m || ''; $('err').hidden = !m; };
+
+/* ---------- daşı toxunmaqla və ya sürüşdürməklə tərpətmək ---------- */
+let drag = null;
+$('pit').onpointerdown = e => {
+  if (e.button) return; const t = e.target.closest('button'); if (!t) return;
+  if (drag) drop(true);                                 // iki barmaqla sürətli oyun: əvvəlki toxunuş itməsin
+  if (!canMove()) return;
+  const b = S.b[my], i = b.indexOf(+t.dataset.v), L = YOL.line(b, S.n, i); if (!L) return;
+  const g = b.indexOf(0), d = L[0] - g, ax = Math.abs(d) === 1 && (L[0] / S.n | 0) === (g / S.n | 0) ? 'x' : 'y';
+  drag = { id: e.pointerId, i, ax, sg: d > 0 ? -1 : 1, x: e.clientX, y: e.clientY, at: performance.now(), d: 0, far: 0, max: t.offsetWidth, els: L.map(k => tiles[b[k]]), mid: S.mid };
+  try { $('pit').setPointerCapture(e.pointerId); } catch (x) {}
+};
+$('pit').onpointermove = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const raw = (drag.ax === 'x' ? e.clientX - drag.x : e.clientY - drag.y) * drag.sg;
+  drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x, e.clientY - drag.y)); if (drag.far < 7) return;
+  drag.d = Math.max(0, Math.min(drag.max, raw));
+  drag.els.forEach(t => { t.classList.add('drag'); t.style.setProperty(drag.ax === 'x' ? '--dx' : '--dy', drag.d * drag.sg + 'px'); });
+};
+function drop(ok) {
+  const g = drag; drag = null; if (!g) return;
+  void $('pit').offsetWidth;                            // daş buraxılan yerdən davam etsin
+  g.els.forEach(t => { t.classList.remove('drag'); t.style.removeProperty('--dx'); t.style.removeProperty('--dy'); });
+  if (!ok || !S || S.mid !== g.mid) return;
+  const quick = performance.now() - g.at < 250 && g.d > 8;
+  if (g.far < 7 || g.d > g.max * .4 || quick) move(g.i);
+}
+$('pit').onpointerup = e => { if (drag && e.pointerId === drag.id) drop(true); };
+$('pit').onpointercancel = e => { if (drag && e.pointerId === drag.id) drop(false); };
+$('pit').onclick = e => { const t = e.target.closest('button'); if (t && e.detail === 0 && S) move(S.b[my].indexOf(+t.dataset.v)); };   // Enter / boşluq
+addEventListener('keydown', e => {
+  if (!S || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return;
+  e.preventDefault(); if (drag) drop(false);
+  const g = S.b[my].indexOf(0), x = g % S.n + d[0], y = (g / S.n | 0) + d[1];
+  if (x >= 0 && y >= 0 && x < S.n && y < S.n) move(y * S.n + x);
+});
+
+/* ---------- onlayn yarış (PeerJS / WebRTC) ---------- */
+let peer = null, conn = null, isHost = false, code = '', heard = 0, joinT = null, gone = false, lastTry = 0, guestKey = null, peerP = null;
+const key = (() => { try { let k = sessionStorage.getItem('reqem-key'); if (!k) sessionStorage.setItem('reqem-key', k = rid(12)); return k; } catch (e) { return rid(12); } })();
+function loadPeer() {
+  if (window.Peer) return Promise.resolve(true);
+  return peerP = peerP || new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(!!window.Peer); s.onerror = () => { peerP = null; res(false); }; document.head.append(s); });
+}
+function closeNet() { const p = peer; peer = null; conn = null; isHost = false; guestKey = null; clearTimeout(joinT); if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, 400); }
+const send = (m, c = conn) => { try { if (c && c.open) c.send(m); } catch (e) {} };
+const tell = () => send({ t: 'st', S: Object.assign({}, S, { el: elapsed() }), left: S.phase === 'count' ? Math.max(0, goAt - Date.now()) : 0 });
+const busy = b => { $('mk').disabled = b; $('jf').querySelector('button').disabled = b; };
+function keep(p) { p.on('disconnected', () => setTimeout(() => { try { if (p === peer && !p.destroyed) p.reconnect(); } catch (e) {} }, 2000)); }
+
+async function createRoom() {
+  err(); busy(true); const ok = await loadPeer(); busy(false);
+  if (!ok) return err('Onlayn hissə yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.');
+  closeNet(); code = rid(5); isHost = true; const p = peer = new Peer(PFX + code.toLowerCase());
+  let ready = false; busy(true);
+  p.on('open', () => { if (p !== peer || ready) return; ready = true; busy(false); $('rc').textContent = code; $('dRoom').showModal(); window.TNT && TNT.room('?otaq=' + code); });
+  p.on('connection', c => { if (p === peer) hostWire(c); });
+  p.on('error', e => { if (p !== peer || ready) return; busy(false); closeNet(); e.type === 'unavailable-id' ? createRoom() : err('Otaq yaradılmadı. İnterneti yoxlayıb yenidən cəhd edin.'); });
+  keep(p);
+}
+function hostWire(c) {
+  c.on('data', m => {
+    if (!peer || !isHost || !m) return;
+    if (m.t === 'hi') {
+      if ((guestKey && guestKey !== m.key) || note) { send({ t: 'full' }, c); return; }
+      const old = conn; conn = c; heard = Date.now(); if (old && old !== c) try { old.close(); } catch (e) {}
+      if (!guestKey) { guestKey = String(m.key); mode = 'online'; my = 0; $('dRoom').close(); S = fresh(size, [myName(), String(m.name || 'Rəqib').slice(0, 24)]); countdown(COUNT); }
+      else if (away) { away = 0; if (S.phase !== 'over') countdown(COUNT); }
+      tell(); render(); return;
+    }
+    if (c !== conn) return; heard = Date.now();
+    if (m.t === 'mv') {
+      if (S.phase === 'over') return;
+      if (S.phase === 'play' && !away && m.k === S.mv[1] && step(1, m.i)) { if (YOL.solved(S.b[1])) finish(1); render(); } else tell();
+    }
+    else if (m.t === 'again') again(1);
+    else if (m.t === 'bye') oppLeft();
+  });
+  c.on('close', () => { if (c === conn) lost(); });
+}
+async function joinRoom(cd) {
+  cd = cd.trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(cd)) return err('Otaq kodu 5 simvoldur.');
+  err(); busy(true); const ok = await loadPeer();
+  if (!ok) { busy(false); return err('Onlayn hissə yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.'); }
+  closeNet(); code = cd; const p = peer = new Peer(); let first = true;
+  const fail = m => { if (p === peer && !S) { busy(false); toMenu(m); } };
+  p.on('open', () => { if (p === peer && first) { first = false; dial(); } });
+  p.on('error', e => { if (p !== peer) return; if (e.type === 'peer-unavailable') { gone = true; fail('Bu kodla otaq tapılmadı. Dostunuzun səhifəsi açıq olmalıdır.'); } else fail('Qoşulmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); });
+  keep(p); joinT = setTimeout(() => fail('Otaq cavab vermir. Yenidən cəhd edin.'), 20000);
+}
+function dial() {
+  if (!peer || peer.destroyed || peer.disconnected) return;
+  lastTry = Date.now(); const c = peer.connect(PFX + code.toLowerCase(), { reliable: true }); if (!c) return;
+  c.on('open', () => send({ t: 'hi', key, name: myName() }, c));
+  c.on('data', m => {
+    if (!peer || isHost || !m) return;
+    if (m.t === 'full') { if (!S || away) { busy(false); toMenu('Bu otaq artıq doludur.'); } return; }
+    conn = c; heard = Date.now();
+    if (m.t === 'st') {
+      clearTimeout(joinT); clearTimeout(tm); busy(false); if (drag) drop(false);
+      mode = 'online'; my = 1; away = 0; gone = false; t0 = 0; S = m.S;
+      if (S.phase === 'count') countdown(m.left); else if (S.phase === 'play') run();
+      render();
+    }
+    else if (m.t === 'op' && S) { if (m.k === S.mv[0]) { step(0, m.i); render(); } }
+    else if (m.t === 'bye') oppLeft();
+  });
+  c.on('close', () => { if (c === conn) lost(); });
+}
+function lost() {
+  conn = null; if (!S || away || note) return;
+  if (S.phase === 'over') { note = 'Rəqib otaqdan çıxdı.'; render(); return; }
+  clearTimeout(tm); halt(); if (drag) drop(false); away = Date.now() + AWAY * 1000; gone = false; render();
+}
+function oppLeft() { if (!S || note) return; note = 'Rəqib otaqdan çıxdı.'; away = 0; clearTimeout(tm); halt(); if (S.phase !== 'over') { S.phase = 'over'; S.win = my; } render(); }
+let pingT = 0;
+function netTick() {
+  if (mode !== 'online' || note) return; const now = Date.now();
+  if (conn) { if (now - pingT > 4000) { pingT = now; send({ t: 'ping' }); } if (now - heard > 20000) { const c = conn; lost(); try { c.close(); } catch (e) {} } return; }
+  if (!away) return;
+  if (!isHost && now - lastTry > 4000) dial();
+  if (now > away) {
+    /* Qələbə yalnız öz əlaqəmiz yerində olanda yazılır */
+    if (peer && !peer.disconnected && navigator.onLine && (isHost || gone)) oppLeft(); else toMenu('Əlaqə bərpa olunmadı. Bu yarışın nəticəsi yazılmadı.');
+  }
+}
+function again(p) {
+  if (mode === 'solo') return startSolo(S.n);
+  if (S.phase !== 'over' || note) return;
+  if (!isHost) { S.again[1] = 1; send({ t: 'again' }); return render(); }
+  S.again[p] = 1; if (S.again[0] && S.again[1]) { S = fresh(S.n, S.names, S.score); countdown(COUNT); } tell(); render();
+}
+
+/* ---------- idarəetmə ---------- */
+function startSolo(n, s) {
+  closeNet(); err(); clearTimeout(tm); clearTimeout(endT); t0 = 0; note = ''; away = 0; mode = 'solo'; my = 0; S = fresh(n, [myName()]);
+  if (s) { S.b = [s.b]; S.mv = [s.mv]; S.el = +s.el || 0; S.mid = s.mid || S.mid; run(); } else LS('reqem-save', null);
+  render();
+}
+let onYes = null;
+function ask(title, text, yes, f) { $('aT').textContent = title; $('aP').textContent = text; $('qY').textContent = yes; onYes = f; $('dAsk').showModal(); }
+$('qY').onclick = () => { $('dAsk').close(); onYes(); };
+/* Yarımçıq tapmacanın yerinə yenisi başlayırsa, əvvəlki məğlubiyyət sayılır */
+function newSolo(n) {
+  persist(); const s = saved(); if (!s) return startSolo(n);
+  ask('Yeni oyun?', `Yarımçıq ${s.n}×${s.n} oyununuz silinəcək və məğlubiyyət yazılacaq.`, 'Yeni oyun', () => { report('loss', s.n, s.mid, 'solo'); startSolo(n); });
+}
+const quit = () => { send({ t: 'bye' }); toMenu(); };
+const sizeShow = () => [...$('sz').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === size));
+$('sz').onclick = e => { const b = e.target.closest('button'); if (b) { size = +b.dataset.v; LS('reqem-size', size); sizeShow(); } }; sizeShow();
+$('solo').onclick = () => newSolo(size);
+$('cont').onclick = () => { const s = saved(); if (s) startSolo(s.n, s); else menuState(); };
+$('new').onclick = () => { if (S && S.phase === 'over') startSolo(S.n); else newSolo(S.n); };
+$('mk').onclick = createRoom;
+$('jf').onsubmit = e => { e.preventDefault(); joinRoom($('code').value); };
+$('rX').onclick = () => toMenu(); $('dRoom').oncancel = e => e.preventDefault(); $('dEnd').oncancel = e => e.preventDefault();
+const copy = (b, t) => { const o = b.dataset.o = b.dataset.o || b.textContent; navigator.clipboard.writeText(t).then(() => b.textContent = 'Kopyalandı', () => b.textContent = 'Kopyalanmadı').then(() => setTimeout(() => b.textContent = o, 1500)); };
+$('cpC').onclick = e => copy(e.target, code); $('cpL').onclick = e => copy(e.target, location.origin + location.pathname + '?otaq=' + code);
+$('again').onclick = () => again(my);
+$('eM').onclick = quit;
+$('back').onclick = () => { if (mode !== 'online' || S.phase === 'over') return quit(); ask('Yarışdan çıxırsınız?', 'Yarış bitməyib, çıxsanız məğlubiyyət yazılacaq.', 'Çıx', () => { if (S && S.phase !== 'over') report('loss', S.n, S.mid, 'online'); quit(); }); };
+$('hlp').onclick = () => $('dHlp').showModal();
+const sndT = () => $('snd').textContent = sound ? 'Səs: açıq' : 'Səs: bağlı'; sndT();
+$('snd').onclick = () => { sound = !sound; LS('reqem-sound', sound ? '1' : '0'); sndT(); };
+menuState();
+</script>
+<script src="../tnt.js"></script>
+<script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
+</body>
+</html>

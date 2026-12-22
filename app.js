@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, dördlük, üçbucaq zənciri, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, dördlük, üçbucaq zənciri, rəqəm yolu, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -226,6 +226,11 @@ function cover(id) {
     for (let r = 0; r < 5; r++) for (let c = -1; c < 6; c++) { const [x, y] = P(c, r); g += `<circle cx="${x}" cy="${y + 4}" r="10" fill="#08080a"/><circle cx="${x}" cy="${y}" r="8" fill="#6a6d77"/>`; }
     const band = (a, r, k) => `<rect x="-14" y="-14" width="${q * 3 + 28}" height="28" rx="14" fill="none" stroke="${k || '#f4efe4'}" stroke-width="4" transform="translate(${a}) rotate(${r})"/>`;
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#2a2b30"/>${t}${band(P(1, 1), 0)}${band(P(1, 2), 0)}${band(P(1, 3), 0)}${band(P(2, 0), 60)}${band(P(3, 0), 120)}${band(P(4, 0), 120, '#ff9240')}${g}</svg>`;
+  }
+  if (id === 'reqem') {
+    const B = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 16, 17, 18, 0, 21, 22, 23, 24, 19], q = 58;
+    const t = B.map((v, i) => { const x = i % 5 * q, y = (i / 5 | 0) * q; return v ? `<g transform="translate(${x} ${y})"><rect x="2" y="3" width="54" height="54" rx="8" fill="#b0803f"/><rect x="2" y="1" width="54" height="51" rx="8" fill="#efcd94"/><rect x="7" y="6" width="44" height="41" rx="5" fill="none" stroke="#b98a4b" stroke-opacity=".55" stroke-width="1.5"/><text x="28" y="36" font-size="${v > 9 ? 25 : 29}" text-anchor="middle" font-weight="900" font-style="italic" fill="#8e1b16" font-family="Arial Black,Arial,sans-serif">${v}</text></g>` : ''; }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#cfceb2"/><g transform="translate(92 -34) rotate(12)"><rect x="-22" y="-38" width="334" height="358" rx="30" fill="#6d5326" opacity=".35" transform="translate(8 14)"/><rect x="-22" y="-38" width="334" height="358" rx="30" fill="#a87a3c"/><rect x="-22" y="-42" width="334" height="354" rx="30" fill="#dcb374"/><rect x="-4" y="-4" width="298" height="298" rx="10" fill="#786b5e"/>${t}</g></svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -578,7 +583,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
