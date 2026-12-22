@@ -18,14 +18,15 @@
     poker:   { id: 'poker',   name: 'Poker',             cx: 3, min: 30, pl: '2 - 6', desc: 'Texas Hold\'em sakit templə: düşünməyə vaxt var. Dostlarla onlayn, 1-5 bota qarşı və ya qarışıq masada. Fişlər virtualdır.', added: 11 },
     xo:      { id: 'xo',      name: 'X/0',               cx: 1, min: 5,  pl: '2',     desc: 'Klassik 3×3 və ya 10×10 lövhədə beş ardıcıl. Dostu onlayn dəvət edin və ya 3 səviyyəli bota qarşı oynayın.', added: 12 },
     loto:    { id: 'loto',    name: 'Loto',              cx: 1, min: 8,  pl: '2 - 6', desc: 'Klassik 90 daşlıq loto: baraban fırlanır, daşlar bir-bir çıxır. Kartını hamıdan əvvəl doldur. Dostlarla onlayn və ya 1-5 bota qarşı.', added: 13 },
-    ludo:    { id: 'ludo',    name: 'Ludo',              cx: 1, min: 15, pl: '2 - 4', desc: '6 at, fişkanı çıxar, rəqibləri həyətə qaytar və hamıdan əvvəl evə çat. Dostlarla onlayn və ya 1-3 bota qarşı, klassik və sürətli növ.', added: 14 }
+    ludo:    { id: 'ludo',    name: 'Ludo',              cx: 1, min: 15, pl: '2 - 4', desc: '6 at, fişkanı çıxar, rəqibləri həyətə qaytar və hamıdan əvvəl evə çat. Dostlarla onlayn və ya 1-3 bota qarşı, klassik və sürətli növ.', added: 14 },
+    qutu:    { id: 'qutu',    name: 'Qutunu Bağla',      cx: 1, min: 8,  pl: '2',     desc: 'Shut the Box: zər at, cəmi düşən xala bərabər daşları bağla. Az xalla qalan qazanır, qutunu bağlayan ikiqat udur. Dostla onlayn və ya 3 səviyyəli bota qarşı.', added: 15 }
   };
   var RANKS = [[1, 'Yeni başlayan'], [3, 'Həvəskar'], [5, 'Təcrübəli'], [8, 'Usta'], [12, 'Qrossmeyster']];
   function levelOf(xp) { return 1 + Math.floor(Math.sqrt((xp || 0) / 40)); }
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */

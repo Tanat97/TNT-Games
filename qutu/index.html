@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qutunu Bağla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Xalçanın üstündə açıq taxta qutu: hər tərəfdə 9 daş və 2 zər */
+:root{color-scheme:light;--rug:#1b2947;--cream:#f4e8cf;--wood:#d9b27c;--wood2:#b98a52;--edge:#7d5429;--felt:#12452f;--ink:#2b1a0c;--mut:#694a2b;--red:#8d1f2e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;background:var(--rug) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none'%3E%3Cpath d='M48 6h8v8h8v8h8v8h8v8h8v20h-8v8h-8v8h-8v8h-8v8H40v-8h-8v-8h-8v-8h-8v-8H8V38h8v-8h8v-8h8v-8h8V6z' stroke='%238d1f2e' stroke-width='3'/%3E%3Cpath d='M48 28l20 20-20 20-20-20z' fill='%2326385f'/%3E%3Cpath d='M48 38l10 10-10 10-10-10z' fill='%238d1f2e'/%3E%3Cpath d='M0-10L10 0 0 10-10 0zM96-10L106 0 96 10 86 0zM0 86l10 10-10 10-10-10zM96 86l10 10-10 10-10-10z' fill='%23425a8a'/%3E%3C/svg%3E")}
+button,input{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:var(--ink);min-height:46px;border-radius:8px;border:2px solid var(--edge);background:#fff8e8;padding:0 16px}
+button{cursor:pointer;touch-action:manipulation}
+button:hover{background:#f6e3bd}
+button.pri{background:var(--red);border-color:#64121f;color:#fff}
+button.pri:hover{background:#a62a3b}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+h1,h2,p,ul{margin:0}
+h1,h2{font-family:Domine,Georgia,serif;font-weight:700;line-height:1.15}
+
+#menu{min-height:100%;display:grid;place-items:center;padding:16px}
+.sheet{width:100%;max-width:440px;background:var(--cream);border:10px solid var(--wood);outline:2px solid var(--edge);border-radius:12px;padding:18px;display:grid;gap:16px}
+.sheet h1{font-size:32px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hd button{min-height:44px;font-size:14px;padding:0 12px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-weight:800}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--edge);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:0 6px}
+.seg button+button{border-left:2px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--felt);color:#fff}
+.seg button:focus-visible{outline-offset:-5px}
+.hint{color:var(--mut);font-size:14px;margin-top:6px}
+.grp{display:grid;gap:10px;border-top:2px solid var(--wood);padding-top:14px}
+.grp h2{font-size:18px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#code{text-transform:uppercase;letter-spacing:.12em;width:100%}
+#code::placeholder{text-transform:none;letter-spacing:0;color:var(--mut);opacity:1}
+.err{color:#9c1626;font-weight:800}
+
+#game{height:100%;min-height:500px;display:flex;flex-direction:column;align-items:center;padding:8px 10px 10px;gap:8px}
+.top{width:100%;max-width:640px;display:grid;grid-template-columns:1fr auto auto 1fr;gap:8px}
+.top button{padding:0 11px;font-size:14px;min-height:44px}
+.pl{display:flex;align-items:center;gap:8px;background:var(--cream);border:2px solid var(--edge);border-radius:8px;padding:4px 10px}
+.pl.on{background:#ffd978}
+.pl.r{flex-direction:row-reverse;text-align:right}
+.pl b{flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{font:700 24px/1 Domine,Georgia,serif}
+.fit{flex:1;width:100%;min-height:0;display:grid;place-items:center;container-type:size}
+#box{width:min(100cqw,100cqh,640px);aspect-ratio:1;container-type:inline-size;filter:drop-shadow(0 10px 14px #0009)}
+.wood{height:100%;padding:2.6cqw;border-radius:2cqw;background:repeating-linear-gradient(91deg,#0000 0 9px,#8a5a2718 9px 11px,#0000 11px 23px,#fff2 23px 25px),linear-gradient(var(--wood),#cfa468);border:max(1px,.4cqw) solid var(--edge);display:grid;grid-template-rows:1fr 2.6cqw 1fr}
+.hinge{display:flex;justify-content:space-around;align-items:center}
+.hinge i{width:11cqw;height:1.8cqw;border-radius:.4cqw;background:linear-gradient(#f3d98a,#a77a25);border:1px solid #6d4c10}
+.tray{position:relative;background:radial-gradient(#1b5a3f,var(--felt));border-radius:.8cqw;box-shadow:inset 0 0 0 .5cqw #7d5429,inset 0 1.2cqw 2cqw #0008;display:flex;flex-direction:column;padding:1.4cqw;gap:1cqw;transition:box-shadow .2s}
+.tray.up{flex-direction:column-reverse}
+.tray.on{box-shadow:inset 0 0 0 .7cqw #ffd25e,inset 0 1.2cqw 2cqw #0008}
+.tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:.7cqw;height:20cqw;perspective:90cqw}
+.tile{all:unset;box-sizing:border-box;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.5,0,.3,1.25);transform-origin:50% 50%;-webkit-tap-highlight-color:transparent}
+.tile:disabled{opacity:1}
+.tile:hover{background:none}
+.tile i,.tile s{position:absolute;inset:0;border-radius:.9cqw;backface-visibility:hidden;display:grid;place-items:center}
+.tile i{font:700 6.6cqw/1 Domine,Georgia,serif;color:#1d1209;background:repeating-linear-gradient(88deg,#0000 0 7px,#a8763a22 7px 9px),linear-gradient(#f7e2bb,#e2bf88);box-shadow:inset 0 -.8cqw 0 #b98a52,inset 0 .3cqw 0 #fff6}
+.tile s{transform:rotateX(180deg);background:linear-gradient(#4b2f18,#38210f);box-shadow:inset 0 0 0 .3cqw #2a180a}
+.tile.shut{transform:rotateX(180deg)}
+.tile.can{cursor:pointer}
+.tile.can i{box-shadow:inset 0 -.8cqw 0 #b98a52,0 0 0 .45cqw #ffd25e}
+.tile.can:hover i{background:#fff0c9}
+.tile.sel{transform:translateY(-1.6cqw)}
+.tile.sel i{background:#ffc83d}
+.tile.no i{color:#1d1209a6}
+.tile:focus-visible{outline:3px solid #7cc0ff;outline-offset:1px;border-radius:.9cqw}
+.felt{flex:1;position:relative}
+.sum{position:absolute;left:1cqw;bottom:.6cqw;color:#e9f5ec;font-weight:800;font-size:max(13px,2.7cqw);line-height:1.2}
+.up .sum{bottom:auto;top:.6cqw}
+.die{--s:10cqw;position:absolute;width:var(--s);height:var(--s);top:50%;left:50%;margin:calc(var(--s)/-2);perspective:60cqw;transition:transform .95s cubic-bezier(.15,.7,.3,1),opacity .3s}
+.die.off{opacity:.4}
+.cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.15,.7,.3,1)}
+.face{position:absolute;inset:0;border-radius:1.5cqw;background:linear-gradient(135deg,#f6dcb8,#ddb283);border:1px solid #a97b4b;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1.2cqw;place-items:center}
+.face u{width:1.8cqw;height:1.8cqw;border-radius:50%;background:#1a100a}
+.foot{width:100%;max-width:640px;background:var(--cream);border:2px solid var(--edge);border-radius:8px;padding:7px 12px 9px;display:grid;gap:6px;text-align:center}
+#st{font-weight:900;font-size:17px;line-height:1.25}
+#sub{color:var(--mut);font-size:14px;line-height:1.25;min-height:18px;font-variant-numeric:tabular-nums}
+#acts{display:flex;gap:10px;justify-content:center}
+#acts button{flex:1;max-width:260px}
+dialog{border:8px solid var(--wood);outline:2px solid var(--edge);border-radius:12px;background:var(--cream);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:#0d1428b3}
+dialog form{display:grid;gap:14px}
+dialog h2{font-size:24px}
+dialog ul{padding-left:20px;display:grid;gap:6px;line-height:1.4}
+#rc{font:700 38px/1.1 Domine,Georgia,serif;letter-spacing:.14em;color:var(--red);text-align:center}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--wood)}
+th{font-weight:800;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.w{font-weight:900;background:#ffe39a}
+@media(max-width:430px){.pl{padding:3px 7px;gap:5px}.pl b{font-size:13px}.pl span{font-size:20px}.top{gap:5px}.top button{padding:0 8px;font-size:13px}.sheet{padding:14px}.sheet h1{font-size:27px}#st{min-height:43px;display:grid;place-items:center}}
+@media(max-height:520px) and (orientation:landscape){#game{min-height:280px;display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(250px,38%)}.fit{grid-row:1/3;height:100%}.top{grid-column:2;grid-template-columns:1fr 1fr}.top .pl{grid-row:1}.foot{grid-column:2;align-self:end}#st{min-height:43px;display:grid;place-items:center}}
+@media(prefers-reduced-motion:reduce){.tile,.die,.cube{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <div class="sheet">
+    <div class="hd"><h1>Qutunu Bağla</h1><button id="rul">Qaydalar</button></div>
+    <fieldset><legend>Gediş</legend><div class="seg" id="md"><button data-v="0">Ardıcıl</button><button data-v="1">Növbə ilə</button></div><p class="hint" id="mdH"></p></fieldset>
+    <div class="grp">
+      <h2>Bota qarşı</h2>
+      <div class="seg" id="lv" role="group" aria-label="Botun səviyyəsi"><button data-v="0">Asan</button><button data-v="1">Orta</button><button data-v="2">Çətin</button></div>
+      <button class="pri" id="goBot">Botla oyna</button>
+    </div>
+    <div class="grp">
+      <h2>Dostla onlayn</h2>
+      <button class="pri" id="mk">Otaq yarat</button>
+      <form class="row" id="jf"><input id="code" maxlength="5" autocomplete="off" placeholder="Otaq kodu" aria-label="Otaq kodu"><button>Qoşul</button></form>
+      <p class="err" id="err" role="alert" hidden></p>
+    </div>
+  </div>
+</main>
+<main id="game" hidden>
+  <div class="top">
+    <div class="pl" id="pMe"><b></b><span></span></div>
+    <button id="back">Menyu</button><button id="snd"></button>
+    <div class="pl r" id="pOp"><b></b><span></span></div>
+  </div>
+  <div class="fit"><div id="box"><div class="wood">
+    <div class="tray up" id="tOp"><div class="tiles"></div><div class="felt"><div class="sum"></div></div></div>
+    <div class="hinge"><i></i><i></i></div>
+    <div class="tray" id="tMe"><div class="tiles"></div><div class="felt"><div class="sum"></div></div></div>
+  </div></div></div>
+  <div class="foot"><p id="st" role="status"></p><p id="sub"></p><div id="acts"><button class="pri" id="r2">Zər at</button><button class="pri" id="r1">1 zər at</button></div></div>
+</main>
+<dialog id="dRul"><form method="dialog"><h2>Qaydalar</h2><ul>
+  <li>Hər oyunçunun 1-dən 9-a qədər 9 açıq daşı var. Məqsəd hamısını bağlamaqdır.</li>
+  <li>İki zər atın və cəmi zərlərin cəminə bərabər olan daşları bağlayın. Məsələn, 8 düşdüsə: 8, ya da 3 + 5, ya da 1 + 2 + 5.</li>
+  <li>7, 8 və 9 bağlıdırsa, bir və ya iki zər atmağı özünüz seçirsiniz.</li>
+  <li>Bağlamağa uyğun daş yoxdursa, növbəniz bitir. Açıq qalan daşların cəmi sizin xalınızdır.</li>
+  <li>Raundu az xalı olan qazanır. Bərabərlikdə raund heç kimə yazılmır.</li>
+  <li>Bütün daşları bağlayan raundu dərhal qazanır və 2 qələbə alır.</li>
+  <li>3 qələbəyə ilk çatan oyunu udur. Ən çoxu 7 raund oynanılır.</li>
+</ul><button class="pri">Aydındır</button></form></dialog>
+<dialog id="dRoom"><form method="dialog"><h2>Dostunuzu gözləyirik</h2><p>Yuxarıdakı “Dosta dəvət et” ilə çağırın, linki göndərin və ya bu kodu deyin. Səhifəniz açıq qalmalıdır.</p><div id="rc"></div><div class="row"><button type="button" id="cpC">Kodu kopyala</button><button type="button" id="cpL">Linki kopyala</button></div><button type="button" id="rX">Otağı bağla</button></form></dialog>
+<dialog id="dEnd"><form method="dialog"><h2 id="eT"></h2><p id="eP"></p><table id="eR"></table><button type="button" class="pri" id="again">Yenidən oyna</button><button type="button" id="eM">Menyu</button></form></dialog>
+<dialog id="dAsk"><form method="dialog"><h2>Oyundan çıxırsınız?</h2><p>Oyun yarımçıqdır, çıxsanız məğlubiyyət yazılacaq.</p><div class="row"><button class="pri">Oyuna qayıt</button><button type="button" id="qY">Çıx</button></div></form></dialog>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const LVL = ['Asan', 'Orta', 'Çətin'], TURN = 30, AWAY = 60, ROLL = 1000, PFX = 'tntgames-qutu-', Q = QUTU;
+const rid = n => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => A[x % A.length]).join(''); };
+const die = () => { const r = new Uint8Array(1); do crypto.getRandomValues(r); while (r[0] >= 252); return r[0] % 6 + 1; };
+const num = (k, d, max) => { const v = LS(k); return v === null ? d : Math.max(0, Math.min(max, v | 0)); };
+let alt = num('qutu-alt', 0, 1), level = num('qutu-level', 1, 2), sound = num('qutu-sound', 1, 1);
+/* S — oyunun vəziyyəti. Onlayn oyunda onu otaq sahibi aparır, qonağa göndərir.
+   phase: roll (zər atılmalıdır) → pick (daş seçilir) və ya stuck (daş yoxdur) → … → end (raund bitdi) → over */
+let mode = null, S = null, my = 0, tm = null, dl = 0, away = 0, note = '', sel = 0, seen = {}, settle = 0;
+const myName = () => (LS('qutu-name') || 'Oyunçu').slice(0, 24);
+const board = () => ({ b: [Q.FULL, Q.FULL], done: [0, 0], used: [2, 2], res: null, shut: 0, last: null });
+const fresh = names => ({ mid: rid(10), alt, turn: 0, start: 0, round: 1, score: [0, 0], hist: [], phase: 'roll', dice: [[1, 6], [3, 4]], rolls: [0, 0], mv: 0, names, again: [0, 0], ...board() });
+const total = () => { const d = S.dice[S.turn]; return S.used[S.turn] === 1 ? d[0] : d[0] + d[1]; };
+const target = p => S.done[1 - p] ? Q.SUM[S.b[1 - p]] : null;
+
+/* ---------- oyunun gedişi (bot rejimi və otaq sahibi) ---------- */
+function act(p, a) {
+  if (!S || !a || S.turn !== p || away) return false;
+  if (a.k === 'roll' && S.phase === 'roll') {
+    if (!Q.diceOptions(S.b[p]).includes(a.n)) return false;
+    S.dice[p] = [die(), a.n === 2 ? die() : S.dice[p][1]]; S.used[p] = a.n; S.rolls[p]++; S.last = null;
+    if (Q.combos(S.b[p], total()).length) S.phase = 'pick'; else { S.phase = 'stuck'; S.done[p] = 1; }
+  } else if (a.k === 'pick' && S.phase === 'pick') {
+    if (!Q.combos(S.b[p], total()).includes(a.m)) return false;
+    S.b[p] ^= a.m; S.last = { p, m: a.m };
+    if (!S.b[p]) { S.done[p] = 1; endRound(p, 1); }
+    else { S.phase = 'roll'; if (S.alt && !S.done[1 - p]) S.turn = 1 - p; }
+  } else return false;
+  S.mv++; arm(); sync(); return true;
+}
+function endRound(res, shut) {
+  S.res = res; S.shut = shut; S.phase = 'end'; if (res >= 0) S.score[res] += shut ? 2 : 1;
+  S.hist.push([Q.SUM[S.b[0]], Q.SUM[S.b[1]], res]);
+  if (Math.max(...S.score) >= Q.NEED || S.round >= Q.MAX) S.phase = 'over';
+}
+/* Cari mərhələyə uyğun taymeri qurur (əlaqə bərpa olunanda da çağırılır) */
+function arm() {
+  clearTimeout(tm); dl = 0; if (away) return;
+  const s = S, p = S.turn, later = (f, ms) => { tm = setTimeout(() => { if (S === s && !away) f(); }, ms); };
+  if (S.phase === 'stuck') later(() => {
+    if (!S.done[1 - p]) { S.turn = 1 - p; S.phase = 'roll'; }
+    else { const [a, b] = S.b.map(m => Q.SUM[m]); endRound(a === b ? -1 : a < b ? 0 : 1, 0); }
+    S.mv++; arm(); sync();
+  }, ROLL + 1900);
+  else if (S.phase === 'end') later(() => {
+    const st = 1 - S.start; Object.assign(S, board(), { start: st, turn: st, round: S.round + 1, phase: 'roll' });
+    S.mv++; arm(); sync();
+  }, 3600);
+  else if (S.phase === 'roll' || S.phase === 'pick') {
+    const go = lv => act(p, S.phase === 'roll' ? { k: 'roll', n: Q.botDice(S.b[p], lv, target(p)) } : { k: 'pick', m: Q.botPick(S.b[p], total(), lv, target(p)) });
+    if (mode === 'online') { const ms = TURN * 1000 + (S.phase === 'pick' ? ROLL : 0); dl = Date.now() + ms; later(() => go(1), ms + 500); }
+    else if (p === 1) later(() => go(level), S.phase === 'roll' ? 950 : ROLL + 850);
+  }
+}
+const final = () => S.score[0] === S.score[1] ? -1 : S.score[0] > S.score[1] ? 0 : 1;
+function sync() { if (mode === 'online' && isHost) tell(); render(); }
+function report(r) {
+  const k = 'qutu-r-' + S.mid; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, 1); } catch (e) {}
+  window.TNT && TNT.report('qutu', { result: r, mode, level: mode === 'online' ? 1 : level });
+}
+
+/* ---------- səs ---------- */
+let ac = null;
+function knock(at, f, vol) {
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .45, t + .07);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .09); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .1);
+  } catch (e) {}
+}
+
+/* ---------- görünüş ---------- */
+const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const FACE = { 1: '', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+const SHOW = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+const UI = { me: $('tMe'), op: $('tOp') };
+Object.values(UI).forEach(t => {
+  t.querySelector('.tiles').innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="tile" data-i="${i}"><i>${i + 1}</i><s></s></button>`).join('');
+  for (let d = 0; d < 2; d++) t.querySelector('.felt').insertAdjacentHTML('beforeend', `<div class="die" aria-hidden="true"><div class="cube">${[1, 2, 3, 4, 5, 6].map(v => `<div class="face" style="transform:${FACE[v]} translateZ(calc(var(--s)/2 - .5px))">${PIPS[v].map(c => `<u style="grid-area:${Math.floor(c / 3) + 1}/${c % 3 + 1}"></u>`).join('')}</div>`).join('')}</div></div>`);
+});
+function putDice(t, p, spin) {
+  const n = S.rolls[p];
+  [...t.querySelectorAll('.die')].forEach((e, i) => {
+    const h = (n * 37 + i * 53 + p * 19) % 100, [x, y] = SHOW[S.dice[p][i]], off = i === 1 && S.used[p] === 1;
+    const k = e.k = (e.k || 0) + (spin && !off ? 2 : 0);
+    e.style.transform = `translate(${(i ? 13 : -7) + h % 7}cqw,${h % 5 - 2}cqw) rotate(${h - 50}deg)`;
+    e.classList.toggle('off', off);
+    e.firstElementChild.style.transform = `translateZ(calc(var(--s)/-2)) rotateX(-16deg) rotateY(14deg) rotateX(${x + 360 * k}deg) rotateY(${y + 360 * k}deg)`;
+  });
+}
+const joined = m => Q.nums(m).join(' + ');
+function render() {
+  if (!S) return;
+  $('menu').hidden = true; $('game').hidden = false;
+  const now = Date.now(), first = seen.mid !== S.mid;
+  if (first || seen.mv !== S.mv) sel = 0;
+  [['me', my], ['op', 1 - my]].forEach(([k, p]) => {
+    const t = UI[k], rolled = !first && seen.rolls[p] !== S.rolls[p];
+    if (rolled) { settle = now + ROLL; setTimeout(render, ROLL + 20); for (let i = 0; i < 5; i++) knock(.12 + i * .13 + Math.random() * .05, 620 + Math.random() * 380, .16 - i * .02); }
+    if (first || rolled || seen.used[p] !== S.used[p]) putDice(t, p, rolled);
+    if (!first && seen.b[p] & ~S.b[p]) Q.nums(seen.b[p] & ~S.b[p]).forEach((_, i) => knock(.25 + i * .09, 260, .35));
+  });
+  seen = { mid: S.mid, mv: S.mv, rolls: [...S.rolls], used: [...S.used], b: [...S.b] };
+  const rolling = now < settle, live = S.phase === 'roll' || S.phase === 'pick', mine = live && S.turn === my && !away && !rolling;
+  const opts = mine && S.phase === 'pick' ? Q.combos(S.b[my], total()) : [];
+  [['me', my], ['op', 1 - my]].forEach(([k, p]) => {
+    const t = UI[k]; t.classList.toggle('on', (live || S.phase === 'stuck') && S.turn === p);
+    t.querySelector('.sum').textContent = 'Açıq: ' + Q.SUM[S.b[p]];
+    [...t.querySelectorAll('.tile')].forEach((e, i) => {
+      const bit = 1 << i, open = !!(S.b[p] & bit), on = k === 'me' && !!(sel & bit), can = k === 'me' && open && opts.some(m => (m & (sel | bit)) === (sel | bit));
+      e.className = 'tile' + (open ? '' : ' shut') + (on ? ' sel' : '') + (can ? ' can' : opts.length && k === 'me' && open ? ' no' : '');
+      e.disabled = !can; e.setAttribute('aria-label', `${k === 'me' ? 'Sizin' : 'Rəqibin'} ${i + 1}: ${open ? 'açıq' : 'bağlı'}`);
+      if (k === 'me') e.setAttribute('aria-pressed', on);
+    });
+    const e = $(k === 'me' ? 'pMe' : 'pOp'); e.classList.toggle('on', live && S.turn === p);
+    e.querySelector('b').textContent = S.names[p] + (mode === 'online' && p === my ? ' (siz)' : ''); e.querySelector('span').textContent = S.score[p];
+  });
+  const canRoll = mine && S.phase === 'roll', one = canRoll && Q.diceOptions(S.b[my]).length > 1;
+  $('r2').disabled = !canRoll; $('r2').textContent = one ? '2 zər at' : 'Zər at'; $('r1').hidden = !one;
+  const op = S.names[1 - my], me = S.turn === my, pts = p => Q.SUM[S.b[p]];
+  $('st').textContent = away ? (isHost ? 'Rəqibin əlaqəsi kəsildi, gözləyirik…' : 'Əlaqə bərpa olunur…')
+    : rolling ? 'Zər atılır…'
+    : S.phase === 'roll' ? (me ? 'Növbə sizdədir, zər atın' : op + ' zər atır…')
+    : S.phase === 'pick' ? (me ? (sel ? `${joined(sel)} seçildi, ${total() - Q.SUM[sel]} qalır` : `${total()} düşdü, cəmi ${total()} olan daşları seçin`) : `${op}: ${total()} düşdü`)
+    : S.phase === 'stuck' ? (me ? `${total()} düşdü, uyğun daş yoxdur. Xalınız: ${pts(my)}` : `${op}: ${total()} düşdü, uyğun daş yoxdur. Xalı: ${pts(1 - my)}`)
+    : S.forfeit !== undefined ? 'Oyun bitdi'
+    : S.res < 0 ? `Raund bərabər bitdi (${pts(0)}:${pts(1)})`
+    : S.shut ? (S.res === my ? 'Qutunu bağladınız! +2 qələbə' : op + ' qutunu bağladı: +2 qələbə')
+    : S.res === my ? `Raundu qazandınız (${pts(my)}:${pts(1 - my)})` : `Raundu uduzdunuz (${pts(my)}:${pts(1 - my)})`;
+  tick(); ending();
+}
+function tick() {
+  if (!S) return;
+  const L = S.last, left = dl && S.phase !== 'over' ? ' · ' + Math.max(0, Math.ceil((dl - Date.now()) / 1000)) + ' san' : '';
+  $('sub').textContent = away ? Math.max(0, Math.ceil((away - Date.now()) / 1000)) + ' san'
+    : `Raund ${S.round}/${Q.MAX}` + (L ? ` · ${L.p === my ? 'Bağladınız' : S.names[1 - my] + ' bağladı'}: ${joined(L.m)}` : ` · ${Q.NEED} qələbəyədək`) + left;
+}
+setInterval(() => { tick(); netTick(); }, 500);
+let endFor = null, endT = null;
+function ending() {
+  if (S.phase !== 'over') { if ($('dEnd').open) $('dEnd').close(); clearTimeout(endT); endFor = null; return; }
+  const f = S.forfeit !== undefined ? S.forfeit : final();
+  if (endFor !== S.mid) {
+    endFor = S.mid; report(f < 0 ? 'draw' : f === my ? 'win' : 'loss'); if ($('dAsk').open) $('dAsk').close();
+    clearTimeout(endT); endT = setTimeout(() => { if (S && S.phase === 'over' && !$('dEnd').open) $('dEnd').showModal(); }, S.forfeit !== undefined ? 0 : 2200);
+    const tb = $('eR'), row = (tag, c, w) => { const r = tb.insertRow(); c.forEach((x, i) => { const e = document.createElement(tag); e.textContent = x; if (i && i - 1 === w) e.className = 'w'; r.append(e); }); };
+    tb.innerHTML = ''; tb.hidden = !S.hist.length; row('th', ['Raund', S.names[my], S.names[1 - my]], -1);
+    S.hist.forEach((h, i) => row('td', [i + 1, h[my], h[1 - my]], h[2] < 0 ? -1 : h[2] === my ? 0 : 1));
+  }
+  $('eT').textContent = f < 0 ? 'Heç-heçə' : f === my ? 'Qalib gəldiniz!' : 'Məğlub oldunuz';
+  $('eP').textContent = note || `Hesab: ${S.score[my]}:${S.score[1 - my]}` + (mode === 'online' && S.again[1 - my] ? '. Rəqib yenidən oynamaq istəyir.' : '');
+  $('again').hidden = mode === 'online' && !!note;
+  $('again').disabled = mode === 'online' && !!S.again[my];
+  $('again').textContent = $('again').disabled ? 'Rəqib gözlənilir…' : 'Yenidən oyna';
+}
+function toMenu(msg) {
+  clearTimeout(tm); clearTimeout(endT); closeNet(); mode = null; S = null; away = 0; note = ''; endFor = null; dl = 0; sel = 0; seen = {}; settle = 0;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('game').hidden = true; $('menu').hidden = false; err(msg);
+}
+const err = m => { $('err').textContent = m || ''; $('err').hidden = !m; };
+
+/* ---------- onlayn (PeerJS / WebRTC) ---------- */
+let peer = null, conn = null, isHost = false, code = '', heard = 0, joinT = null, gone = false, lastTry = 0, guestKey = null, peerP = null;
+const key = (() => { try { let k = sessionStorage.getItem('qutu-key'); if (!k) sessionStorage.setItem('qutu-key', k = rid(12)); return k; } catch (e) { return rid(12); } })();
+function loadPeer() {
+  if (window.Peer) return Promise.resolve(true);
+  return peerP = peerP || new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(!!window.Peer); s.onerror = () => { peerP = null; res(false); }; document.head.append(s); });
+}
+function closeNet() { const p = peer; peer = null; conn = null; isHost = false; guestKey = null; clearTimeout(joinT); if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, 400); }
+const send = (m, c = conn) => { try { if (c && c.open) c.send(m); } catch (e) {} };
+const tell = () => send({ t: 'st', S, left: dl ? dl - Date.now() : 0 });
+const busy = b => { $('mk').disabled = b; $('jf').querySelector('button').disabled = b; };
+function keep(p) { p.on('disconnected', () => setTimeout(() => { try { if (p === peer && !p.destroyed) p.reconnect(); } catch (e) {} }, 2000)); }
+
+async function createRoom() {
+  err(); busy(true); const ok = await loadPeer(); busy(false);
+  if (!ok) return err('Onlayn hissə yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.');
+  closeNet(); code = rid(5); isHost = true; const p = peer = new Peer(PFX + code.toLowerCase());
+  let ready = false; busy(true);
+  p.on('open', () => { if (p !== peer || ready) return; ready = true; busy(false); $('rc').textContent = code; $('dRoom').showModal(); window.TNT && TNT.room('?otaq=' + code); });
+  p.on('connection', c => { if (p === peer) hostWire(c); });
+  p.on('error', e => { if (p !== peer || ready) return; busy(false); closeNet(); e.type === 'unavailable-id' ? createRoom() : err('Otaq yaradılmadı. İnterneti yoxlayıb yenidən cəhd edin.'); });
+  keep(p);
+}
+function hostWire(c) {
+  c.on('data', m => {
+    if (!peer || !isHost || !m) return;
+    if (m.t === 'hi') {
+      if (guestKey && guestKey !== m.key) { send({ t: 'full' }, c); return; }
+      if (note) { send({ t: 'full' }, c); return; }
+      const old = conn; conn = c; heard = Date.now(); if (old && old !== c) try { old.close(); } catch (e) {}
+      if (!guestKey) {
+        guestKey = String(m.key); mode = 'online'; my = 0; $('dRoom').close();
+        S = fresh([myName(), String(m.name || 'Rəqib').slice(0, 24)]); arm();
+      } else if (away) { away = 0; arm(); }
+      sync(); return;
+    }
+    if (c !== conn) return; heard = Date.now();
+    if (m.t === 'mv') { if (m.mv !== S.mv || !act(1, m.a)) tell(); }
+    else if (m.t === 'again') again(1);
+    else if (m.t === 'bye') oppLeft();
+  });
+  c.on('close', () => { if (c === conn) lost(); });
+}
+async function joinRoom(cd) {
+  cd = cd.trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(cd)) return err('Otaq kodu 5 simvoldur.');
+  err(); busy(true); const ok = await loadPeer();
+  if (!ok) { busy(false); return err('Onlayn hissə yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.'); }
+  closeNet(); code = cd; const p = peer = new Peer(); let first = true;
+  const fail = m => { if (p === peer && !S) { busy(false); toMenu(m); } };
+  p.on('open', () => { if (p === peer && first) { first = false; dial(); } });
+  p.on('error', e => { if (p !== peer) return; if (e.type === 'peer-unavailable') { gone = true; fail('Bu kodla otaq tapılmadı. Dostunuzun səhifəsi açıq olmalıdır.'); } else fail('Qoşulmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); });
+  keep(p); joinT = setTimeout(() => fail('Otaq cavab vermir. Yenidən cəhd edin.'), 20000);
+}
+function dial() {
+  if (!peer || peer.destroyed || peer.disconnected) return;
+  lastTry = Date.now(); const c = peer.connect(PFX + code.toLowerCase(), { reliable: true }); if (!c) return;
+  c.on('open', () => send({ t: 'hi', key, name: myName() }, c));
+  c.on('data', m => {
+    if (!peer || isHost || !m) return;
+    if (m.t === 'full') { if (!S || away) { busy(false); toMenu('Bu otaq artıq doludur.'); } return; }
+    conn = c; heard = Date.now();
+    if (m.t === 'st') { clearTimeout(joinT); busy(false); mode = 'online'; my = 1; away = 0; gone = false; S = m.S; dl = m.left > 0 ? Date.now() + m.left : 0; render(); }
+    else if (m.t === 'bye') oppLeft();
+  });
+  c.on('close', () => { if (c === conn) lost(); });
+}
+function lost() {
+  conn = null; if (!S || away || note) return;
+  if (S.phase === 'over') { note = 'Rəqib otaqdan çıxdı.'; render(); return; }
+  clearTimeout(tm); dl = 0; away = Date.now() + AWAY * 1000; gone = false; render();
+}
+function oppLeft() { if (!S || note) return; note = 'Rəqib otaqdan çıxdı.'; away = 0; clearTimeout(tm); if (S.phase !== 'over') { S.phase = 'over'; S.forfeit = my; } render(); }
+let pingT = 0;
+function netTick() {
+  if (mode !== 'online' || note) return; const now = Date.now();
+  if (conn) { if (now - pingT > 4000) { pingT = now; send({ t: 'ping' }); } if (now - heard > 20000) { const c = conn; lost(); try { c.close(); } catch (e) {} } return; }
+  if (!away) return;
+  if (!isHost && now - lastTry > 4000) dial();
+  if (now > away) {
+    /* Qələbə yalnız öz əlaqəmiz yerində olanda yazılır */
+    if (peer && !peer.disconnected && navigator.onLine && (isHost || gone)) oppLeft(); else toMenu('Əlaqə bərpa olunmadı. Bu oyunun nəticəsi yazılmadı.');
+  }
+}
+function again(p) {
+  if (mode === 'bot') { S = fresh(S.names); arm(); return render(); }
+  if (S.phase !== 'over' || note) return;
+  if (!isHost) { S.again[1] = 1; send({ t: 'again' }); return render(); }
+  S.again[p] = 1; if (S.again[0] && S.again[1]) { S = fresh(S.names); arm(); } sync();
+}
+
+/* ---------- idarəetmə ---------- */
+function mine(a) {
+  if (!S || S.turn !== my || away || Date.now() < settle) return;
+  if (mode === 'online' && !isHost) {
+    if (S.phase !== a.k) return;
+    send({ t: 'mv', a, mv: S.mv }); dl = 0;
+    if (a.k === 'pick') { S.b[my] ^= a.m; S.last = { p: my, m: a.m }; }
+    S.phase = 'wait'; sel = 0; render(); $('st').textContent = 'Göndərilir…';
+  } else act(my, a);
+}
+function tap(i) {
+  if (!S || S.phase !== 'pick' || S.turn !== my || away || Date.now() < settle) return;
+  const n = sel ^ 1 << i; if (!Q.combos(S.b[my], total()).some(m => (m & n) === n)) return;
+  if (Q.SUM[n] === total()) mine({ k: 'pick', m: n }); else { sel = n; knock(0, 420, .12); render(); }
+}
+UI.me.onclick = e => { const t = e.target.closest('.tile'); if (t) tap(+t.dataset.i); };
+$('r2').onclick = () => mine({ k: 'roll', n: 2 });
+$('r1').onclick = () => mine({ k: 'roll', n: 1 });
+addEventListener('keydown', e => { if (S && !document.querySelector('dialog[open]') && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) tap(e.key - 1); });
+function seg(id, get, set) { const show = () => [...$(id).children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === get())); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { set(+b.dataset.v); show(); } }; show(); }
+const mdHint = () => $('mdH').textContent = alt ? 'Oyunçular növbə ilə bir dəfə atır.' : 'Oyunçu uyğun daş tapdıqca atır, sonra rəqib oynayır.';
+seg('md', () => alt, v => { alt = v; LS('qutu-alt', v); mdHint(); }); mdHint();
+seg('lv', () => level, v => { level = v; LS('qutu-level', v); });
+const sndT = () => { $('snd').textContent = sound ? 'Səs: var' : 'Səs: yox'; }; sndT();
+$('snd').onclick = () => { sound = 1 - sound; LS('qutu-sound', sound); sndT(); };
+$('rul').onclick = () => $('dRul').showModal();
+$('goBot').onclick = () => { closeNet(); err(); mode = 'bot'; my = 0; S = fresh([myName(), 'Bot · ' + LVL[level]]); arm(); render(); };
+$('mk').onclick = createRoom;
+$('jf').onsubmit = e => { e.preventDefault(); joinRoom($('code').value); };
+$('rX').onclick = () => toMenu(); $('dRoom').oncancel = e => e.preventDefault(); $('dEnd').oncancel = e => e.preventDefault();
+const copy = (b, t) => { const o = b.dataset.o = b.dataset.o || b.textContent; navigator.clipboard.writeText(t).then(() => b.textContent = 'Kopyalandı', () => b.textContent = 'Kopyalanmadı').then(() => setTimeout(() => b.textContent = o, 1500)); };
+$('cpC').onclick = e => copy(e.target, code); $('cpL').onclick = e => copy(e.target, location.origin + location.pathname + '?otaq=' + code);
+$('again').onclick = () => again(my);
+const quit = () => { send({ t: 'bye' }); toMenu(); };
+$('eM').onclick = quit;
+$('back').onclick = () => S && S.phase !== 'over' && S.mv ? $('dAsk').showModal() : quit();
+$('qY').onclick = () => { if (S && S.phase !== 'over') report('loss'); quit(); };
+</script>
+<script src="../tnt.js"></script>
+<script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
+</body>
+</html>

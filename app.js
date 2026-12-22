@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -203,6 +203,13 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#392450"/><g transform="translate(200 128) rotate(-12) scale(1.12) translate(-180 -180)">${b}</g>
       ${pawn(92, 82, 1, .8)}${pawn(308, 78, 2, .8)}${pawn(112, 178, 0, 1.15)}
       <g transform="translate(292 172) rotate(14)"><rect x="-37" y="-33" width="78" height="78" rx="16" fill="#0005"/><rect x="-39" y="-39" width="78" height="78" rx="16" fill="#fffaf0" stroke="#cdb98f" stroke-width="3"/>${[-20, 0, 20].map(y => `<circle cx="-18" cy="${y}" r="7.500" fill="#2a1838"/><circle cx="18" cy="${y}" r="7.500" fill="#2a1838"/>`).join('')}</g></svg>`;
+  }
+  if (id === 'qutu') {
+    const w = '#e2bf88', tl = (i, y, up) => { const x = 62 + i * 31; return up ? `<rect x="${x}" y="${y}" width="28" height="62" rx="4" fill="#f4dcb0"/><rect x="${x}" y="${y + 57}" width="28" height="5" rx="2" fill="#b98a52"/><text x="${x + 14}" y="${y + 40}" font-size="27" text-anchor="middle" font-weight="700" fill="#1d1209" font-family="Domine,Georgia,serif">${i + 1}</text>` : `<rect x="${x}" y="${y}" width="28" height="62" rx="4" fill="#40270f"/>`; };
+    const P = { 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 3: [[1, -1], [0, 0], [-1, 1]] }, dc = (x, y, r, n) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-25" y="-22" width="54" height="54" rx="10" fill="#0006"/><rect x="-27" y="-27" width="54" height="54" rx="10" fill="#f3d3a6" stroke="#a97b4b" stroke-width="2"/>${P[n].map(q => `<circle cx="${q[0] * 14}" cy="${q[1] * 14}" r="5" fill="#1a100a"/>`).join('')}</g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><pattern id="${u}" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#1b2947"/><path d="M32 4L60 32 32 60 4 32z" fill="none" stroke="#8d1f2e" stroke-width="4"/><path d="M32 22l10 10-10 10-10-10z" fill="#425a8a"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <g transform="rotate(-4 200 125)"><rect x="36" y="-60" width="328" height="284" rx="12" fill="#0007" transform="translate(6 8)"/><rect x="36" y="-60" width="328" height="284" rx="12" fill="${w}" stroke="#7d5429" stroke-width="2"/><rect x="52" y="-50" width="296" height="104" rx="4" fill="#12452f"/><rect x="52" y="68" width="296" height="142" rx="4" fill="#12452f"/>${[110, 250].map(x => `<rect x="${x}" y="57" width="40" height="8" rx="2" fill="#c99a3a"/>`).join('')}
+      ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => tl(i, -14, ![1, 6, 8].includes(i)) + tl(i, 74, ![2, 4].includes(i))).join('')}${dc(165, 173, -14, 3)}${dc(238, 176, 11, 5)}</g></svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -555,7 +562,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
