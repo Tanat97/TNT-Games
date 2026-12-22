@@ -179,12 +179,11 @@ const ico = {
 
 function card(id) {
   const g = G[id], s = prof && stat(prof, id), fav = prof && (prof.favs || []).includes(id);
-  return `<article class="card">
+  const pl = String(g.pl).replace(/\s*-\s*/g, '–');
+  return `<article class="card" title="${esc(g.desc)}">
     <div class="cover" data-play="${id}">${cover(id)}${g.badge ? `<span class="gbadge">${esc(g.badge)}</span>` : ''}${s && s.played ? `<span class="lvlchip">Səviyyə ${TNT.levelOf(s.xp)}</span>` : ''}
-      <div class="glass"><h3>${esc(g.name)}</h3><div class="meta">
-        <span>${ico.bulb} Mürəkkəblik: ${g.cx}/5</span><span></span>
-        <span>${ico.clock} ${g.min} dəq</span><span>${ico.ppl} ${g.pl}</span></div></div></div>
-    <div class="body"><p>${esc(g.desc)}</p>
+      <div class="glass meta"><span title="Mürəkkəblik">${ico.bulb} ${g.cx}/5</span><span title="Təxmini müddət">${ico.clock} ${g.min} dəq</span><span title="Oyunçu sayı">${ico.ppl} ${pl}</span></div></div>
+    <div class="body"><h3 class="gname">${esc(g.name)}</h3>
       <div class="acts"><button class="btn" data-play="${id}">${esc(TXT.playBtn)} ${me ? ico.pin : ico.lock}</button>
       <button class="fav${fav ? ' on' : ''}" data-fav="${id}" aria-label="Sevimlilərə əlavə et" aria-pressed="${!!fav}">${ico.heart}</button></div></div></article>`;
 }
