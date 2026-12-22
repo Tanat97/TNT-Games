@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -191,6 +191,18 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><pattern id="${u}" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#8a1c2d"/><path d="M30 4L56 30 30 56 4 30z" fill="none" stroke="#a93343" stroke-width="3"/><path d="M30 22l8 8-8 8-8-8z" fill="#c2454f"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
       <circle cx="200" cy="72" r="88" fill="#14233f" stroke="#e0a436" stroke-width="8"/>${[[150, 104, 7], [198, 122, 33], [247, 106, 61], [172, 60, 22], [224, 62, 85], [198, 18, 11]].map(a => keg(...a)).join('')}
       <g transform="translate(47 168) rotate(-3)"><rect x="-8" y="-8" width="322" height="106" rx="8" fill="#f6ead2"/>${nums.map((r, y) => r.map((n, x) => `<rect x="${x * 34}" y="${y * 30}" width="33" height="29" fill="${n ? '#fffaf0' : '#8cbcbb'}"/>${!n ? '' : on.includes(n) ? keg(x * 34 + 16.5, y * 30 + 14, n, .56) : `<text x="${x * 34 + 16.5}" y="${y * 30 + 21}" font-size="19" text-anchor="middle" font-weight="900" fill="#21180f" font-family="Rockwell,Georgia,serif">${n}</text>`}`).join('')).join('')}</g></svg>`;
+  }
+  if (id === 'ludo') {
+    const C = ['#e5463c', '#2fa85f', '#f5b921', '#2f86dd'], D = ['#9c1f1a', '#17683a', '#a87400', '#17518f'];
+    const pawn = (x, y, k, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="33" rx="38" ry="11" fill="#0005"/><path d="M-31 26Q-31 10-13 4-5-16-12-32H12Q5-16 13 4 31 10 31 26 31 40 0 40T-31 26z" fill="${C[k]}" stroke="${D[k]}" stroke-width="4"/><circle cy="-44" r="23" fill="${C[k]}" stroke="${D[k]}" stroke-width="4"/><circle cx="-8" cy="-52" r="7" fill="#fff" opacity=".75"/></g>`;
+    const sq = (x, y, f = '#fff8e8') => `<rect x="${x * 24 + 1}" y="${y * 24 + 1}" width="22" height="22" rx="4" fill="${f}"/>`;
+    let b = '<rect x="-8" y="-8" width="376" height="376" rx="16" fill="#5d3418"/><rect width="360" height="360" rx="8" fill="#cdb98f"/>';
+    [[0, 9, 0], [0, 0, 1], [9, 0, 2], [9, 9, 3]].forEach(a => { b += `<rect x="${a[0] * 24 + 1}" y="${a[1] * 24 + 1}" width="142" height="142" rx="12" fill="${C[a[2]]}"/><rect x="${a[0] * 24 + 22}" y="${a[1] * 24 + 22}" width="100" height="100" rx="20" fill="#fff8e8"/>`; });
+    for (let i = 0; i < 15; i++) for (let j = 6; j < 9; j++) if (i < 6 || i > 8) { const m = j === 7 && i > 0 && i < 14; b += sq(i, j, m ? C[i < 6 ? 1 : 3] : undefined) + sq(j, i, m ? C[i < 6 ? 2 : 0] : undefined); }
+    b += [['144 216L216 216', 0], ['144 144L144 216', 1], ['144 144L216 144', 2], ['216 144L216 216', 3]].map(a => `<path d="M${a[0]}L180 180z" fill="${C[a[1]]}" stroke="#fff8e8" stroke-width="2"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#392450"/><g transform="translate(200 128) rotate(-12) scale(1.12) translate(-180 -180)">${b}</g>
+      ${pawn(92, 82, 1, .8)}${pawn(308, 78, 2, .8)}${pawn(112, 178, 0, 1.15)}
+      <g transform="translate(292 172) rotate(14)"><rect x="-37" y="-33" width="78" height="78" rx="16" fill="#0005"/><rect x="-39" y="-39" width="78" height="78" rx="16" fill="#fffaf0" stroke="#cdb98f" stroke-width="3"/>${[-20, 0, 20].map(y => `<circle cx="-18" cy="${y}" r="7.500" fill="#2a1838"/><circle cx="18" cy="${y}" r="7.500" fill="#2a1838"/>`).join('')}</g></svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -543,7 +555,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
