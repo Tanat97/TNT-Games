@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, loto, ludo, qutunu bağla, dördlük, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -210,6 +210,11 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><pattern id="${u}" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#1b2947"/><path d="M32 4L60 32 32 60 4 32z" fill="none" stroke="#8d1f2e" stroke-width="4"/><path d="M32 22l10 10-10 10-10-10z" fill="#425a8a"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
       <g transform="rotate(-4 200 125)"><rect x="36" y="-60" width="328" height="284" rx="12" fill="#0007" transform="translate(6 8)"/><rect x="36" y="-60" width="328" height="284" rx="12" fill="${w}" stroke="#7d5429" stroke-width="2"/><rect x="52" y="-50" width="296" height="104" rx="4" fill="#12452f"/><rect x="52" y="68" width="296" height="142" rx="4" fill="#12452f"/>${[110, 250].map(x => `<rect x="${x}" y="57" width="40" height="8" rx="2" fill="#c99a3a"/>`).join('')}
       ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => tl(i, -14, ![1, 6, 8].includes(i)) + tl(i, 74, ![2, 4].includes(i))).join('')}${dc(165, 173, -14, 3)}${dc(238, 176, 11, 5)}</g></svg>`;
+  }
+  if (id === 'dord') {
+    const G = ['.......', '...1...', '..101..', '.10010.', '0110100'], q = 46, x0 = 39, y0 = 6;   // hər rəqəm bir fişka, nöqtə boş deşikdir
+    const hole = G.map((s, r) => [...s].map((v, c) => { const x = x0 + q * (c + .5), y = y0 + q * (r + .5); return `<circle cx="${x}" cy="${y}" r="19" fill="${v === '.' ? '#a79fd0' : v === '1' ? '#f7bd22' : '#dc2436'}" stroke="#191c7c" stroke-width="3"/>` + (v === '.' ? '' : v === '1' ? `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="3" transform="rotate(45 ${x} ${y})" fill="none" stroke="#0002" stroke-width="3"/>` : `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#0002" stroke-width="3"/>`); }).join('')).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#d3c8e2"/><rect y="206" width="${W}" height="60" fill="#f6f4f8"/><rect x="29" y="-20" width="342" height="258" rx="8" fill="#2a2fb8"/>${hole}<path d="M18 236H382L370 262H30z" fill="#23289f"/><path d="M18 236H382" stroke="#5a60e6" stroke-width="3"/></svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -562,7 +567,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
