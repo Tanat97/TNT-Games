@@ -28,14 +28,11 @@ h1,h2{font-family:Domine,Georgia,serif;font-weight:700;line-height:1.15}
 .sheet h1{font-size:32px}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hd button{min-height:44px;font-size:14px;padding:0 12px}
-fieldset{border:0;margin:0;padding:0}
-legend{padding:0;margin-bottom:6px;font-weight:800}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--edge);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;padding:0 6px}
 .seg button+button{border-left:2px solid var(--edge)}
 .seg button[aria-pressed=true]{background:var(--felt);color:#fff}
 .seg button:focus-visible{outline-offset:-5px}
-.hint{color:var(--mut);font-size:14px;margin-top:6px}
 .grp{display:grid;gap:10px;border-top:2px solid var(--wood);padding-top:14px}
 .grp h2{font-size:18px}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -106,7 +103,6 @@ td.w{font-weight:900;background:#ffe39a}
 <main id="menu">
   <div class="sheet">
     <div class="hd"><h1>Qutunu Bağla</h1><button id="rul">Qaydalar</button></div>
-    <fieldset><legend>Gediş</legend><div class="seg" id="md"><button data-v="0">Ardıcıl</button><button data-v="1">Növbə ilə</button></div><p class="hint" id="mdH"></p></fieldset>
     <div class="grp">
       <h2>Bota qarşı</h2>
       <div class="seg" id="lv" role="group" aria-label="Botun səviyyəsi"><button data-v="0">Asan</button><button data-v="1">Orta</button><button data-v="2">Çətin</button></div>
@@ -136,8 +132,9 @@ td.w{font-weight:900;background:#ffe39a}
 <dialog id="dRul"><form method="dialog"><h2>Qaydalar</h2><ul>
   <li>Hər oyunçunun 1-dən 9-a qədər 9 açıq daşı var. Məqsəd hamısını bağlamaqdır.</li>
   <li>İki zər atın və cəmi zərlərin cəminə bərabər olan daşları bağlayın. Məsələn, 8 düşdüsə: 8, ya da 3 + 5, ya da 1 + 2 + 5.</li>
+  <li>Oyunçular növbə ilə oynayır: siz zər atıb daş seçirsiniz, sonra rəqib zər atıb daş seçir.</li>
   <li>7, 8 və 9 bağlıdırsa, bir və ya iki zər atmağı özünüz seçirsiniz.</li>
-  <li>Bağlamağa uyğun daş yoxdursa, növbəniz bitir. Açıq qalan daşların cəmi sizin xalınızdır.</li>
+  <li>Bağlamağa uyğun daş yoxdursa, raund sizin üçün bitir, rəqib təkbaşına davam edir. Açıq qalan daşların cəmi sizin xalınızdır.</li>
   <li>Raundu az xalı olan qazanır. Bərabərlikdə raund heç kimə yazılmır.</li>
   <li>Bütün daşları bağlayan raundu dərhal qazanır və 2 qələbə alır.</li>
   <li>3 qələbəyə ilk çatan oyunu udur. Ən çoxu 7 raund oynanılır.</li>
@@ -153,13 +150,13 @@ const LVL = ['Asan', 'Orta', 'Çətin'], TURN = 30, AWAY = 60, ROLL = 1000, PFX 
 const rid = n => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => A[x % A.length]).join(''); };
 const die = () => { const r = new Uint8Array(1); do crypto.getRandomValues(r); while (r[0] >= 252); return r[0] % 6 + 1; };
 const num = (k, d, max) => { const v = LS(k); return v === null ? d : Math.max(0, Math.min(max, v | 0)); };
-let alt = num('qutu-alt', 0, 1), level = num('qutu-level', 1, 2), sound = num('qutu-sound', 1, 1);
+let level = num('qutu-level', 1, 2), sound = num('qutu-sound', 1, 1);
 /* S — oyunun vəziyyəti. Onlayn oyunda onu otaq sahibi aparır, qonağa göndərir.
    phase: roll (zər atılmalıdır) → pick (daş seçilir) və ya stuck (daş yoxdur) → … → end (raund bitdi) → over */
 let mode = null, S = null, my = 0, tm = null, dl = 0, away = 0, note = '', sel = 0, seen = {}, settle = 0;
 const myName = () => (LS('qutu-name') || 'Oyunçu').slice(0, 24);
 const board = () => ({ b: [Q.FULL, Q.FULL], done: [0, 0], used: [2, 2], res: null, shut: 0, last: null });
-const fresh = names => ({ mid: rid(10), alt, turn: 0, start: 0, round: 1, score: [0, 0], hist: [], phase: 'roll', dice: [[1, 6], [3, 4]], rolls: [0, 0], mv: 0, names, again: [0, 0], ...board() });
+const fresh = names => ({ mid: rid(10), turn: 0, start: 0, round: 1, score: [0, 0], hist: [], phase: 'roll', dice: [[1, 6], [3, 4]], rolls: [0, 0], mv: 0, names, again: [0, 0], ...board() });
 const total = () => { const d = S.dice[S.turn]; return S.used[S.turn] === 1 ? d[0] : d[0] + d[1]; };
 const target = p => S.done[1 - p] ? Q.SUM[S.b[1 - p]] : null;
 
@@ -174,7 +171,7 @@ function act(p, a) {
     if (!Q.combos(S.b[p], total()).includes(a.m)) return false;
     S.b[p] ^= a.m; S.last = { p, m: a.m };
     if (!S.b[p]) { S.done[p] = 1; endRound(p, 1); }
-    else { S.phase = 'roll'; if (S.alt && !S.done[1 - p]) S.turn = 1 - p; }
+    else { S.phase = 'roll'; if (!S.done[1 - p]) S.turn = 1 - p; }
   } else return false;
   S.mv++; arm(); sync(); return true;
 }
@@ -422,12 +419,10 @@ $('r2').onclick = () => mine({ k: 'roll', n: 2 });
 $('r1').onclick = () => mine({ k: 'roll', n: 1 });
 addEventListener('keydown', e => { if (S && !document.querySelector('dialog[open]') && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) tap(e.key - 1); });
 function seg(id, get, set) { const show = () => [...$(id).children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === get())); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { set(+b.dataset.v); show(); } }; show(); }
-const mdHint = () => $('mdH').textContent = alt ? 'Oyunçular növbə ilə bir dəfə atır.' : 'Oyunçu uyğun daş tapdıqca atır, sonra rəqib oynayır.';
-seg('md', () => alt, v => { alt = v; LS('qutu-alt', v); mdHint(); }); mdHint();
 seg('lv', () => level, v => { level = v; LS('qutu-level', v); });
 const sndT = () => { $('snd').textContent = sound ? 'Səs: var' : 'Səs: yox'; }; sndT();
 $('snd').onclick = () => { sound = 1 - sound; LS('qutu-sound', sound); sndT(); };
-$('rul').onclick = () => $('dRul').showModal();
+$('rul').onclick = () => { $('dRul').showModal(); $('dRul').scrollTop = 0; };
 $('goBot').onclick = () => { closeNet(); err(); mode = 'bot'; my = 0; S = fresh([myName(), 'Bot · ' + LVL[level]]); arm(); render(); };
 $('mk').onclick = createRoom;
 $('jf').onsubmit = e => { e.preventDefault(); joinRoom($('code').value); };
