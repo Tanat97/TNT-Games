@@ -29,7 +29,7 @@ let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 const TEXT_DEF = {
   brand: 'TNT', brandSub: 'GAMES', title: 'TNT Games',
   heroTitle: 'Dostlarla oyna, reytinqini qaldır!',
-  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
+  heroText: 'Şahmat, nərd, okey, domino, şaşki, bilyard, snuker, kart, poker, X/0 və solitaire — brauzerdə, yükləmədən. Hər oyunda ayrıca səviyyə, ümumi reytinq və dostlarla onlayn oyunlar.',
   heroBtn: 'Pulsuz qeydiyyat', playBtn: 'Oyna', search: 'Oyun axtar…',
   navHome: 'Ana səhifə', navGames: 'Oyunlar', navRating: 'Reytinq', navFriends: 'Dostlar',
   allGames: 'Bütün oyunlar', footer: 'TNT Games · Dostlarla brauzerdə oyunlar · Qeydiyyat pulsuzdur'
@@ -179,6 +179,11 @@ function cover(id) {
       ${pc(96, 88, 0, '10', 's', .8)}${pc(148, 88, 0, 'J', 's', .8)}${pc(200, 88, 0, 'Q', 's', .8)}${pc(252, 88, 0, '4', 'd', .8)}${pc(304, 88, 0, '7', 'h', .8)}
       ${[0, 1, 2, 3].map(i => chip(86, 192 - i * 8, '#d9912b')).join('')}${[0, 1].map(i => chip(126, 208 - i * 8, '#24405c')).join('')}${[0, 1, 2].map(i => chip(308, 200 - i * 8, '#24405c')).join('')}
       ${pc(180, 200, -9, 'A', 's', 1.2)}${pc(226, 202, 8, 'K', 's', 1.2)}</svg>`;
+  }
+  if (id === 'xo') {
+    const X = (x, y) => `<path d="M${x - 24} ${y - 25}Q${x} ${y - 2} ${x + 25} ${y + 26}M${x + 24} ${y - 26}Q${x + 2} ${y - 3} ${x - 25} ${y + 24}" stroke="#1f55c4"/>`, O = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="25" ry="27" transform="rotate(-12 ${x} ${y})" stroke="#c92f3d"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><pattern id="${u}" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c9d9e6" stroke-width="1.5"/></pattern></defs><rect width="${W}" height="${H}" fill="#f7f5ec"/><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <g fill="none" stroke-width="10" stroke-linecap="round"><path d="M160 14V226M240 14V226M94 80H306M94 160H306" stroke="#22304a" stroke-width="5"/>${X(120, 42)}${O(200, 42)}${X(280, 42)}${O(120, 120)}${X(200, 120)}${X(120, 198)}${O(280, 198)}<path d="M88 230L312 10" stroke="#22304a" stroke-width="7"/></g></svg>`;
   }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
@@ -531,7 +536,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
