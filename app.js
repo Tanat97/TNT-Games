@@ -282,6 +282,13 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#3a1d55"/><circle cx="322" cy="58" r="30" fill="#ffe3b0"/><circle cx="335" cy="50" r="27" fill="#3a1d55"/><path d="M-10 190q90-70 200-20t220-30v120H-10z" fill="#8c3f52"/><path d="M-10 206h96v60H-10zM314 206h96v60h-96z" fill="#5a2a35"/><path d="M-10 200h96v10H-10zM314 200h96v10h-96z" fill="#e9b872"/>
       ${[92, 148, 204, 260].map(x => `<rect x="${x}" y="200" width="48" height="16" rx="8" fill="#d9f3ff"/>`).join('')}${lamp(142, 200, '#2fa79b', '#17635f')}${lamp(252, 200, '#c23b55', '#74203a')}<g fill="#fff3c4">${[[40, 40], [96, 74], [190, 30], [246, 52], [372, 118], [28, 118]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6"/>`).join('')}</g></svg>`;
   }
+  if (id === 'toplan') {
+    /* Həyət, uçan kolbasa, ona tullanan it və pişik */
+    const I = '#33202a', leg = (d, c) => `<path d="${d}" fill="none" stroke="${I}" stroke-width="21" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`;
+    const pet = (x, y, r, m, c, s, col, cat) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${m} 1)" stroke-linejoin="round">${leg(cat ? 'M-18 34q-40 6-30-34' : 'M-20 32q-24 0-32-22', cat ? c : s)}${leg('M-11 38l-6 34', c)}${leg('M11 38l8 36', c)}${leg('M-20-2l-26-20', c)}<rect x="-30" y="-24" width="60" height="78" rx="28" fill="${c}" stroke="${I}" stroke-width="5"/><ellipse cx="9" cy="24" rx="15" ry="22" fill="#fff8ec"/>${cat ? `<path d="M-32-62l3-34 24 16zM32-62l-3-34-24 16z" fill="${c}" stroke="${I}" stroke-width="5"/>` : ''}<ellipse cy="-52" rx="36" ry="32" fill="${c}" stroke="${I}" stroke-width="5"/>${cat ? `<path d="M-10-82h7l-3 14zM2-83h7l-3 14zM-34-56l13 4-13 5zM-32-42l12 4-10 5z" fill="${s}"/>` : `<ellipse cx="-13" cy="-60" rx="15" ry="17" fill="${s}"/><ellipse cx="-31" cy="-54" rx="11" ry="22" transform="rotate(14 -31 -54)" fill="${s}" stroke="${I}" stroke-width="5"/><ellipse cx="33" cy="-54" rx="11" ry="22" transform="rotate(-14 33 -54)" fill="${s}" stroke="${I}" stroke-width="5"/>`}<ellipse cx="9" cy="-38" rx="18" ry="12" fill="#fff8ec"/><g fill="#fff" stroke="${I}" stroke-width="2.5"><ellipse cx="-4" cy="-58" rx="8" ry="10"/><ellipse cx="20" cy="-58" rx="8" ry="10"/></g><g fill="${I}"><circle cx="-1" cy="-59" r="4.5"/><circle cx="23" cy="-59" r="4.5"/><ellipse cx="10" cy="-45" rx="6" ry="4.5"/></g><path d="M3-37a7 7 0 0 0 14 0z" fill="#8d2437" stroke="${I}" stroke-width="3"/><path d="M-26-19q26 14 52 0" fill="none" stroke="${col}" stroke-width="9"/>${leg('M20-2l26-24', c)}</g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#8fd2f8"/><circle cx="338" cy="50" r="26" fill="#fff3bf"/><g fill="#fff"><path d="M30 66a18 18 0 0 1 20-26 24 24 0 0 1 44 6 14 14 0 0 1 4 20z"/><path d="M282 96a13 13 0 0 1 16-18 17 17 0 0 1 31 4 10 10 0 0 1 3 14z"/></g><path d="M-10 190q80-50 170-22t250-24v120H-10z" fill="#7cc56d"/><path d="M-10 216h420v40H-10z" fill="#9a6236"/><path d="M-10 208h420v14H-10z" fill="#5fc23a" stroke="${I}" stroke-width="4"/>
+      <circle cx="200" cy="58" r="42" fill="#fff6c9" opacity=".75"/><g transform="rotate(-18 200 58)" fill="none" stroke-linecap="round"><path d="M174 54q26 20 52 0" stroke="${I}" stroke-width="29"/><path d="M174 54q26 20 52 0" stroke="#c8402f" stroke-width="21"/><path d="M174 50q14 9 28 9" stroke="#ff9d7d" stroke-width="4"/><path d="M157 48l-8-6M243 48l8-6" stroke="${I}" stroke-width="5"/></g>${pet(108, 146, 16, 1, '#f3e3c8', '#9b5b32', '#e5383b', 0)}${pet(292, 146, -16, -1, '#f08a2c', '#b9540f', '#129a8f', 1)}</svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -338,7 +345,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -660,7 +667,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
@@ -684,6 +691,9 @@ const SAVES = {
   'koz-karvani': { json: true, merge: (a, b) => Object.assign({}, b, a, { open: Math.max(a.open | 0, b.open | 0, 1), end: Math.max(a.end | 0, b.end | 0),
     done: kozDone(a).concat(kozDone(b)).filter((x, i, l) => l.indexOf(x) === i).sort((x, y) => x - y),
     best: Array.from({ length: Math.max((a.best || []).length, (b.best || []).length) }, (_, i) => Math.max((a.best || [])[i] | 0, (b.best || [])[i] | 0)) }) },
+  /* Toplan və Məstan: ən irəli səviyyə, yığılmış ulduzlar (bitlər) və ən yaxşı vaxtlar; seçimlər bu cihazdakı kimi qalır */
+  'toplan-mestan': { json: true, merge: (a, b) => { const at = (o, k, i) => +((o[k] || [])[i]) || 0, n = Math.max((a.st || []).length, (b.st || []).length), all = f => Array.from({ length: n }, (_, i) => f(i));
+    return Object.assign({}, b, a, { open: Math.max(a.open | 0, b.open | 0, 1), st: all(i => at(a, 'st', i) | at(b, 'st', i)), tm: all(i => { const x = at(a, 'tm', i), y = at(b, 'tm', i); return x && y ? Math.min(x, y) : x || y; }) }); } },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };

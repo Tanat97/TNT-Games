@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Toplan və Məstan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="Oyun səhnəsi"></canvas>
+
+<div id="hud" hidden>
+  <button id="bMenu" aria-label="Fasilə və menyu"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="hL"></div>
+  <div id="hV"><b class="p0"><span id="n0"></span><i id="s0">0</i></b><span id="hT"></span><b class="p1"><i id="s1">0</i><span id="n1"></span></b></div>
+</div>
+<div id="hint" role="status"></div>
+<div id="big" aria-live="polite"></div>
+<div id="pads" hidden></div>
+
+<div class="ov" id="menu"><div class="panel">
+  <h1>Toplan və Məstan</h1>
+  <p class="lead">Biri it, biri pişik. Fırlanın, tullanın, bir-birinizdən yapışın və kolbasanı tapıb evə çatın.</p>
+  <h2 id="hWho">Kim oynayır?</h2>
+  <div class="seg" id="who" role="group" aria-labelledby="hWho"><button data-v="1">Tək</button><button data-v="2">2 nəfər, bir ekranda</button><button data-v="on">2 nəfər, onlayn</button></div>
+  <div id="solo"><h2 id="hKind">Kiminlə?</h2><div class="kinds" role="group" aria-labelledby="hKind"><button data-v="0"><canvas></canvas><span>Toplan</span></button><button data-v="1"><canvas></canvas><span>Məstan</span></button></div></div>
+  <div id="online" hidden>
+    <label class="fld"><span>Adınız</span><input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+    <div class="row"><button id="bNew" class="pri">Otaq yarat</button></div>
+    <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Otağa qoşul</button></div>
+    <p id="onl" role="status"></p>
+  </div>
+  <div id="pickA"><div id="pick">
+    <h2 id="hMode">Oyun növü</h2>
+    <div class="seg modes" id="mode" role="group" aria-labelledby="hMode"><button data-v="adv">Macəra</button><button data-v="hoop">Basketbol</button><button data-v="isle">Ada davası</button><button data-v="feast">Kolbasa yarışı</button></div>
+    <p id="modeP"></p>
+    <div id="lvls"></div>
+    <div id="botR"><h2 id="hBot">Bot</h2><div class="seg" id="bot" role="group" aria-labelledby="hBot"><button data-v="0">Asan</button><button data-v="1">Orta</button><button data-v="2">Çətin</button></div></div>
+  </div></div>
+  <div class="go"><button id="bGo" class="pri">Oyna</button><button id="bSnd"></button></div>
+  <details id="how"><summary>İdarəetmə</summary><div id="keys"></div></details>
+</div></div>
+
+<div class="ov" id="room" hidden><div class="panel">
+  <div class="codeRow"><div><small>Otaq kodu</small><div id="codeBig"></div></div><button id="copyL">Linki kopyala</button></div>
+  <input id="link" readonly aria-label="Dəvət linki">
+  <div class="kinds two"><div class="seat"><canvas></canvas><span id="r0"></span></div><div class="seat"><canvas></canvas><span id="r1"></span></div></div>
+  <p id="roomP" role="status"></p>
+  <div id="pickB"></div>
+  <div class="go"><button id="bStart" class="pri">Oyunu başlat</button><button id="bLeave">Otaqdan çıx</button></div>
+</div></div>
+
+<div class="ov" id="card" hidden><div class="panel mid">
+  <h2 id="cT"></h2><div id="cS"></div><p id="cP"></p>
+  <div class="go col"><button id="cA" class="pri"></button><button id="cB"></button><button id="cC"></button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/planck@1.4.2/dist/planck.min.js" integrity="sha384-xY4S6dc6Vu+8Cv16ym4qwZBihhOsPVvNvPeQVZqiD5DGVIT01vWU/UYBqvERy4Io" crossorigin="anonymous"></script>
+<script src="../tnt.js?v=14"></script>
+<script src="levels.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
