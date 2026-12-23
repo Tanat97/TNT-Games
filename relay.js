@@ -36,12 +36,14 @@
         add = ref.on('child_added', s => {
           const node = s.ref, go = node.child('go'), hi = node.child('hi'); let p = null;
           node.child('ok').set(1).catch(() => {});
-          const gf = go.on('value', x => {
+          // Firebase keşdə olan dəyəri dərhal (on() qayıtmamış) verir, ona görə dinləyicilər əvvəlcədən adlandırılır
+          const gf = x => {
             if (!x.val() || p) return; go.off('value', gf);
             p = pipe(node, 'h', 'g', x.val() === 2); pipes.add(p);
-            const hf = hi.on('value', y => { if (y.val() === null) { hi.off('value', hf); pipes.delete(p); p.end(); } });
+            const hf = y => { if (y.val() === null) { hi.off('value', hf); pipes.delete(p); p.end(); } }; hi.on('value', hf);
             hi.once('value').then(y => { if (y.val() === null) return p.end(); onpipe(p, String(y.val())); p.read(); }, () => p.end());
-          });
+          };
+          go.on('value', gf);
         }, e => console.warn('relay', e));
       });
       const stop = { close() { if (stopped) return; stopped = true; live.delete(stop); con.off('value', cf); if (add) ref.off('child_added', add); pipes.forEach(p => p.close()); setTimeout(() => { ref.onDisconnect().cancel().catch(() => {}); ref.remove().catch(() => {}); }, 400); } };
@@ -55,14 +57,15 @@
       const h = { close() { if (done) return; quit(); node.remove().catch(() => {}); } };
       live.add(h);
       // Otaq sahibi hələ gəlməyibsə və ya otağı təzələyibsə, "hi" silinir: yenidən yazırıq
-      const hf = hi.on('value', s => { if (s.val() !== null) return; if (p) { quit(); p.end(); } else setTimeout(() => { if (!done && !p) hi.set(String(id).slice(0, 80)).catch(e => console.warn('relay', e)); }, 300); });
-      const of = ok.on('value', s => {
+      const hf = s => { if (s.val() !== null) return; if (p) { quit(); p.end(); } else setTimeout(() => { if (!done && !p) hi.set(String(id).slice(0, 80)).catch(e => console.warn('relay', e)); }, 300); };
+      const of = s => {
         if (!s.val() || p || done) return;
         const q = pipe(node, 'g', 'h', loose);
         if (!take(q)) { q.close(); quit(); return; }
         p = q; const c = p.close; p.close = () => { quit(); c(); };
         node.child('go').set(loose ? 2 : 1).catch(() => {}); p.read();
-      });
+      };
+      hi.on('value', hf); ok.on('value', of);
       return h;
     },
     stop() { [...live].forEach(x => x.close()); if (db) setTimeout(() => { if (!live.size) db.goOffline(); }, 2500); }
