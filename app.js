@@ -268,6 +268,14 @@ function cover(id) {
       <path d="M150 178L268 120" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 16" opacity=".85"/>${pl(112, 196, '#e5484d', '#7d1c22', 1)}${pl(66, 88, '#e5484d', '#7d1c22', 2)}${pl(214, 72, '#3f7fff', '#173f94', 1)}${pl(262, 196, '#3f7fff', '#173f94', 2)}
       <circle cx="292" cy="116" r="19" fill="#0004"/><circle cx="288" cy="110" r="18" fill="#fff" stroke="#1b2420" stroke-width="4"/><circle cx="288" cy="110" r="6" fill="#1b2420"/></svg>`;
   }
+  if (id === 'durna') {
+    /* Gecə, qarlı dağ evi, işıqlı pəncərələr və ay önündə durna */
+    const w = (x, y, on) => `<rect x="${x}" y="${y}" width="24" height="32" fill="${on ? '#ffcf86' : '#1b1016'}"/><path d="M${x + 12} ${y}v32M${x} ${y + 13}h24" stroke="#2a171c" stroke-width="3"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#1b2a56"/><circle cx="286" cy="78" r="58" fill="#eef3ff"/><path d="M-20 214L70 74l56 82 40-50 96 108zM230 214l98-96 92 96z" fill="#3f5788"/><path d="M70 74l56 82-20-6-18 14-14-28-22 8zM328 118l32 32-20-4-12 12-14-18-16 8z" fill="#c4d3ea"/>
+      <g fill="none" stroke="#2a1019" stroke-linecap="round"><path d="M276 128V98M288 128V98" stroke-width="4"/><path d="M302 82c16-12-6-24 6-36" stroke-width="7"/></g><path d="M250 88c12-18 44-18 54-4-8 18-36 20-54 4zM304 40l24 7-22 5z" fill="#2a1019"/>
+      <rect x="76" y="156" width="248" height="90" fill="#43252f"/><path d="M58 160l44-42h196l44 42z" fill="#eef4fb"/><path d="M84 156l28-26h176l28 26z" fill="#2f1c26"/><path d="M160 158l40-50 40 50z" fill="#eef4fb"/><path d="M170 158l30-37 30 37z" fill="#43252f"/>${w(96, 174, 1)}${w(136, 174, 0)}${w(240, 174, 0)}${w(280, 174, 1)}<path d="M184 246v-50a16 16 0 0 1 32 0v50z" fill="#8e2f43"/><circle cx="209" cy="220" r="2.5" fill="#ffcf86"/>
+      <path d="M-10 250c90-24 150 2 210-6s130-16 210 2v40H-10z" fill="#dbe6f4"/><g fill="#fff">${[[30, 40], [92, 28], [150, 62], [206, 24], [360, 50], [376, 150], [44, 130], [222, 88], [130, 100], [20, 196]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3"/>`).join('')}</g></svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -323,7 +331,7 @@ const CATS = {
   tiles: ['Daş və loto', ['domino', 'okey', 'loto']],
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
-  puzzle: ['Tapmaca', ['sudoku', 'reqem', 'solitaire']],
+  puzzle: ['Tapmaca', ['durna', 'sudoku', 'reqem', 'solitaire']],
   arcade: ['Arkada', ['futbol', 'eseb']]
 };
 let gCat = 'all';
@@ -660,7 +668,10 @@ async function loadProfile(u) {
    Oyunlar bunu localStorage-də saxlayır, yəni yalnız bir cihazda. Platforma onu hesabdakı nüsxə ilə
    birləşdirir (ən yaxşı nəticə qalır), ona görə bütün cihazlarda eyni level görünür. */
 const minT = (a, b) => a && b ? Math.min(a, b) : a || b || 0;
+const durnaScore = s => (s.g || 0) * 1e4 + (s.done ? 9000 : (s.ch | 0) * 1000 + ['clues', 'ded', 'talked', 'seen', 'asked'].reduce((n, k) => n + (s[k] || []).length, 0));
 const SAVES = {
+  /* Durna Yuvası: ən son başlanan oyun, eyni oyundursa ən irəli getmişi qalır */
+  'durna-yuvasi-1': { json: true, merge: (a, b) => Object.assign({}, durnaScore(a) > durnaScore(b) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };

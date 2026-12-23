@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Durna yuvası</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-mode="title">
+<canvas id="view" aria-label="Oyun səhnəsi: kəsikdə göstərilən üç mərtəbəli ev"></canvas>
+
+<section id="title">
+  <h1>Durna yuvası</h1>
+  <p>Səkkiz qonaq, bir uçqun və kiminsə əvvəldən yazdığı bir nəğmə. Müfəttiş sizsiniz.</p>
+  <div><button id="cont" class="go" hidden>Davam et</button><button id="start" class="go">Oyuna başla</button></div>
+</section>
+
+<header id="hud">
+  <div><b id="chn"></b><span id="obj" role="status"></span></div>
+  <nav><button id="bnote" title="N">Dəftər</button><button id="bplan" title="M">Plan</button><button id="bhint" title="H">İpucu</button><button id="bsnd">Səsi bağla</button></nav>
+</header>
+<div id="prompt" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<section id="dlg" hidden>
+  <canvas id="face" width="400" height="480"></canvas>
+  <div><h2><span id="who"></span> <i id="role"></i></h2><p id="txt" aria-live="polite"></p><div id="opts"></div></div>
+</section>
+<section id="panel" hidden><div class="sheet"><header><h2 id="ptitle"></h2><button id="pclose">Bağla</button></header><div id="body"></div></div></section>
+<section id="card" hidden></section>
+
+<script src="story.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="../tnt.js?v=11"></script>
+</body>
+</html>
