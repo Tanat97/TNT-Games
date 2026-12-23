@@ -68,6 +68,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 14px/1 var(--
 #cS{display:flex;justify-content:center;gap:10px;font-weight:900;font-size:54px;line-height:1.1;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
+@media (max-width:370px){.seg button{font-size:13px;padding:4px 2px}}
 @media (max-width:600px){
   .panel{padding:18px 14px}#menu .go,#room .go{margin:14px -14px 0;padding:10px 14px}.seg.modes{grid-auto-flow:row;grid-template-columns:1fr 1fr}.wr div{grid-template-columns:1fr 1fr}#lvls button{min-height:54px}
   #hV b{padding:0 9px;gap:7px}#hV b span{display:none}#hV{height:46px}#hL{font-size:14px;gap:9px;padding:0 10px}#hint{top:66px;font-size:15px}

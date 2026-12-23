@@ -315,10 +315,33 @@ td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
 }
 @media (max-width:860px) and (max-height:480px){.pbar{padding:3px 10px}.pbar .btn.xs{min-height:30px}}
 .rot{display:none}
-@media (max-height:480px) and (orientation:landscape){.rot{position:absolute;inset:44px 0 0;z-index:2;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mute);padding:12px}.rot b{font-size:19px;color:var(--ink)}.rot svg{color:var(--pri)}.rot .btn{margin-top:8px}}
+@media (max-width:600px) and (orientation:portrait){.rot{position:absolute;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mute);padding:20px}.rot b{font-size:21px;color:var(--ink)}.rot svg{color:var(--pri)}.rot .btn{margin-top:12px;min-height:44px}}
+/* Yana çevrilmiş telefon: üst zolaq və səs zolağı bir sətirdə, oyuna daha çox yer qalır */
+@media (max-height:480px) and (orientation:landscape){
+  .player{inset:0;display:grid;grid-template:"p v" auto "f f" minmax(0,1fr) / minmax(0,1fr) auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  body.playing header,body.playing .tabbar{display:none}
+  .pbar{grid-area:p;padding:2px 10px;gap:8px;min-height:40px;border-top:0}.pbar .btn.xs{min-height:34px}.vbar{grid-area:v;max-width:46vw;padding:1px 10px;gap:6px;border-top:0}.player iframe{grid-area:f;height:100%}
+  #pRt,.vbar>.vb span{display:none}.vbar>.vb{width:38px;min-height:34px;padding:0;justify-content:center}
+  .vpan{max-height:80%}.modal .box{max-height:94dvh}
+}
+/* Yana çevrilmiş telefonda platformanın səhifələri: axtarış başlıqda, menyu nazik */
+@media (max-width:950px) and (max-height:480px) and (orientation:landscape){
+  .hbar{flex-wrap:nowrap;min-height:48px;padding-top:4px;padding-bottom:4px}
+  body[data-r=home] .search,body[data-r=oyunlar] .search{order:0;flex:1 1 200px;margin:0 8px}
+  .tabbar a{flex-direction:row;justify-content:center;gap:7px;padding:8px 2px;font-size:12px}.tabbar svg{width:20px;height:20px}
+  main.wrap{padding-top:12px}footer{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+/* Planşet */
+@media (min-width:861px) and (max-width:1100px){.hbar nav{gap:14px}.hbar nav a,#acct .btn{white-space:nowrap}.navplay{display:none!important}.search{flex:0 1 200px}}
+@media (min-width:701px) and (max-width:1100px){.mostp{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.mx{padding:10px}.mx h4{font-size:14px;overflow-wrap:anywhere}}
+@media (min-width:601px) and (max-width:1100px){
+  .cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .vbar .vb,.pbar .btn.xs{min-height:42px}.catbar button,.tabs button{min-height:44px}
+  .tabbar a{font-size:12.5px;padding:8px 0 7px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="admin.css?v=20">
+<link rel="stylesheet" href="admin.css?v=21">
 </head>
 <body>
 <header>
@@ -384,11 +407,11 @@ td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20"></script>
-<script src="tnt.js?v=20"></script>
-<script src="voice.js?v=20"></script>
-<script src="relay.js?v=20"></script>
-<script src="app.js?v=20"></script>
-<script src="admin.js?v=20"></script>
+<script src="firebase-config.js?v=21"></script>
+<script src="tnt.js?v=21"></script>
+<script src="voice.js?v=21"></script>
+<script src="relay.js?v=21"></script>
+<script src="app.js?v=21"></script>
+<script src="admin.js?v=21"></script>
 </body>
 </html>

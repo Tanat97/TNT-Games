@@ -84,6 +84,17 @@ details ul{margin:0 0 12px;padding-left:18px;color:#ddcfec;font-size:15px}detail
 }
 @media (max-width:520px){.cp{display:none}.pl{gap:8px;padding-left:12px;min-height:70px}.pl b{font-size:14px}header{padding:6px 10px;gap:6px}#brand{font-size:20px}header button{font-size:13px;padding:0 10px}}
 @media (prefers-reduced-motion:reduce){.pc.can .bob,.pc.can .ring,#die.can{animation:none}}
+/* Telefon yana çevriləndə və planşet */
+@media (max-height:480px) and (orientation:landscape){
+  :root{--b:min(100dvh - 60px,100vw - 330px)}
+  header{padding:3px 12px;gap:6px}#brand{font-size:19px}header button{min-height:38px;font-size:13px;padding:0 10px}
+  main{padding:5px 10px;gap:0 14px;grid-template:"p1 bd p2" 1fr "p0 bd p3" 1fr / minmax(0,190px) var(--b) minmax(0,190px)}
+  .p1,.p2{align-self:start}.p0,.p3{align-self:end}.pl{min-height:66px;gap:8px}.cp{display:none}
+  #stat{position:fixed;top:10px;left:90px;right:270px;font-size:15px}
+}
+@media (orientation:portrait){main{grid-template-columns:repeat(2,max(calc(var(--b)/2 - 9px),min(46vw,190px)))}#board{justify-self:center}}
+@media (orientation:portrait) and (max-height:600px){:root{--b:min(100vw - 20px,100dvh - 256px)}.pl{min-height:62px}main{gap:5px 12px;padding:4px 8px}}
+@media (min-width:700px) and (orientation:portrait){.pl b{font-size:18px}.pl small{font-size:14px}#stat{font-size:20px}}
 </style>
 </head>
 <body>

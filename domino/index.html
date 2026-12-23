@@ -108,6 +108,17 @@ ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
   h1{font-size:38px}
 }
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}.tile{transition:none}}
+/* Telefon yana çevriləndə və planşet */
+@media (max-height:480px) and (orientation:landscape){
+  #score{left:8px;right:auto;top:8px;width:190px;padding:4px 10px;display:block}.srow{padding:2px 0}.sv{font-size:16px}.snm{font-size:12px}
+  #mid{left:8px;top:92px;width:190px;max-width:none;transform:none;padding:3px 10px;gap:10px}#ends{font-size:22px}#info{white-space:normal;font-size:12px;line-height:1.25}
+  #tools{right:8px;top:8px;flex-direction:column;gap:6px}#tools .btn{padding:0 12px}
+  #msg{top:6px;bottom:auto;font-size:12.5px;padding:3px 12px}
+  #status{position:fixed;left:8px;bottom:18px;width:170px;padding:5px 10px;font-size:12.5px;line-height:1.25;text-align:center}#tbar{position:fixed;left:8px;bottom:8px;width:170px;margin:0}
+  .lbl{font-size:11.5px;padding:2px 8px;gap:5px}
+  #combo{position:fixed;right:8px;bottom:8px;width:130px;margin:0;flex-direction:column}
+  .tile{width:36px;height:72px}#hand{gap:6px;padding:12px 4px 0;max-width:calc(100vw - 370px)}
+}
 </style>
 </head>
 <body>
@@ -489,11 +500,15 @@ function fit(){
   const trayOn=inGame&&!$('#tray').classList.contains('hide');
   const bot=trayOn?Math.min(.2,-1+2*(h-tray.top+14)/h):-0.9;
   const sc=$('#score').getBoundingClientRect();
-  const top=inGame?1-2*((w<=640?sc.bottom:64)+8)/h:0.9;
+  const top=inGame?1-2*(h<=480&&w>h?30:(w<=640?sc.bottom:64)+8)/h:0.9;
   let X=st&&st.n>2?15.5:13;if(w/h<.9)X=Math.min(X,12.9);
   const pts=[[-X,-11.8],[X,-11.8],[-X,7.6],[X,7.6]].map(([x,z])=>new THREE.Vector3(x,.3,z));
   const v=new THREE.Vector3();
-  for(let r=14;r<260;r+=.75){camAt(r,0,pol);if(pts.every(p=>{v.copy(p).project(cam);return Math.abs(v.x)<.97&&v.y<top&&v.y>bot})){baseR=r;break}baseR=r}
+  // Alçaq ekranda masanı şaquli sürüşdürüb ən yaxın məsafəni tap, adi ekranda mərkəz dəyişmir
+  let best=1e9,bz=-1.5;const low=h<=480&&w>h;
+  for(let z=low?-9:-1.5;z<=(low?12:-1.5);z+=1.5){tgt.z=z;
+  for(let r=14;r<Math.min(260,best);r+=.75){camAt(r,0,pol);if(pts.every(p=>{v.copy(p).project(cam);return Math.abs(v.x)<.97&&v.y<top&&v.y>bot})){best=r;bz=z;break}}}
+  baseR=best<1e9?best:259;tgt.z=bz;camAt(baseR,0,pol);
 }
 addEventListener('resize',()=>fit());
 

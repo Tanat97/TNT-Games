@@ -522,7 +522,7 @@ async function searchPeople() {
 
 /* ---------- player ---------- */
 /* Üfüqi telefon ekranına sığmayan oyunlar: telefonu çevirməyi xahiş edirik */
-const PORTRAIT = ['sahmat', 'sashki', 'kart', 'okey', 'ludo', 'poker', 'domino', 'nerd', 'loto'];
+const SIDEWAYS = ['eseb', 'koz'];   // enli səhnəli oyunlar: şaquli telefonda çox kiçik görünür
 function openPlayer(id, suffix) {
   room = null;
   pullSaves(); TNT_track(id); startSession(id, suffix);
@@ -532,9 +532,9 @@ function openPlayer(id, suffix) {
     <span class="sp"><span class="badge" id="pLvl">★ ${TNT.levelOf(s.xp)}</span> <span id="pRt">${s.rating} reytinq</span>${document.fullscreenEnabled ? '<button id="pFs" aria-label="Tam ekran" title="Tam ekran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>' : ''}</span></div>
     <div class="vbar" hidden></div>
     <iframe data-src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
-  if (PORTRAIT.includes(id)) {
+  if (SIDEWAYS.includes(id)) {
     const r = document.createElement('div'); r.className = 'rot';
-    r.innerHTML = '<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Telefonu şaquli tutun</b><span>Bu oyun şaquli ekranda daha rahat oynanılır.</span><button class="btn ghost xs" type="button">Belə davam et</button>';
+    r.innerHTML = '<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="2.2"/><path d="M18.5 11v2"/></svg><b>Telefonu yana çevirin</b><span>Bu oyunun səhnəsi enlidir, yana çevriləndə daha böyük görünür.</span><button class="btn ghost xs" type="button">Belə davam et</button>';
     r.querySelector('button').onclick = () => r.remove(); el.appendChild(r);
   }
   document.body.appendChild(el); document.body.classList.add('playing');

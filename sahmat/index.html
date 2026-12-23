@@ -116,6 +116,14 @@ ul.rules{padding-left:18px;margin:0}ul.rules li{margin:6px 0}
 }
 @media(max-width:560px){#tools{gap:6px}#tools .btn{padding:0 11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.pc svg{transition:none}}
+/* Telefon yana çevriləndə və planşet */
+@media (orientation:landscape) and (max-height:760px) and (min-width:560px){
+  #app{--S:min(calc(100dvh - 16px),calc(100vw - 370px));display:grid;grid-template-columns:minmax(0,1fr) var(--S) minmax(0,1fr);align-items:center;gap:0 12px;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));min-height:100dvh}
+  #bar{width:100%;max-width:230px;justify-self:end;grid-template-columns:1fr;gap:10px}#mid{display:none}
+  .pl{padding:8px 12px;gap:10px}.pl.r{flex-direction:row;text-align:left}#pB{order:-1}
+  #foot{width:100%;max-width:250px;justify-self:start}#tools{display:grid;grid-template-columns:1fr 1fr;width:100%}#tools .btn{padding:0 6px;font-size:14px}
+}
+@media (max-width:560px) and (max-height:600px){#app{--S:min(96vw,calc(100dvh - 236px));gap:8px}#foot{width:calc(100vw - 16px)}#tools{flex-wrap:nowrap;justify-content:center;gap:6px}#tools .btn{min-height:42px;padding:0 9px;font-size:14px;white-space:nowrap}}
 </style>
 </head>
 <body>
