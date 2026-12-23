@@ -29,6 +29,17 @@
   const top = sea => sea ? save.max2 : save.max;
   const store = () => { try { localStorage.setItem('eseb30', JSON.stringify(save)); } catch (e) { } };
 
+  // Progress made on another device: the platform writes the merged copy to storage
+  addEventListener('storage', e => {
+    if (e.key !== 'eseb30' || !e.newValue) return;
+    try {
+      const v = JSON.parse(e.newValue);
+      save.max = Math.max(save.max, Math.min(PER - 1, v.max | 0)); save.max2 = Math.max(save.max2, Math.min(PER - 1, v.max2 | 0)); save.deaths = Math.max(save.deaths, v.deaths | 0);
+      save.done = [...new Set([...save.done, ...(v.done || [])])];
+      if (mode === 'menu') menu();
+    } catch (x) { }
+  });
+
   // ---- Sound
   let ac = null;
   const wake = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => { }); } catch (e) { } };

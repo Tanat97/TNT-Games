@@ -482,7 +482,7 @@ async function searchPeople() {
 const PORTRAIT = ['sahmat', 'sashki', 'kart', 'okey', 'ludo', 'poker', 'domino', 'nerd', 'loto'];
 function openPlayer(id, suffix) {
   room = null;
-  TNT_track(id); startSession(id, suffix);
+  pullSaves(); TNT_track(id); startSession(id, suffix);
   const s = stat(prof, id), el = document.createElement('div'); el.className = 'player'; el.id = 'player';
   el.innerHTML = `<div class="pbar"><a class="btn ghost xs" href="#/" aria-label="Oyundan çıx">← <span class="lbl">Geri</span></a><span class="t">${esc(G[id].name)}</span>
     ${G[id].solo ? '' : '<button class="btn xs" id="pInv">👥 Dəvət et</button>'}
@@ -495,7 +495,7 @@ function openPlayer(id, suffix) {
   }
   document.body.appendChild(el); document.body.classList.add('playing');
 }
-function closePlayer() { endSession(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
+function closePlayer() { endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
 function TNT_track(id) {
   if (!prof) return;
   const recent = [id, ...(prof.recent || []).filter(x => x !== id)].slice(0, 6);
@@ -646,10 +646,79 @@ async function loadProfile(u) {
   if (prof && u.email) db.doc('priv/' + u.uid).set({ email: u.email }, { merge: true }).catch(() => {});
 }
 
+/* ---------- oyunların öz irəliləyişi (level, rekord) hesabda saxlanılır: users.saves ----------
+   Oyunlar bunu localStorage-də saxlayır, yəni yalnız bir cihazda. Platforma onu hesabdakı nüsxə ilə
+   birləşdirir (ən yaxşı nəticə qalır), ona görə bütün cihazlarda eyni level görünür. */
+const minT = (a, b) => a && b ? Math.min(a, b) : a || b || 0;
+const SAVES = {
+  eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
+    done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
+};
+[0, 1, 2].forEach(i => { SAVES['sol-best-' + i] = { merge: minT }; SAVES['sol-wins-' + i] = { merge: Math.max }; });
+[3, 4, 5].forEach(i => { SAVES['reqem-best-' + i] = { merge: minT }; });
+[0, 1, 2, 3].forEach(i => { SAVES['sudoku-best-' + i] = { merge: minT }; });
+const HALF = ['sol-save', 'reqem-save', 'sudoku-save'];   // yarımçıq oyunlar: yalnız bu cihazda, amma hesaba bağlı
+function localSave(k) {
+  try { const v = localStorage.getItem(k); if (v === null) return null; if (!SAVES[k].json) return +v || 0; const o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
+}
+/* Verilmiş hesab nüsxəsini bu cihazdakı ilə birləşdirir */
+function mergedSaves(cloud) {
+  const out = Object.assign({}, cloud);
+  Object.keys(SAVES).forEach(k => { const l = localSave(k), c = out[k]; if (l || c) out[k] = SAVES[k].json ? SAVES[k].merge(l || {}, c || {}) : SAVES[k].merge(l || 0, c || 0); });
+  return out;
+}
+const canon = o => JSON.stringify(Object.keys(o || {}).sort().map(k => { const v = o[k]; return [k, v && typeof v === 'object' ? Object.keys(v).sort().map(x => [x, v[x]]) : v]; }));
+/* Hesab → cihaz. Cihazda başqa oyunçunun irəliləyişi qalıbsa, əvvəlcə silinir */
+function pullSaves() {
+  if (!me || !prof) return;
+  try {
+    const owner = localStorage.getItem('tnt.saveUid');
+    if (owner && owner !== me.uid) [...Object.keys(SAVES), ...HALF].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem('tnt.saveUid', me.uid);
+    const m = mergedSaves(prof.saves);
+    Object.keys(m).forEach(k => {
+      if (!SAVES[k]) return;
+      const v = SAVES[k].json ? JSON.stringify(Object.assign({}, localSave(k), m[k])) : String(m[k]);
+      if (localStorage.getItem(k) !== v) localStorage.setItem(k, v);
+    });
+    if (canon(m) !== canon(prof.saves)) pushSaves();
+  } catch (e) { console.warn(e); }
+}
+/* Cihaz → hesab */
+let saveT = 0, saveBusy = null;
+function pushSaves() {
+  clearTimeout(saveT); saveT = 0;
+  if (!me || !prof || localStorage.getItem('tnt.saveUid') !== me.uid) return Promise.resolve();
+  const ur = db.doc('users/' + me.uid), run = () => db.runTransaction(async tx => {
+    const cur = (await tx.get(ur)).data(), m = mergedSaves(cur.saves);
+    if (canon(m) !== canon(cur.saves)) tx.update(ur, { saves: m });
+  }).catch(e => console.warn('saves', e));
+  return saveBusy = (saveBusy || Promise.resolve()).then(run);
+}
+/* Oyun (iframe) irəliləyişi yazanda bu pəncərəyə "storage" hadisəsi gəlir */
+addEventListener('storage', e => { if (SAVES[e.key] && e.newValue && !saveT) saveT = setTimeout(pushSaves, 1500); });
+addEventListener('online', () => { if (me && prof) pushSaves(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) pushSaves(); });
+
+/* Səviyyə, reytinq və irəliləyiş başqa cihazda dəyişəndə burada da dərhal yenilənsin */
+const scoreKey = p => JSON.stringify([canon(p.games), p.totalXp, p.nick, p.first, p.last, (p.avatar || '').length]);
+function onProfile(d) {
+  if (!d.exists || !me || d.id !== me.uid) return;
+  const old = prof || {}; prof = d.data(); people[me.uid] = Object.assign({ uid: me.uid }, prof);
+  if (canon(old.saves) !== canon(prof.saves)) pullSaves();
+  if (scoreKey(old) === scoreKey(prof)) return;
+  renderAcct();
+  if ($('#player')) { const s = stat(prof, location.hash.split('/')[2]); $('#pLvl').textContent = '★ ' + TNT.levelOf(s.xp); $('#pRt').textContent = s.rating + ' reytinq'; return; }
+  const r = location.hash.split('/')[1] || '', typing = [...document.querySelectorAll('#view input')].some(i => i.value !== i.defaultValue || i === document.activeElement);
+  if (['', 'home', 'oyunlar', 'reytinq', 'profil'].includes(r) && !typing) route();
+}
+
 /* ---------- live listeners: friends, invites, presence ---------- */
 function listen() {
   unsubs.forEach(f => f()); unsubs = [];
   if (!me) { friends = []; invites = []; renderBell(); return; }
+  pullSaves();
+  unsubs.push(db.doc('users/' + me.uid).onSnapshot(onProfile, e => console.warn(e)));
   let first = true;
   unsubs.push(db.collection('friends').where('users', 'array-contains', me.uid).onSnapshot(s => {
     const prev = friends; friends = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
@@ -804,7 +873,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'bell') return openBell();
   if (t.id === 'dark') { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('tnt.dark', d ? '1' : ''); darkUi(); return; }
   if (t.id === 'avb') return $('#menu').classList.toggle('on');
-  if (t.id === 'out') { endSession(); await auth.signOut(); toast('Hesabdan çıxdınız'); location.hash = '#/'; }
+  if (t.id === 'out') { endSession(); if (saveT) await Promise.race([pushSaves(), new Promise(r => setTimeout(r, 3000))]); await auth.signOut(); toast('Hesabdan çıxdınız'); location.hash = '#/'; }
 });
 $('#q').addEventListener('input', () => { const r = location.hash.replace(/^#\/?/, '').split('/')[0]; if (r !== 'oyunlar' && r !== '') location.hash = '#/'; else route(); });
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tile,td[tabindex]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') { $('#auth').classList.remove('on'); closeModal(); } });

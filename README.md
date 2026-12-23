@@ -40,3 +40,4 @@ Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script 
 - Yeni oyun əlavə edəndə onu `app.js`-də `CATS` (oyun növü süzgəci) siyahısına da yazın. Üfüqi telefon ekranına sığmırsa, `PORTRAIT` siyahısına əlavə edin.
 - Oyunçuya həmişə "siz" ilə müraciət olunur. Dəyişən rəqəmə şəkilçi `TNT.ord(n)` (3-cü, 6-cı) və `TNT.dat(n)` (20-yə, 40-a) ilə yazılır.
 - Fayl dəyişəndə `?v=N` nömrəsini artırın.
+- Oyun öz levelini və ya rekordunu `localStorage`-də saxlayırsa, açarını `app.js`-də `SAVES` siyahısına yazın. Platforma onu hesabda (`users.saves`) saxlayır və bütün cihazlarda birləşdirir.
