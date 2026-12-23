@@ -1,5 +1,5 @@
 /* TNT Games — oyun otağında səsli söhbət.
-   Səs birbaşa oyunçular arasında gedir (WebRTC, hər kəs hər kəslə), serverdə saxlanılmır və yazılmır.
+   Səs birbaşa oyunçular arasında gedir (WebRTC, hər kəs hər kəslə); bu alınmasa, Firebase üzərindən ötürülür və dərhal silinir. Yazılmır.
    Otaq = oyunun öz onlayn otağı. Hər iştirakçı PeerJS-də "tntv-<otaq>-<yer>" adlı bir yer tutur və
    qalan yerlərdəki hər kəsə qoşulur; ona görə ayrıca siyahı və ya server lazım deyil. */
 'use strict';
@@ -11,11 +11,56 @@
     s.onerror = () => { libP = null; s.remove(); no(new Error('lib')); }; document.head.appendChild(s);
   }));
 
+  /* ---------- ehtiyat səs yolu ----------
+     Birbaşa səs yolu açılmayanda (məs. mobil internet) mikrofonun səsi 12 kHz-ə endirilir, IMA ADPCM ilə 4 bitə
+     sıxılır və söhbətin mesaj kanalı ilə göndərilir. Kanal özü də birbaşa alınmasa, relay.js (Firebase) ilə gedir.
+     Hər paket müstəqil açılır, sükut göndərilmir. */
+  const RATE = 12000, PACK = 1440;
+  const STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+  const NEXT = [-1, -1, -1, -1, 2, 4, 6, 8];
+  const lim = (v, a, b) => v < a ? a : v > b ? b : v;
+  const step = (s, c) => { const st = STEP[s.i]; let d = st >> 3; if (c & 4) d += st; if (c & 2) d += st >> 1; if (c & 1) d += st >> 2; s.p = lim(s.p + (c & 8 ? -d : d), -32768, 32767); s.i = lim(s.i + NEXT[c & 7], 0, 88); };
+  function pack(f, s) {
+    const head = { p: s.p, i: s.i }, out = new Uint8Array(f.length >> 1);
+    for (let k = 0; k < f.length; k++) {
+      let d = Math.round(lim(f[k], -1, 1) * 32767) - s.p, c = 0, st = STEP[s.i];
+      if (d < 0) { c = 8; d = -d; } if (d >= st) { c |= 4; d -= st; } st >>= 1; if (d >= st) { c |= 2; d -= st; } st >>= 1; if (d >= st) c |= 1;
+      step(s, c); out[k >> 1] |= k & 1 ? c << 4 : c;
+    }
+    head.d = btoa(String.fromCharCode.apply(null, out)); return head;
+  }
+  function unpack(m) {
+    const b = atob(m.d), s = { p: lim(m.p | 0, -32768, 32767), i: lim(m.i | 0, 0, 88) }, f = new Float32Array(b.length * 2);
+    for (let k = 0; k < b.length; k++) { const v = b.charCodeAt(k); step(s, v & 15); f[2 * k] = s.p / 32768; step(s, v >> 4); f[2 * k + 1] = s.p / 32768; }
+    return f;
+  }
+  /* Mikrofonun xam səsi: AudioWorklet (oyun ağır olanda da kəsilmir), köhnə brauzerdə ScriptProcessor */
+  const WORK = 'registerProcessor("tnt-cap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}}return true}})';
+  async function capture(ac, src, cb) {
+    let node;
+    try {
+      if (!ac.tntCap) ac.tntCap = ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORK], { type: 'text/javascript' })));
+      await ac.tntCap; node = new AudioWorkletNode(ac, 'tnt-cap', { numberOfOutputs: 1 }); node.port.onmessage = e => cb(e.data);
+    } catch (e) { node = ac.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => cb(new Float32Array(e.inputBuffer.getChannelData(0))); }
+    const mute = ac.createGain(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ac.destination);
+    return () => { cb = () => {}; try { src.disconnect(node); } catch (e) {} node.disconnect(); mute.disconnect(); };
+  }
+  /* relay.js kanalını PeerJS əlaqəsi kimi göstərir */
+  function chan(p) {
+    const h = {}, c = {
+      relay: true, on(k, f) { (h[k] = h[k] || []).push(f); }, emit(k, a) { (h[k] || []).forEach(f => f(a)); },
+      send(m) { p.send(JSON.stringify(m)); }, close() { p.close(); }, get full() { return p.waiting > 5; }
+    };
+    p.onmsg = s => { let a; try { a = JSON.parse(s); } catch (e) { return; } a.forEach(m => c.emit('data', m)); };
+    p.onclose = () => c.emit('close'); return c;
+  }
+  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };   // iPhone: səssiz rejimdə də eşidilsin
+
   /* ---------- nüvə: bir otaq, bir iştirakçı ---------- */
   class Voice {
     constructor(name, opt) {
       this.name = name; this.opt = opt; this.peer = null; this.slot = -1; this.ps = new Map(); this.pref = new Map(); this.dead = true; this.gen = 0;
-      this.mic = false; this.ear = true; this.track = null; this.stream = null; this.err = ''; this.blocked = false; this.level = 0;
+      this.mic = false; this.ear = true; this.track = null; this.stream = null; this.err = ''; this.blocked = false; this.level = 0; this.links = new Set(); this.host = null;
     }
     ch() { this.opt.onchange && this.opt.onchange(this); }
     async join(room) {
@@ -35,7 +80,7 @@
       if (gen !== this.gen) return;
       if (i >= SLOTS) { this.err = 'Səsli söhbətdə yer yoxdur.'; this.later(() => this.claim(0, gen), 15000); this.ch(); return; }
       const p = new window.Peer(this.id(i), window.TNT && TNT.ice ? { config: TNT.ice() } : undefined); let open = false; this.peer = p;
-      p.on('open', () => { if (gen !== this.gen) return p.destroy(); if (open) return; open = true; this.slot = i; this.err = ''; for (let j = 0; j < SLOTS; j++) if (j !== i) this.dial(j, 0); this.ch(); });
+      p.on('open', () => { if (gen !== this.gen) return p.destroy(); if (open) return; open = true; this.slot = i; this.err = ''; this.serve(i); for (let j = 0; j < SLOTS; j++) if (j !== i) this.dial(j, 0); this.ch(); });
       p.on('connection', c => this.wire(c, +String(c.peer).split('-').pop(), false));
       p.on('call', call => { const j = +String(call.peer).split('-').pop(), x = this.ps.get(j); if (!x || gen !== this.gen) return call.close(); this.media(x, call); call.answer(this.quiet); this.apply(x); });
       p.on('disconnected', () => { if (gen === this.gen && open && !p.destroyed) this.later(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 2000); });
@@ -48,6 +93,20 @@
     dial(j, n) {
       if (this.dead || !this.peer || this.peer.destroyed || this.ps.has(j)) return;
       const c = this.peer.connect(this.id(j), { reliable: true, serialization: 'json', metadata: { n: this.name } }); if (c) this.wire(c, j, true, n);
+      // Birbaşa mesaj kanalı 3 saniyəyə açılmasa, həmin yerə Firebase üzərindən qoşuluruq
+      this.later(() => {
+        const R = window.TNTRelay; if (this.dead || this.ps.has(j) || !R || !R.ready()) return;
+        let took = false; const h = R.guest(this.rid(j), String(this.slot), false, p => {
+          if (this.dead || this.ps.has(j)) return false;
+          took = true; const x = chan(p); this.wire(x, j, true); x.emit('open'); return true;
+        });
+        this.links.add(h); setTimeout(() => { this.links.delete(h); if (!took) h.close(); }, 7000);
+      }, 3000);
+    }
+    rid(i) { return 'tv' + i + '-' + this.room; }
+    serve(i) {
+      const R = window.TNTRelay; if (this.host) { this.host.close(); this.host = null; } if (!R || !R.ready()) return; const gen = this.gen;
+      this.host = R.host(this.rid(i), (p, from) => { const j = +from; if (gen !== this.gen || !(j >= 0 && j < SLOTS) || j === this.slot) return p.close(); const c = chan(p); this.wire(c, j, false); c.emit('open'); });
     }
     wire(c, j, mine, n) {
       const gen = this.gen; if (!(j >= 0 && j < SLOTS) || j === this.slot) return c.close();
@@ -58,7 +117,7 @@
         const old = this.ps.get(j), by = mine ? this.slot : j;
         if (old && old.by > by && Date.now() - old.seen < 7000) return c.close();
         if (old) this.cut(old);
-        x = { j, c, by, name: mine ? '' : String(c.metadata && c.metadata.n || 'Oyunçu').slice(0, 24), mic: false, ear: true, hearMe: true, hear: true, send: true, lvl: 0, live: false, seen: Date.now() };
+        x = { j, c, by, name: mine ? '' : String(c.metadata && c.metadata.n || 'Oyunçu').slice(0, 24), mic: false, ear: true, hearMe: true, hear: true, send: true, lvl: 0, live: false, seen: Date.now(), at: Date.now() - (c.relay ? 4000 : 0), told: 0, quiet: 0 };
         this.ps.set(j, x); this.recall(x); this.tell(x);
         if (mine) { this.media(x, this.peer.call(this.id(j), this.quiet)); this.apply(x); }
         this.ch();
@@ -66,6 +125,9 @@
       c.on('data', d => {
         if (!x || !d || gen !== this.gen) return; x.seen = Date.now();
         if (d.t === 'st') { const was = x.name; x.name = String(d.n || 'Oyunçu').slice(0, 24); x.mic = !!d.mic; x.ear = !!d.ear; if (!was) { this.recall(x); this.apply(x); this.vol(x); this.tell(x); } if (!was || JSON.stringify([d.mic, d.ear, d.n]) !== x.last) { x.last = JSON.stringify([d.mic, d.ear, d.n]); this.ch(); } }
+        if (d.t === 'a') this.hearPack(x, d);
+        if (d.t === 'tk') this.check(x);
+        if (d.t === 'need') x.force = true;
         if (d.t === 'bye') { x.bye = true; this.gone(x); }
       });
       c.on('close', () => { if (x) this.gone(x); });
@@ -78,7 +140,44 @@
       // Əlaqə təsadüfən kəsilibsə, böyük nömrəli tərəf yenidən yığır
       if (!x.bye && this.slot > x.j) [2000, 6000, 14000, 30000].forEach(ms => this.later(() => this.dial(x.j, 0), ms));
     }
-    cut(x) { this.ps.delete(x.j); try { x.call && x.call.close(); } catch (e) {} try { x.c.close(); } catch (e) {} if (x.au) { x.au.srcObject = null; x.au.remove(); } if (x.src) x.src.disconnect(); }
+    cut(x) { this.ps.delete(x.j); try { x.call && x.call.close(); } catch (e) {} try { x.c.close(); } catch (e) {} if (x.au) { x.au.srcObject = null; x.au.remove(); } if (x.src) x.src.disconnect(); if (x.lp) x.lp.disconnect(); }
+    /* ---- ehtiyat yol: göndərmə ---- */
+    direct(x) { const pc = x.call && x.call.peerConnection; return !!pc && /^(connected|completed)$/.test(pc.connectionState || pc.iceConnectionState); }
+    spare(x) { return this.mic && x.name && x.send && x.ear && (x.force || Date.now() - x.at > 4000 && !this.direct(x)); }
+    feed(f) {
+      const to = [...this.ps.values()].filter(x => this.spare(x)); if (!to.length) { this.pn = 0; return; }
+      // Tezliyi 12 kHz-ə endir (hər nümunə öz aralığının ortalamasıdır)
+      const r = RATE / this.ac.sampleRate; this.pb = this.pb || new Float32Array(PACK); this.pn = this.pn || 0;
+      for (let k = 0; k < f.length; k++) {
+        this.rs = (this.rs || 0) + f[k]; this.rc = (this.rc || 0) + 1; this.rp = (this.rp || 0) + r;
+        if (this.rp < 1) continue; this.rp -= 1; this.pb[this.pn++] = this.rs / this.rc; this.rs = this.rc = 0;
+        if (this.pn < PACK) continue; this.pn = 0;
+        let e = 0; for (const v of this.pb) e += v * v; const now = Date.now(); if (Math.sqrt(e / PACK) > .004) this.loud = now;
+        if (now - (this.loud || 0) > 600) continue;
+        this.cs = this.cs || { p: 0, i: 0 }; const m = Object.assign({ t: 'a' }, pack(this.pb, this.cs));
+        to.forEach(x => { const dc = x.c.dataChannel; if (x.c.relay ? x.c.full : dc && dc.bufferedAmount > 65536) return; try { x.c.send(m); } catch (e) {} });
+      }
+    }
+    /* ---- ehtiyat yol: qəbul ---- */
+    hearPack(x, m) {
+      if (!(this.ear && x.hear) || typeof m.d !== 'string' || m.d.length > 8000) return;
+      const ac = this.ac; if (ac.state !== 'running') { ac.resume().catch(() => {}); if (!this.blocked) { this.blocked = true; this.ch(); } return; }
+      let f; try { f = unpack(m); } catch (e) { return; } if (!f.length) return;
+      if (!x.lp) { x.lp = ac.createBiquadFilter(); x.lp.type = 'lowpass'; x.lp.frequency.value = 5400; x.lp.connect(ac.destination); }
+      const now = ac.currentTime, fresh = !(x.pt > now + .01); if (fresh) { x.pt = now + .22; x.ls = 0; } else if (x.pt > now + 1.2) return;   // gecikmə yığılmasın
+      const n = Math.round(f.length * ac.sampleRate / RATE), b = ac.createBuffer(1, n, ac.sampleRate), o = b.getChannelData(0); let pk = 0;
+      for (let k = 0; k < n; k++) { const q = (k + 1) * f.length / n - 1, a = Math.floor(q), t = q - a, u = a < 0 ? x.ls : f[a]; o[k] = u + ((a + 1 < f.length ? f[a + 1] : u) - u) * t; pk = Math.max(pk, Math.abs(o[k])); }
+      x.ls = f[f.length - 1]; const s = ac.createBufferSource(); s.buffer = b; s.connect(x.lp); s.start(x.pt); x.pt += n / ac.sampleRate;
+      x.pl = pk; x.plT = Date.now(); x.got = (x.got | 0) + 1; if (!x.live) { x.live = true; this.ch(); }
+    }
+    /* Qarşı tərəf danışır, yol da "açıq" görünür, amma səs gəlmirsə, ehtiyat yolu istə */
+    async check(x) {
+      const pc = x.call && x.call.peerConnection; if (x.need || !pc || !this.direct(x) || !(this.ear && x.hear)) { x.quiet = 0; return; }
+      let en = null; try { (await pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && (r.kind || r.mediaType) === 'audio' && r.totalAudioEnergy !== undefined) en = r.totalAudioEnergy; }); } catch (e) {}
+      if (en === null) return; const was = x.en; x.en = en; if (was === undefined) return;
+      x.quiet = en - was > 1e-6 ? 0 : x.quiet + 1;
+      if (x.quiet >= 4) { x.need = true; this.vol(x); try { x.c.send({ t: 'need' }); } catch (e) {} }
+    }
     media(x, call) {
       if (!call) return; x.call = call;
       call.on('stream', s => {
@@ -89,8 +188,8 @@
       });
     }
     play(x) { const p = x.au.play(); if (p) p.then(() => { if (this.blocked) { this.blocked = false; this.ch(); } }, e => { if (e.name === 'NotAllowedError') { this.blocked = true; this.ch(); } }); }
-    unlock() { this.ac && this.ac.resume().catch(() => {}); this.ps.forEach(x => x.au && this.play(x)); }
-    vol(x) { if (x.au) x.au.muted = !(this.ear && x.hear); }
+    unlock() { if (this.ac) this.ac.resume().then(() => { if (this.blocked) { this.blocked = false; this.ch(); } }, () => {}); this.ps.forEach(x => x.au && this.play(x)); }
+    vol(x) { if (x.au) x.au.muted = !(this.ear && x.hear) || !!x.need; }
     /* Bu oyunçuya nə göndərilir: mikrofon, yoxsa səssizlik */
     apply(x) {
       const pc = x.call && x.call.peerConnection; if (!pc) return;
@@ -101,25 +200,31 @@
     sync() { this.ps.forEach(x => { this.apply(x); this.vol(x); this.tell(x); }); this.ch(); }
     async setMic(on) {
       this.unlock(); this.err = '';
-      if (!on) { this.mic = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = this.track = null; if (this.ms) { this.ms.disconnect(); this.ms = null; } this.level = 0; return this.sync(); }
+      if (!on) { this.mic = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = this.track = null; this.uncap(); this.level = 0; session('playback'); return this.sync(); }
       if (this.mic || this.asking) return; this.asking = true; const gen = this.gen;
       try {
+        session('play-and-record');
         const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         if (gen !== this.gen) { s.getTracks().forEach(t => t.stop()); return; }
         this.stream = s; this.track = s.getAudioTracks()[0]; this.mic = true;
         this.track.onended = () => { if (this.stream === s) this.setMic(false); };
         this.ms = this.ac.createMediaStreamSource(s); this.an = this.ac.createAnalyser(); this.an.fftSize = 512; this.ms.connect(this.an);
+        const ms = this.ms; capture(this.ac, ms, f => this.feed(f)).then(off => { if (this.ms === ms) this.off = off; else off(); }, e => console.warn('səs', e));
       } catch (e) {
         this.err = e.name === 'NotAllowedError' ? 'Mikrofona icazə verilməyib. Brauzerin sayt ayarlarından icazə verin.' : e.name === 'NotFoundError' ? 'Mikrofon tapılmadı.' : e.name === 'NotReadableError' ? 'Mikrofon başqa proqramda istifadə olunur.' : 'Mikrofon açılmadı.';
       } finally { this.asking = false; }
       this.sync();
     }
+    uncap() { if (this.off) { this.off(); this.off = null; } if (this.ms) { this.ms.disconnect(); this.ms = null; } this.pn = 0; }
     setEar(on) { this.ear = on; if (on) this.unlock(); this.sync(); }
     setPeer(j, k, on) { const x = this.ps.get(j); if (!x) return; x[k] = on; if (x.name) this.pref.set(x.name, { hear: x.hear, send: x.send }); this.sync(); }
     meter() {
       const lv = an => { if (!an) return 0; const b = new Uint8Array(an.fftSize); an.getByteTimeDomainData(b); let m = 0; for (const v of b) m = Math.max(m, Math.abs(v - 128)); return m / 128; };
       this.level = this.mic ? lv(this.an) : 0; const now = Date.now(); this.n = (this.n | 0) + 1;
-      this.ps.forEach(x => { x.lvl = x.mic ? lv(x.an) : 0; if (this.n % 25 === 0) this.tell(x); if (now - x.seen > 20000) this.gone(x); });
+      if (this.level > .08) this.spoke = true; const tk = this.n % 5 === 0 && this.spoke; if (tk) this.spoke = false;
+      this.ps.forEach(x => { x.lvl = !x.mic ? 0 : now - (x.plT || 0) < 400 ? x.pl : lv(x.an); if (now - x.told > 4900) { x.told = now; this.tell(x); }
+        if (tk && x.send && !this.spare(x)) try { x.c.send({ t: 'tk' }); } catch (e) {}
+        if (!x.live && x.c.relay && now - x.at > 5000) { x.live = true; this.ch(); } if (now - x.seen > 20000) this.gone(x); });
       this.opt.onlevel && this.opt.onlevel(this);
     }
     drop() { [...this.ps.values()].forEach(x => this.cut(x)); this.ps.clear(); this.slot = -1; }
@@ -127,9 +232,9 @@
       this.gen++; clearInterval(this.iv); this.dead = true;
       this.ps.forEach(x => { try { x.c.send({ t: 'bye' }); } catch (e) {} });
       if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = this.track = null; this.mic = false; this.level = 0; this.blocked = false; this.err = '';
-      if (this.ms) { this.ms.disconnect(); this.ms = null; }
+      this.uncap(); if (this.host) { this.host.close(); this.host = null; } this.links.forEach(h => h.close()); this.links.clear();
       const p = this.peer, old = [...this.ps.values()]; this.peer = null; this.ps.clear(); this.slot = -1;
-      old.forEach(x => { if (x.au) { x.au.srcObject = null; x.au.remove(); } });
+      old.forEach(x => { if (x.au) { x.au.srcObject = null; x.au.remove(); } if (x.lp) x.lp.disconnect(); if (x.c.relay) x.c.close(); });
       if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, 150);
       this.ch();
     }
@@ -179,6 +284,11 @@
     else if (a === 'hear' || a === 'send') { const x = v.ps.get(j); if (x) v.setPeer(j, a, !x[a]); }
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) { open = false; draw(); } });
+  /* Telefon səsi yalnız toxunuşdan sonra buraxır: oyunun içindəki istənilən toxunuş da səsi açır */
+  const wake = () => { if (v && !v.dead && v.ac && (v.blocked || v.ac.state !== 'running')) v.unlock(); };
+  const listen = d => { if (d && !d.tntWake) { d.tntWake = true; ['pointerup', 'touchend', 'click', 'keydown'].forEach(k => d.addEventListener(k, wake, true)); } };
+  listen(document);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   addEventListener('pagehide', () => { if (v) v.leave(); });
 
   window.TNTVoice = {
@@ -187,7 +297,8 @@
       room = String(room).replace(/[^A-Za-z0-9_-]/g, ''); if (!room || !window.RTCPeerConnection || !navigator.mediaDevices) return;
       if (v && !v.dead && v.room === room) return;
       if (!v) { v = new Voice(name, { onchange: draw, onlevel: levels }); try { v.ear = localStorage.getItem('tnt.ear') !== '0'; } catch (e) {} }
-      v.name = name; v.join(room);
+      try { listen(document.querySelector('#player iframe').contentDocument); } catch (e) {}
+      session('playback'); v.name = name; v.join(room);
     },
     leave() { if (v && !v.dead) v.leave(); }
   };

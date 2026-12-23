@@ -420,10 +420,21 @@ async function history(uid) {
     <td>${x.dR >= 0 ? '+' : ''}${x.dR}</td><td>+${x.xp}</td><td class="muted hide-sm">${x.t ? x.t.toDate().toLocaleString('az') : ''}</td></tr>`).join('')}</tbody></table>`
     : '<div class="empty">Hələ oyun oynanılmayıb.</div>';
 }
+/* Ən çox oynanılanlar: oyun vaxtına görə; vaxt sayılmamış köhnə oyunlar oyun sayına görə sonda gəlir */
+const playTime = sec => { const m = Math.round(sec / 60); if (m < 1) return '1 dəqiqədən az'; const h = Math.floor(m / 60); return m < 60 ? m + ' dəqiqə' : h + ' saat' + (m % 60 ? ' ' + m % 60 + ' dəq' : ''); };
+function mostPlayed(u) {
+  const L = ORDER.filter(id => G[id]).map(id => { const t = (u.time || {})[id] || {}, solo = t.solo || 0, online = t.online || 0; return { id, sec: solo + online, n: Math.max(t.n || 0, stat(u, id).played || 0) }; })
+    .filter(x => x.sec > 0 || x.n > 0).sort((a, b) => b.sec - a.sec || b.n - a.n).slice(0, 5);
+  const mine = me && u.uid === me.uid, max = L.length && L[0].sec;
+  return `<div class="sec mt"><h2>Ən çox oynanılanlar</h2></div>` + (L.length ? `<ol class="mostp">${L.map((x, i) => `<li class="panel"><div class="mcov">${cover(x.id)}<b class="mrank">${i + 1}</b></div>
+      <div class="mx"><h4>${esc(G[x.id].name)}</h4><div class="mt1">${x.sec ? playTime(x.sec) : 'Vaxt qeydə alınmayıb'}</div><div class="bar"><i style="width:${max ? pct(x.sec, max) : 0}%"></i></div><div class="muted small">${x.n} dəfə oynanılıb</div>
+      ${mine && !G[x.id].hidden ? `<button class="btn xs" data-play="${x.id}">Oyna</button>` : ''}</div></li>`).join('')}</ol>`
+    : `<div class="panel empty">${mine ? 'Hələ oyun oynamamısınız. Oynadıqca ən sevimli oyunlarınız burada görünəcək.' : 'Bu oyunçu hələ oyun oynamayıb.'}</div>`);
+}
 async function vProfile(el) {
   if (!me) { el.innerHTML = needLogin('Profilinizi görmək'); return; }
   const u = Object.assign({ uid: me.uid }, prof);
-  el.innerHTML = headCard(u) + `
+  el.innerHTML = headCard(u) + mostPlayed(u) + `
     <div class="sec mt"><h2>Profil məlumatları</h2></div>
     <div class="pgrid">
       <form class="panel form" id="pForm">
@@ -471,7 +482,7 @@ async function vUser(el, uid) {
   if (uid === me.uid) { location.hash = '#/profil'; return; }
   delete people[uid]; const u = await user(uid);
   if (!u) { el.innerHTML = '<div class="panel empty">Oyunçu tapılmadı.</div>'; return; }
-  el.innerHTML = headCard(u, friendBtn(uid)) + `<div class="sec mt"><h2>Oyunlar üzrə səviyyələr</h2></div>${levels(u)}
+  el.innerHTML = headCard(u, friendBtn(uid)) + mostPlayed(u) + `<div class="sec mt"><h2>Oyunlar üzrə səviyyələr</h2></div>${levels(u)}
     <div class="sec mt"><h2>Son oyunlar</h2></div><div class="panel" id="hP"><div class="empty">Yüklənir…</div></div>`;
   $('#hP').innerHTML = await history(uid);
 }
