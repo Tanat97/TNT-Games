@@ -447,7 +447,7 @@ async function joinOnline(c){
   peer=new Peer();
   peer.on('open',()=>{
     const cn=peer.connect(PFX+c.toLowerCase(),{reliable:true});wire(cn);
-    setTimeout(()=>{if(!conns.length&&!seats.w){mode=null;$("menu").hidden=false;onl('Otaq tapılmadı və ya dəvət edənin səhifəsi bağlıdır')}},8000);
+    setTimeout(()=>{if(!conns.length&&!seats.w){mode=null;$("menu").hidden=false;onl('Otaq tapılmadı və ya dəvət edənin səhifəsi bağlıdır')}},25000);
   });
   peer.on("error",e=>{const t=e&&e.type;mode=null;$("menu").hidden=false;onl(t==="peer-unavailable"?'Bu kodla otaq tapılmadı (dəvət edənin səhifəsi açıq olmalıdır)':'Bağlantı xətası: '+(t||e))});
   mode='online';G=newMatch(5);$('menu').hidden=true;build();render();
@@ -694,6 +694,6 @@ const inv=/^[A-Z0-9]{5}$/.test(q)?q:/^[A-Z0-9]{5}$/.test(h)?h:"";
 if(inv){$("code").value=inv;onl("Dəvətə qoşulur…");joinOnline(inv)}
 }
 </script>
-<script src="../tnt.js?v=16"></script>
+<script src="../tnt.js?v=17"></script>
 </body>
 </html>

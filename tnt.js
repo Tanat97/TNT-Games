@@ -94,8 +94,23 @@
     var vRoom = null, vT = 0;
     var enter = function (id) { clearTimeout(vT); if (vRoom !== id) { vRoom = id; post({ type: 'tnt-voice', room: id }); } };
     var bye = function (ms) { clearTimeout(vT); if (vRoom) vT = setTimeout(function () { vRoom = null; post({ type: 'tnt-voice', room: null }); }, ms); };
+    /* Ehtiyat yol (relay.js): birbaşa əlaqə alınmayanda mesajlar Firebase üzərindən gedir */
+    var relay = function () { try { var R = window.parent.TNTRelay; return R && R.ready() ? R : null; } catch (e) { return null; } };
+    /* p kanalını c əlaqəsinin yerinə qoyur: open, send, close, dataChannel.bufferedAmount */
+    var adopt = function (c, p) {
+      var open = false, def = function (k, g) { Object.defineProperty(c, k, { configurable: true, get: g }); };
+      def('open', function () { return open; });
+      def('dataChannel', function () { return { get bufferedAmount() { return p.waiting * 10000; }, readyState: open ? 'open' : 'closed' }; });
+      c.send = function (m) { if (open) p.send(JSON.stringify(m)); };
+      c.close = function () { p.close(); };
+      p.onmsg = function (s) { var a; try { a = JSON.parse(s); } catch (e) { return; } a.forEach(function (m) { if (open) c.emit('data', m); }); };
+      p.onclose = function () { if (!open) return; open = false; c.emit('close'); };
+      return function () { open = true; c.emit('open'); };
+    };
     var wrap = function (P) {
       if (!P || P.tntWrapped) return P;
+      var EE = P.prototype; while (!Object.prototype.hasOwnProperty.call(EE, 'emit')) EE = Object.getPrototypeOf(EE);
+      EE = EE.constructor;
       var W = class extends P {
         constructor(id, o) {
           super(id, Object.assign({}, o, { config: iceConfig() }));
@@ -103,17 +118,50 @@
           // Oyunçu linki göndərmək üçün başqa tətbiqə keçib qayıdanda otaq dərhal yenidən əlçatan olsun
           document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
           if (vRoom) bye(15000);                                   // yenidən qoşulma: otaq dərhal bağlanmasın
-          if (typeof id === 'string') this.on('open', function () { enter(id); });
+          if (typeof id === 'string') this.on('open', function () {
+            enter(id); var R = relay(); if (!R || self.tntH || self.destroyed) return;
+            self.tntH = R.host(id, function (p, gid) {
+              var c = new EE(); c.peer = gid; c.connectionId = 'r' + Math.random().toString(36).slice(2); c.type = 'data'; c.metadata = null; c.provider = self;
+              var go = adopt(c, p); self.superEmit('connection', c); go();
+            });
+          });
+          this.tntT = setTimeout(function () { self.solo(); }, 7000);
           this.on('close', function () { bye(2500); });
         }
         connect(id, o) {
           var c = super.connect(id, o), t = 0;
           if (c) {
             (this.tntC = this.tntC || []).push({ c: c, id: id, n: 0 });
+            var self = this, turn = false; try { turn = window.parent.TNT_TURN.length > 0; } catch (e) {}
+            setTimeout(function () {
+              var R = relay(); if (!R || c.open || self.destroyed) return;
+              var taken = false, h = R.guest(id, self._id, !(o && o.reliable), function (p) {
+                if (c.open || self.destroyed) return false;
+                var pc = c.peerConnection, dc = c.dataChannel; if (dc) dc.onopen = dc.onclose = dc.onmessage = dc.onerror = null;
+                if (pc) { pc.oniceconnectionstatechange = pc.onicecandidate = pc.ondatachannel = null; try { pc.close(); } catch (e) {} }
+                try { self._removeConnection(c); } catch (e) {}
+                taken = true; var go = adopt(c, p); setTimeout(go, 0); return true;
+              });
+              (self.tntR = self.tntR || []).push(h, c); c.on('open', function () { if (!taken) h.close(); });
+              c.on('close', function () { if (!taken) h.close(); });
+            }, this.tntSolo ? 0 : turn ? 7000 : 3000);
             setTimeout(function () { var pc = c.peerConnection; if (!c.open && pc && pc.remoteDescription && pc.signalingState !== 'closed') post({ type: 'tnt-net' }); }, 11000);
  c.on('open', function () { t = setTimeout(function () { if (c.open) enter(id); }, 800); }); c.on('close', function () { clearTimeout(t); if (vRoom === id) bye(15000); }); }
           return c;
         }
+        superEmit() { return super.emit.apply(this, arguments); }
+        emit(name, c) {
+          if (name === 'open') { clearTimeout(this.tntT); if (this.tntSolo && this.tntOpen) return true; this.tntOpen = true; }
+          // Oyuna yalnız həqiqətən açılan əlaqə verilir: yarımçıq qalanlar sonra "bağlandı" deyib oyunu pozmasın
+          if (name === 'connection' && c && !c.open) { var self = this; c.once('open', function () { if (self.destroyed) return; self.superEmit('connection', c); c.emit('open'); }); return true; }
+          return super.emit.apply(this, arguments);
+        }
+        /* PeerJS serveri əlçatmazdırsa, oyun yalnız ehtiyat yolla davam edir */
+        solo() {
+          if (this.tntSolo || this.tntOpen || this.destroyed || !relay()) return false;
+          this.tntSolo = true; this._id = this._id || 'r' + Math.random().toString(36).slice(2); this.emit('open', this._id); return true;
+        }
+        get disconnected() { return this.tntSolo ? false : super.disconnected; }
         /* Otaq sahibi həmin an tapılmayıbsa (telefonu başqa tətbiqdədir), dərhal imtina etmə: təklifi bir neçə dəfə təkrar göndər */
         emitError(type, err) {
           if (type === 'peer-unavailable') {
@@ -130,9 +178,19 @@
               return;
             }
           }
+          if (type === 'peer-unavailable' && (this.tntC || []).some(function (y) { return y.c.open && String(err).slice(-y.id.length) === y.id; })) return;
+          if (/^(network|server-error|socket-error|socket-closed)$/.test(type)) {
+            var me = this;
+            if (this.tntSolo || this.solo()) { this.tntKeep = true; Promise.resolve().then(function () { me.tntKeep = false; }); return; }
+          }
           return super.emitError(type, err);
         }
-        destroy() { bye(2500); return super.destroy(); }
+        destroy() {
+          if (this.tntKeep) return;                                // PeerJS öz xətasına görə bağlamaq istəyir, ehtiyat yol isə işləyir
+          bye(2500); clearTimeout(this.tntT);
+          if (this.tntH) this.tntH.close(); (this.tntR || []).forEach(function (x) { try { x.close(); } catch (e) {} });
+          return super.destroy();
+        }
       };
       W.tntWrapped = true; return W;
     };

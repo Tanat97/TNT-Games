@@ -529,7 +529,7 @@ function openPlayer(id, suffix) {
   document.body.appendChild(el); document.body.classList.add('playing');
   turnReady.then(() => { const f = el.querySelector('iframe'); if (el.isConnected) f.contentWindow.location.replace(new URL(f.dataset.src, location.href.split('#')[0])); });
 }
-function closePlayer() { TNTVoice.leave(); endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
+function closePlayer() { TNTVoice.leave(); TNTRelay.stop(); endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
 function TNT_track(id) {
   if (!prof) return;
   const recent = [id, ...(prof.recent || []).filter(x => x !== id)].slice(0, 6);
@@ -848,7 +848,7 @@ async function onResult(d) {
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.type === 'tnt-result') { onResult(e.data); if (sess && e.data.mode === 'online') sess.mode = 'online'; }
-  if (e.data.type === 'tnt-net' && $('#player') && !netWarned) { netWarned = true; setTimeout(() => { netWarned = false; }, 30000); toast('Dostunuzla əlaqə qurulmur', window.TNT_TURN.length ? 'Yenidən cəhd olunur. Alınmasa, hər ikiniz səhifəni yeniləyin.' : 'Şəbəkələriniz birbaşa əlaqəyə icazə vermir. Eyni Wi-Fi-a qoşulub yenidən yoxlayın.'); }
+  if (e.data.type === 'tnt-net' && $('#player') && !netWarned) { netWarned = true; setTimeout(() => { netWarned = false; }, 30000); toast('Dostunuzla əlaqə qurulmur', 'Yenidən cəhd olunur. Alınmasa, hər ikiniz səhifəni yeniləyin.'); }
   if (e.data.type === 'tnt-voice' && $('#player') && e.source === $('#player iframe').contentWindow) { if (e.data.room && prof) TNTVoice.join(e.data.room, prof.nick); else TNTVoice.leave(); }
   if (e.data.type === 'tnt-room' && $('#player')) {
     room = { game: e.data.game, suffix: e.data.suffix };

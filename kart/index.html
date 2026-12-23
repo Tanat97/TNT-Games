@@ -576,7 +576,7 @@ async function joinOnline(cd) {
       else if (msg.t === 'err') toast(msg.m);
     });
     hostConn.on('close', () => { if (mode === 'online') { toast('Otaq sahibi ilə əlaqə kəsildi'); $('st').textContent = 'Əlaqə kəsildi — otaq sahibinin səhifəsi açıq olmalıdır'; } });
-    setTimeout(() => { if (!got && mode === 'online' && !isHost) { closeNet(); mode = null; $('menu').hidden = false; onl('Otaq tapılmadı və ya otaq sahibinin səhifəsi bağlıdır'); } }, 9000);
+    setTimeout(() => { if (!got && mode === 'online' && !isHost) { closeNet(); mode = null; $('menu').hidden = false; onl('Otaq tapılmadı və ya otaq sahibinin səhifəsi bağlıdır'); } }, 25000);
   });
   peer.on('error', e => { const t = e && e.type; closeNet(); mode = null; $('menu').hidden = false; onl(t === 'peer-unavailable' ? 'Bu kodla otaq tapılmadı (otaq sahibinin səhifəsi açıq olmalıdır)' : 'Bağlantı xətası: ' + (t || e)); });
 }
@@ -595,6 +595,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { $('pick').hidden = 
 const q = new URLSearchParams(location.search).get('otaq');
 if (q) { $('code').value = q.toUpperCase(); joinOnline(q); }
 </script>
-<script src="../tnt.js?v=16"></script>
+<script src="../tnt.js?v=17"></script>
 </body>
 </html>
