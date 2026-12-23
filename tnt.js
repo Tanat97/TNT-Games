@@ -25,7 +25,8 @@
     reqem:   { id: 'reqem',   name: 'Rəqəm Yolu',        cx: 2, min: 5,  pl: '1 - 2', desc: 'Rəqəmli daşları boş xanaya sürüşdürün, 1-dən başlayaraq sıraya düzün. 3×3, 4×4 və 5×5 lövhə. Tək oynayın və ya dostunuzla eyni düzülüşdə onlayn yarışın.', added: 18 },
     sudoku:  { id: 'sudoku',  name: 'Sudoku',            cx: 3, min: 15, pl: '1 - 2', desc: 'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a qədər hər rəqəm bir dəfə yazılır. 4 çətinlik, qeydlər və izahlı ipucu. Tək oynayın və ya dostunuzla eyni tapmacada onlayn yarışın.', added: 19 },
     zer:     { id: 'zer',     name: 'Zər',               cx: 1, min: 3,  pl: '2',     desc: '1, 2 və ya 4 zər atın: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.', added: 20 },
-    eseb:    { id: 'eseb',    name: 'Əsəb',              cx: 5, min: 60, pl: '1', solo: true, desc: '2 sezon, 60 hiyləgər level: döşəmə yox olur, qapı qaçır, öz kölgəniz sizi qovur, ekran çevrilir. Əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.', added: 21 }
+    eseb:    { id: 'eseb',    name: 'Əsəb',              cx: 5, min: 60, pl: '1', solo: true, desc: '2 sezon, 60 hiyləgər level: döşəmə yox olur, qapı qaçır, öz kölgəniz sizi qovur, ekran çevrilir. Əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.', added: 21 },
+    futbol:  { id: 'futbol',  name: 'Mini Futbol',       cx: 3, min: 8,  pl: '2 - 4', desc: 'Yuxarıdan görünən sürətli futbol: topu itələyin, zərbə vurun, qol atın. 3, 5 və ya 8 dəqiqəlik 2 taym, qaydaları oyunu quran seçir. 1 × 1 və 2 × 2, dostlarla onlayn və ya botlara qarşı.', added: 22 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -60,7 +61,7 @@
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */

@@ -1,6 +1,6 @@
 # TNT Games
 
-Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər və Əsəb.
+Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb və Mini Futbol.
 
 **Oyna:** https://tanat97.github.io/TNT-Games/
 
@@ -30,7 +30,7 @@ Oyun platformada açıq və tab görünən olduqca vaxt sayılır (hər dəqiqə
 | `tnt.js` | Oyunlarla platforma arasında körpü (nəticə və otaq xəbərləri) |
 | `firebase-config.js` | Firebase layihəsinin veb açarı (gizli deyil) |
 | `firestore.rules` | Verilənlər bazasının təhlükəsizlik qaydaları (Firebase konsolunda dərc olunub) |
-| `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/`, `eseb/` | Oyunlar |
+| `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/`, `eseb/`, `futbol/` | Oyunlar |
 
 Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script src="../tnt.js"></script>` əlavə edin, oyun bitəndə `TNT.report('id', {result, mode, level})`, onlayn otaq yarananda `TNT.room('#KOD')` çağırın, sonra `tnt.js`-dəki `GAMES` siyahısına və `app.js`-dəki `cover()` funksiyasına əlavə edin.
 

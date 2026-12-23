@@ -258,6 +258,16 @@ function cover(id) {
       <g transform="translate(158 118) rotate(-10)"><path d="M-30-14L-35-50-9-30zM30-14L35-50 9-30z" fill="#1c0d12"/><rect x="-34" y="-32" width="68" height="62" rx="16" fill="#1c0d12"/><rect x="-24" y="26" width="17" height="18" fill="#1c0d12"/><rect x="8" y="26" width="17" height="18" fill="#1c0d12"/><rect x="-6" y="-14" width="13" height="22" fill="#fff"/><rect x="15" y="-14" width="13" height="22" fill="#fff"/></g>
       <g transform="translate(330 116) rotate(8)"><path d="M-14 48l-14 26h-12M14 48l20 18 8-8" fill="none" stroke="#7a2a12" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="-36" y="-58" width="72" height="110" fill="#7a2a12"/><rect x="-28" y="-50" width="56" height="102" fill="#fff4d6"/><circle cx="-10" cy="-18" r="9" fill="#fff" stroke="#7a2a12" stroke-width="4"/><circle cx="14" cy="-18" r="9" fill="#fff" stroke="#7a2a12" stroke-width="4"/><circle cx="-14" cy="-18" r="4" fill="#7a2a12"/><circle cx="10" cy="-18" r="4" fill="#7a2a12"/><circle cx="18" cy="14" r="5" fill="#d9301a"/></g></svg>`;
   }
+  if (id === 'futbol') {
+    /* Yuxarıdan meydança: mavinin yanından qapıya gedən zərbə */
+    const pl = (x, y, c, d, n) => `<ellipse cx="${x + 4}" cy="${y + 8}" rx="32" ry="32" fill="#0004"/><circle cx="${x}" cy="${y}" r="30" fill="${c}" stroke="${d}" stroke-width="6"/><text x="${x}" y="${y + 11}" font-size="32" text-anchor="middle" font-weight="900" fill="#fff" font-family="Arial Narrow,Arial,sans-serif">${n}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#3b7531"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 68 - 10}" y="22" width="68" height="${H - 44}" fill="${i % 2 ? '#4d8f3b' : '#579b43'}"/>`).join('')}
+      <g fill="none" stroke="#f2f8ea" stroke-width="5"><path d="M-10 22H330V${H - 22}H-10M330 52H256V${H - 52}H330"/><circle cx="0" cy="${H / 2}" r="82"/></g>
+      <path d="M330 78H376V${H - 78}H330z" fill="#0004" stroke="#fff" stroke-width="5"/><g stroke="#fff8" stroke-width="2"><path d="M342 78V${H - 78}M354 78V${H - 78}M366 78V${H - 78}M330 96H376M330 114H376M330 132H376M330 150H376M330 168H376"/></g>
+      <circle cx="330" cy="78" r="11" fill="#3f7fff" stroke="#fff" stroke-width="4"/><circle cx="330" cy="${H - 78}" r="11" fill="#3f7fff" stroke="#fff" stroke-width="4"/>
+      <path d="M150 178L268 120" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 16" opacity=".85"/>${pl(112, 196, '#e5484d', '#7d1c22', 1)}${pl(66, 88, '#e5484d', '#7d1c22', 2)}${pl(214, 72, '#3f7fff', '#173f94', 1)}${pl(262, 196, '#3f7fff', '#173f94', 2)}
+      <circle cx="292" cy="116" r="19" fill="#0004"/><circle cx="288" cy="110" r="18" fill="#fff" stroke="#1b2420" stroke-width="4"/><circle cx="288" cy="110" r="6" fill="#1b2420"/></svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -314,7 +324,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['eseb']]
+  arcade: ['Arkada', ['futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
