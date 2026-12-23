@@ -19,7 +19,7 @@
       get waiting() { return wait; },
       send(json) { if (dead || (loose && wait > 4)) return; buf.push(json); if (!t) t = setTimeout(flush, 40); },
       read() { const r = node.child(inp), f = r.on('child_added', s => { const v = s.val(); s.ref.remove().catch(() => {}); if (!dead && p.onmsg && typeof v === 'string') p.onmsg(v); }); offs.push(() => r.off('child_added', f)); },
-      end() { if (dead) return; dead = true; clearTimeout(t); offs.forEach(f => f()); live.delete(p); if (p.onclose) p.onclose(); },
+      end() { if (dead) return; dead = true; clearTimeout(t); offs.forEach(f => f()); live.delete(p); try { if (p.onclose) p.onclose(); } catch (e) { console.warn('relay', e); } },
       close() { if (dead) return; if (buf.length) flush(); setTimeout(() => node.remove().catch(() => {}), 300); p.end(); }
     };
     live.add(p); return p;
