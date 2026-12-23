@@ -25,7 +25,7 @@
     reqem:   { id: 'reqem',   name: 'Rəqəm Yolu',        cx: 2, min: 5,  pl: '1 - 2', desc: 'Rəqəmli daşları boş xanaya sürüşdürün, 1-dən başlayaraq sıraya düzün. 3×3, 4×4 və 5×5 lövhə. Tək oynayın və ya dostunuzla eyni düzülüşdə onlayn yarışın.', added: 18 },
     sudoku:  { id: 'sudoku',  name: 'Sudoku',            cx: 3, min: 15, pl: '1 - 2', desc: 'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a qədər hər rəqəm bir dəfə yazılır. 4 çətinlik, qeydlər və izahlı ipucu. Tək oynayın və ya dostunuzla eyni tapmacada onlayn yarışın.', added: 19 },
     zer:     { id: 'zer',     name: 'Zər',               cx: 1, min: 3,  pl: '2',     desc: '1, 2 və ya 4 zər atın: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.', added: 20 },
-    eseb:    { id: 'eseb',    name: 'Əsəb',              cx: 4, min: 30, pl: '1', solo: true, desc: '30 hiyləgər level: döşəmə yox olur, tikanlar tərpənir, qapı sizdən qaçır. Qapıya çatın, əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.', added: 21 }
+    eseb:    { id: 'eseb',    name: 'Əsəb',              cx: 5, min: 60, pl: '1', solo: true, desc: '2 sezon, 60 hiyləgər level: döşəmə yox olur, qapı qaçır, öz kölgəniz sizi qovur, ekran çevrilir. Əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.', added: 21 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -48,7 +48,8 @@
     'Rezinləri dirəklərə çək, üçbucaqları bağla və içinə öz fişkanı qoy. Ən çox üçbucaq tutan qazanır. Dostlarla onlayn və ya 1-3 bota qarşı.',
     'Rəqəmli daşları boş xanaya sürüşdür, 1-dən başlayaraq sıraya düz. 3×3, 4×4 və 5×5 lövhə. Tək oyna, rekordunu yenilə və ya dostunla eyni düzülüşdə onlayn yarış.',
     'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a hər rəqəm bir dəfə. 4 çətinlik, qeydlər və izahlı ipucu. Tək oyna və ya dostunla eyni tapmacada onlayn yarış.',
-    '1, 2 və ya 4 zər at: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.'
+    '1, 2 və ya 4 zər at: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.',
+    '30 hiyləgər level: döşəmə yox olur, tikanlar tərpənir, qapı sizdən qaçır. Qapıya çatın, əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.'
   ];
   var RANKS = [[1, 'Yeni başlayan'], [3, 'Həvəskar'], [5, 'Təcrübəli'], [8, 'Usta'], [12, 'Qrossmeyster']];
   /* Rəqəmə düzgün şəkilçi: 3-cü, 6-cı, 10-cu, 20-ci; 20-yə, 40-a, 100-ə */

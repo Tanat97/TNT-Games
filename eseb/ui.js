@@ -2,10 +2,13 @@
 {
   const { T, W, H, PW, PH, LEVELS } = LD, VW = W * T, VH = H * T;
   const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
-  // One palette per five levels: [air, ground, danger, accent]
+  // One palette per five levels: [air, ground, danger, accent, body, eyes]
   const PAL = [
     ['#ffb52e', '#7a2a12', '#fff4d6', '#d9301a'], ['#f2705b', '#4a1030', '#ffe9d9', '#ffd23f'], ['#57b8c9', '#123a52', '#ffffff', '#ff5a3c'],
-    ['#b8a1d9', '#33204f', '#fff6e0', '#ff4f6d'], ['#f5d9a8', '#8a3b1e', '#2b1410', '#1f7a8c'], ['#d62839', '#1f0a12', '#ffe3e0', '#ffc21a']
+    ['#b8a1d9', '#33204f', '#fff6e0', '#ff4f6d'], ['#f5d9a8', '#8a3b1e', '#2b1410', '#1f7a8c'], ['#d62839', '#1f0a12', '#ffe3e0', '#ffc21a', '#ffe3e0', '#1f0a12'],
+    // Season 2; the last two are the player's body and eyes
+    ['#e9e4d4', '#1d2b53', '#e4572e', '#e4572e'], ['#3f7d6e', '#12211f', '#ffd9c2', '#ff8552', '#fff3e6', '#12211f'], ['#f08a9b', '#5a1238', '#fffbe8', '#ffe14d'],
+    ['#2f4b8f', '#0d1430', '#ffe9b8', '#ff6b5e', '#fff3d6', '#0d1430'], ['#c9c24a', '#3b3a10', '#fffef0', '#c2331f'], ['#241a24', '#d43a2c', '#fff0dc', '#ffc21a', '#fff0dc', '#241a24']
   ];
   const TAUNT = {
     spike: ['Tikan. Klassika.', 'Sivri idi, hə?', 'Gözləriniz bağlı oynayırsınız?', 'Tikan 1, siz 0.'],
@@ -13,13 +16,17 @@
     crush: ['Yastı oldunuz.', 'Tavan salam göndərdi.', 'Çox yavaş.'],
     saw: ['Mişar daha sürətlidir.', 'İndi sizdən iki dənədir.'],
     fake: ['Hər parıldayan qızıl deyil.', 'İnandınız?', 'Buna kim inanar?'],
+    ghost: ['Özünüzə uduzdunuz.', 'Kölgəniz sizdən sürətlidir.', 'Keçmişiniz sizi tutdu.'],
+    limit: ['Limit bitdi.', 'Saymağı bacarırsınız?'],
     still: ['Dayanmayın dedik.', 'Oxumağı bacarırsınız?']
   };
 
   // ---- Saved progress (works without storage too)
-  let save = { max: 0, done: [], deaths: 0, mute: false };
+  const PER = 30; // levels in a season
+  let save = { max: 0, max2: 0, sea: 0, done: [], deaths: 0, mute: false };
   try { const v = JSON.parse(localStorage.getItem('eseb30')); if (v && Array.isArray(v.done)) save = { ...save, ...v }; } catch (e) { }
-  save.max = Math.max(0, Math.min(LEVELS.length - 1, save.max | 0));
+  save.max = Math.max(0, Math.min(PER - 1, save.max | 0)); save.max2 = Math.max(0, Math.min(PER - 1, save.max2 | 0)); save.sea = save.sea ? 1 : 0;
+  const top = sea => sea ? save.max2 : save.max;
   const store = () => { try { localStorage.setItem('eseb30', JSON.stringify(save)); } catch (e) { } };
 
   // ---- Sound
@@ -54,21 +61,28 @@
   }
   function start(i) { wake(); load(i, true); show('play'); }
   function menu() {
-    $('grid').innerHTML = LEVELS.map((l, i) => `<button data-i="${i}" ${i > save.max ? 'disabled' : ''} class="${save.done.includes(i) ? 'done' : ''}" aria-label="Level ${i + 1}">${i + 1}</button>`).join('');
-    $('play').textContent = save.max || save.done.length ? 'Davam et: level ' + (save.max + 1) : 'Oyna';
+    const sea = save.sea, from = sea * PER, m = top(sea);
+    $('menu').classList.toggle('two', !!sea);
+    ['s1', 's2'].forEach((id, i) => $(id).setAttribute('aria-pressed', i === sea));
+    $('grid').innerHTML = LEVELS.slice(from, from + PER).map((l, i) => `<button data-i="${from + i}" ${i > m ? 'disabled' : ''} class="${save.done.includes(from + i) ? 'done' : ''}" aria-label="Level ${i + 1}">${i + 1}</button>`).join('');
+    $('play').textContent = m || save.done.includes(from) ? 'Davam et: level ' + (m + 1) : 'Oyna';
+    $('lead').textContent = sea ? 'Yeni 30 level. Kölgəniz sizi qovur, ekran çevrilir, tullanışlar sayılır.' : '30 level. Hər birində bir qapı var. Sadəcə ona çatın.';
     $('stat').textContent = save.deaths ? 'İndiyə qədər ' + save.deaths + ' dəfə ölmüsünüz.' : 'Hələ ölməmisiniz. Hələ.';
   }
   function advance(won) {
     if (won && !save.done.includes(n)) {
       save.done.push(n);
       // The first clear of each level counts as one win; later levels are worth more. Skips and deaths are not reported.
-      if (window.TNT) TNT.report('eseb', { result: 'win', mode: 'bot', level: Math.floor(n / 10) });
+      if (window.TNT) TNT.report('eseb', { result: 'win', mode: 'bot', level: Math.min(2, Math.floor(n / 10)) });
     }
-    if (n + 1 < LEVELS.length) { save.max = Math.max(save.max, n + 1); store(); load(n + 1, true); }
+    const sea = n / PER | 0, i = n % PER;
+    if (i + 1 < PER) { if (sea) save.max2 = Math.max(save.max2, i + 1); else save.max = Math.max(save.max, i + 1); store(); load(n + 1, true); }
     else {
       store(); show('end');
-      const left = LEVELS.length - save.done.length;
-      $('score').textContent = `Cəmi ${save.deaths} dəfə öldünüz. ` + (left ? `Amma ${left} leveli keçmədən atlamısınız. Biz bilirik.` : 'Gedin, su için, dincəlin. Buna layiqsiniz.');
+      const left = PER - save.done.filter(d => (d / PER | 0) === sea).length;
+      $('endT').textContent = sea ? 'Bu dəfə doğrudan bitdi.' : 'Bitdi. Doğrudan?';
+      $('nextS').hidden = !!sea;
+      $('score').textContent = `Cəmi ${save.deaths} dəfə öldünüz. ` + (left ? `Amma ${left} leveli keçmədən atlamısınız. Biz bilirik.` : 'Gedin, su için, dincəlin. Buna layiqsiniz.') + (sea ? '' : ' 2-ci sezon isə sizi gözləyir.');
     }
   }
   function tick() {
@@ -122,6 +136,9 @@
       g.fillStyle = P[3]; rect(x, y, w, 5); g.fillStyle = P[1]; rect(x + 8, y + 5, 5, h - 5); rect(x + w - 13, y + 5, 5, h - 5);
     } else if (o.k === 'k') {
       const b = Math.sin(frame * .08) * 3; g.strokeStyle = P[2]; g.lineWidth = 5; g.beginPath(); g.arc(x + 7, y + 10 + b, 6, 0, 7); g.moveTo(x + 13, y + 10 + b); g.lineTo(x + 27, y + 10 + b); g.lineTo(x + 27, y + 18 + b); g.stroke();
+    } else if (o.k === 'g') {
+      g.globalAlpha = 0.6; g.fillStyle = P[3]; g.beginPath(); g.roundRect(x, y + 4, w, h - 4, 5); g.moveTo(x + 1, y + 8); g.lineTo(x, y); g.lineTo(x + 7, y + 4); g.moveTo(x + w - 1, y + 8); g.lineTo(x + w, y); g.lineTo(x + w - 7, y + 4); g.fill();
+      g.globalAlpha = 1; g.fillStyle = P[2]; rect(x + 5, y + 10, 4, 4); rect(x + 12, y + 10, 4, 4);
     } else if (o.k === 'd' || o.k === 'f') {
       const lock = o.k === 'd' && s.keys < (L.need || 0);
       g.fillStyle = P[1]; rect(x - 4, y - 4, w + 8, h + 4); g.fillStyle = lock ? P[1] : P[2]; rect(x, y, w, h);
@@ -137,7 +154,7 @@
     const p = s.p, run = Math.abs(p.vx) > 0.5 && p.on >= 0, air = p.on < 0, leg = run ? Math.sin(frame * .6) * 4 : 0;
     g.save(); g.translate(p.x + PW / 2, p.y + PH / 2); g.scale(p.face, p.g);
     if (s.win) { const k = wait / 34; g.scale(k, k); }
-    const ink = n >= 25 ? '#ffe3e0' : '#1c0d12', eye = n >= 25 ? '#1f0a12' : '#fff';
+    const ink = P[4] || '#1c0d12', eye = P[5] || '#fff';
     g.fillStyle = ink; rect(-7, 7, 5, 6 + Math.min(0, leg)); rect(2, 7, 5, 6 + Math.min(0, -leg));
     g.beginPath(); g.roundRect(-10, -9, 20, 18, 5); g.fill();
     g.beginPath(); g.moveTo(-9, -5); g.lineTo(-10, -13); g.lineTo(-3, -9); g.moveTo(9, -5); g.lineTo(10, -13); g.lineTo(3, -9); g.fill();
@@ -148,18 +165,22 @@
     const P = PAL[n / 5 | 0], k = cv.width / VW, snap = v => Math.round(v * k) / k; // whole device pixels, so floor seams never give a trap away
     g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = P[0]; rect(0, 0, VW, VH);
     if (shake) g.translate(snap((Math.random() - .5) * shake), snap((Math.random() - .5) * shake));
-    text(n + 1, VW / 2, 330, 230, P[1], 'center', 0.09);
-    text(L.say, VW / 2, 175, 24, P[1], 'center', 0.8);
+    text(n % PER + 1, VW / 2, 330, 230, P[1], 'center', 0.09);
+    text(L.say, VW / 2, 175, 24, P[4] || P[1], 'center', 0.85);
+    g.save();
+    if (s.view === 'x') { g.translate(VW, 0); g.scale(-1, 1); } else if (s.view === 'y') { g.translate(0, VH); g.scale(1, -1); }
     L.o.forEach((o, i) => { if (o.k !== 'b' && s.o[i].on) thing(o, s.o[i], P); });
-    if (!s.dead) hero(P);
+    if (!s.dead && !(s.hide && frame % 100 > 7)) hero(P); // when hidden, a glimpse every 1.7 s
     g.fillStyle = P[1];
     L.o.forEach((o, i) => { const q = s.o[i]; if (o.k === 'b' && q.on && q.seen) { const a = snap(q.x), b = snap(q.y); rect(a, b, snap(q.x + o.pw) - a, snap(q.y + o.ph) - b); } });
     if (s.dark) {
       const x = s.p.x + PW / 2, y = s.p.y + PH / 2, r = g.createRadialGradient(x, y, 38, x, y, 88);
       r.addColorStop(0, 'rgba(8,4,12,0)'); r.addColorStop(1, 'rgb(8,4,12)'); g.fillStyle = r; rect(-20, -20, VW + 40, VH + 40);
     }
-    g.fillStyle = n >= 25 ? '#ffe3e0' : '#1c0d12'; parts.forEach(q => rect(q.x - q.r / 2, q.y - q.r / 2, q.r, q.r));
-    text(`${n + 1}. ${L.name}`, 20, 40, 22, '#fff');
+    g.fillStyle = P[4] || '#1c0d12'; parts.forEach(q => rect(q.x - q.r / 2, q.y - q.r / 2, q.r, q.r));
+    g.restore();
+    text(`${n % PER + 1}. ${L.name}`, 20, 40, 22, '#fff');
+    if (L.m && L.m.maxj) text(`Tullanış: ${L.m.maxj - s.jumps}`, 150, 68, 17, '#fff');
     text(`Ölüm: ${save.deaths}`, 20, 68, 17, '#fff');
     if (noteT > 0) text(note, VW / 2, 480, 28, '#fff', 'center', Math.min(1, noteT / 20), P[1]);
   }
@@ -192,7 +213,9 @@
   });
   function mute() { save.mute = !save.mute; store(); label(); }
   function label() { $('mute').textContent = save.mute ? 'Səs: yox' : 'Səs: var'; $('mute').setAttribute('aria-pressed', save.mute); }
-  $('play').onclick = () => start(save.max);
+  $('play').onclick = () => start(save.sea * PER + top(save.sea));
+  ['s1', 's2'].forEach((id, i) => { $(id).onclick = () => { save.sea = i; store(); menu(); }; });
+  $('nextS').onclick = () => { save.sea = 1; store(); show('menu'); };
   $('grid').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) start(+b.dataset.i); };
   $('again').onclick = e => { e.currentTarget.blur(); load(n); };
   $('mute').onclick = e => { e.currentTarget.blur(); mute(); };

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8">
-<title>Əsəb: 30 level</title>
+<title>Əsəb: 60 level</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -10,6 +10,9 @@ canvas{display:block}
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:16px;overflow:auto;touch-action:pan-y;text-align:center}
 .panel[hidden],[hidden]{display:none!important}
 #menu{background:#e8402a;background-image:linear-gradient(#e8402a 62%,#2a0d14 62%)}
+#menu.two{background:#2f4b8f;background-image:linear-gradient(#2f4b8f 62%,#0d1430 62%)}
+#menu.two #grid button:disabled{background:#1b2550;color:#a9b4dd}
+#tabs{display:flex;gap:8px}#tabs button{background:rgba(0,0,0,.28);color:#fff}#tabs button[aria-pressed=true]{background:#ffc21a;color:#2a0d14}
 #end{background:#ffc21a;color:#2a0d14}
 h1{margin:0;font-size:clamp(44px,11vmin,92px);line-height:1;font-weight:900;color:#fff}
 #end h1{color:#2a0d14}
@@ -33,10 +36,10 @@ button:hover{background:#ffc21a}button:focus-visible{outline:4px solid #ffc21a;o
 <button id="pl" aria-label="Sola"><svg viewBox="0 0 10 10"><path d="M8 0v10L1 5z"/></svg></button>
 <button id="pr" aria-label="Sağa"><svg viewBox="0 0 10 10"><path d="M2 0v10l7-5z"/></svg></button>
 <button id="pj" aria-label="Tullan"><svg viewBox="0 0 10 10"><path d="M0 8h10L5 1z"/></svg></button></div>
-<div id="menu" class="panel"><h1>Əsəb</h1><p>30 level. Hər birində bir qapı var. Sadəcə ona çatın.</p>
+<div id="menu" class="panel"><h1>Əsəb</h1><div id="tabs"><button id="s1">1-ci sezon</button><button id="s2">2-ci sezon</button></div><p id="lead"></p>
 <button id="play">Oyna</button><div id="grid"></div>
 <p id="stat"></p><p>Ox düymələri və ya A/D: hərəkət. Boşluq, W və ya yuxarı ox: tullanmaq. R: yenidən. Esc: menyu.</p></div>
-<div id="end" class="panel" hidden><h1>Bitdi. Doğrudan.</h1><p id="score"></p><button id="home">Menyuya qayıt</button></div>
-<script src="engine.js?v=1"></script><script src="levels.js?v=1"></script><script src="ui.js?v=1"></script>
-<script src="../tnt.js?v=7"></script>
+<div id="end" class="panel" hidden><h1 id="endT"></h1><p id="score"></p><button id="nextS" hidden>2-ci sezona keç</button><button id="home">Menyuya qayıt</button></div>
+<script src="engine.js?v=2"></script><script src="levels.js?v=2"></script><script src="levels2.js?v=2"></script><script src="ui.js?v=2"></script>
+<script src="../tnt.js?v=8"></script>
 </body></html>

@@ -16,6 +16,8 @@
   const room = [B(0, 0, 32, 3), B(0, 0, 1, 18), B(31, 0, 1, 18)];
   const L = (name, say, o, tr = [], more = {}) => ({ name, say, s: [2, 12], o: [...room, ...o], tr, ...more });
 
+  LD.kit = { B, fl, S, hid, up, CS, D, K, Z, drop, L }; // shared with levels2.js
+
   LD.LEVELS = [
     // ---- 1-5
     L('Asan level', 'Sağa gedin. Vəssalam.',

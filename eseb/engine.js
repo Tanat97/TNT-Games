@@ -17,6 +17,7 @@
         if (['mv', 'on', 'off', 'ch'].includes(a[0]) && !(a[1] in L.ids)) throw Error('Unknown object ' + a[1] + ' in ' + L.name);
       });
     });
+    L.ghost = Math.max(0, ...L.o.map(o => o.k === 'g' ? o.dl : 0));
     L.ready = true;
     return L;
   }
@@ -26,7 +27,7 @@
     const m = L.m || {};
     return {
       t: 0, dead: '', win: false, keys: 0, jumps: 0, still: 0, msg: '',
-      rev: !!m.rev, dark: false, spd: m.spd || 1, gm: m.gm || 1,
+      rev: !!m.rev, dark: false, wind: m.wind || 0, jm: 1, view: m.view || '', hide: false, hist: [], spd: m.spd || 1, gm: m.gm || 1,
       p: { x: L.s[0] * T, y: L.s[1] * T + T - PH, vx: 0, vy: 0, g: 1, gr: 0, jb: 0, on: -1, pj: false, sp: false, face: 1 },
       o: L.o.map(o => ({ x: o.px, y: o.py, bx: o.px, by: o.py, tx: o.px, ty: o.py, sp: 0, ch: 0, on: o.on !== false, seen: !o.inv })),
       tr: L.tr.map(() => -1), // -1 waiting, >=0 countdown, -2 done, -3 done until the zone is left
@@ -35,7 +36,7 @@
   }
 
   function clone(s) {
-    return { ...s, p: { ...s.p }, o: s.o.map(o => ({ ...o })), tr: s.tr.slice(), ev: [] };
+    return { ...s, p: { ...s.p }, o: s.o.map(o => ({ ...o })), tr: s.tr.slice(), hist: s.hist.slice(), ev: [] };
   }
 
   const hit = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
@@ -52,6 +53,10 @@
       case 'rev': s.rev = a[1]; s.ev.push('flip'); break;
       case 'dark': s.dark = a[1]; s.ev.push('flip'); break;
       case 'spd': s.spd = a[1]; s.ev.push('flip'); break;
+      case 'wind': s.wind = a[1]; s.ev.push('flip'); break;
+      case 'jm': s.jm = a[1]; s.ev.push('flip'); break;
+      case 'view': s.view = a[1]; s.ev.push('flip'); break; // drawing only: 'x' or 'y' mirrors the screen
+      case 'hide': s.hide = a[1]; s.ev.push('flip'); break; // drawing only: the player is invisible
       case 'gm': s.gm = a[1]; s.ev.push('flip'); break;
       case 'tp': s.p.x = a[1] * T; s.p.y = a[2] * T + T - PH; s.p.vx = s.p.vy = 0; s.p.on = -1; s.ev.push('flip'); break;
       case 'msg': s.msg = a[1]; break;
@@ -70,10 +75,20 @@
       if (s.tr[i] === -2) continue;
       const inside = !r.pz || hit(p.x, p.y, PW, PH, r.pz[0], r.pz[1], r.pz[2], r.pz[3]);
       if (s.tr[i] === -3) { if (!inside) s.tr[i] = -1; continue; }
-      if (s.tr[i] === -1 && inside && (r.t === undefined || s.t >= r.t) && (!r.k || s.keys >= r.k) &&
+      if (s.tr[i] === -1 && inside && (r.t === undefined || s.t >= r.t) && (!r.k || s.keys >= r.k) && (!r.j || s.jumps >= r.j) &&
         (r.n === undefined || s.tr[r.n] <= -2)) s.tr[i] = r.dl || 0;
       if (s.tr[i] === 0) { r.a.forEach(a => act(L, s, a)); s.tr[i] = r.rep ? -3 : -2; }
       else if (s.tr[i] > 0) s.tr[i]--;
+    }
+
+    // Shadows replay the player's own path, o.dl frames later
+    if (L.ghost) {
+      s.hist.push(p.x, p.y);
+      if (s.hist.length > 2 * (L.ghost + 1)) s.hist.splice(0, 2);
+      for (let i = 0; i < O.length; i++) if (O[i].k === 'g') {
+        const q = s.o[i], h = s.hist.length - 2 * (O[i].dl + 1);
+        q.on = h >= 0; if (q.on) { q.x = q.bx = s.hist[h]; q.y = q.by = s.hist[h + 1]; }
+      }
     }
 
     // Moving objects
@@ -113,27 +128,30 @@
     // Player input
     let dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
     if (s.rev) dir = -dir;
+    if (m.run) dir = p.face; // cannot stop, turns round at walls
     if (dir) p.face = dir;
     const goal = dir * MAXV * s.spd, acc = m.ice ? 0.09 : 0.65 * s.spd;
     p.vx = p.vx < goal ? Math.min(goal, p.vx + acc) : Math.max(goal, p.vx - acc);
     if (inp.j && !p.pj) p.jb = 7;
     p.pj = !!inp.j;
     if (p.jb > 0 && p.gr > 0) {
+      if (m.maxj && s.jumps >= m.maxj) return die(s, 'limit');
       p.jb = 0; p.gr = 0; p.on = -1; p.sp = false; s.jumps++;
       if (m.flip) { p.g *= -1; p.vy = 0; s.ev.push('flip'); }
-      else { p.vy = -JUMP * p.g; s.ev.push('jump'); }
+      else { p.vy = -JUMP * s.jm * p.g; s.ev.push('jump'); }
     } else if (p.jb > 0) p.jb--;
     if (!inp.j && !p.sp && p.vy * p.g < -4) p.vy = -4 * p.g;
     p.vy = Math.max(-19, Math.min(11, p.vy * p.g + GRAV * s.gm)) * p.g;
 
     // Horizontal, then vertical collision
-    p.x += p.vx;
+    p.x += p.vx + s.wind;
     for (let i = 0; i < O.length; i++) {
       const o = O[i], q = s.o[i];
       if (!solid(o, q) || !hit(p.x, p.y, PW, PH, q.x, q.y, o.pw, o.ph)) continue;
       if (!q.seen) { q.seen = true; s.ev.push('bonk'); }
       p.x = p.x + PW / 2 < q.x + o.pw / 2 ? q.x - PW : q.x + o.pw;
       p.vx = 0;
+      if (m.run) p.face = p.x + PW / 2 < q.x + o.pw / 2 ? -1 : 1;
     }
     p.y += p.vy;
     let land = -1;
@@ -159,9 +177,10 @@
         if (dx * dx + dy * dy < r * r) return die(s, 'saw');
         continue;
       }
-      const e = o.k === 's' || o.k === 'u' ? 5 : o.k === 'k' ? -4 : 6;
+      const e = 'sug'.includes(o.k) ? 5 : o.k === 'k' ? -4 : 6;
       if (!hit(p.x, p.y, PW, PH, q.x + e, q.y + e, o.pw - 2 * e, o.ph - 2 * e)) continue;
       if (o.k === 's' || o.k === 'u') return die(s, 'spike');
+      if (o.k === 'g') return die(s, 'ghost');
       if (o.k === 'f' || o.k === 'c') return die(s, 'fake');
       if (o.k === 'k') { q.on = false; s.keys++; s.ev.push('key'); }
       if (o.k === 't' && p.vy * p.g >= 0) { p.vy = -18 * p.g; p.sp = true; p.gr = 0; p.on = -1; s.ev.push('spring'); }
