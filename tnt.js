@@ -27,7 +27,8 @@
     zer:     { id: 'zer',     name: 'Zər',               cx: 1, min: 3,  pl: '2',     desc: '1, 2 və ya 4 zər atın: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.', added: 20 },
     eseb:    { id: 'eseb',    name: 'Əsəb',              cx: 5, min: 60, pl: '1', solo: true, desc: '2 sezon, 60 hiyləgər level: döşəmə yox olur, qapı qaçır, öz kölgəniz sizi qovur, ekran çevrilir. Əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.', added: 21 },
     futbol:  { id: 'futbol',  name: 'Mini Futbol',       cx: 3, min: 8,  pl: '2 - 4', desc: 'Yuxarıdan görünən sürətli futbol: topu itələyin, zərbə vurun, qol atın. 3, 5 və ya 8 dəqiqəlik 2 taym, qaydaları oyunu quran seçir. 1 × 1 və 2 × 2, dostlarla onlayn və ya botlara qarşı.', added: 22 },
-    durna:   { id: 'durna',   name: 'Durna Yuvası',      cx: 4, min: 45, pl: '1', solo: true, desc: 'Dedektiv hekayə: qarla kəsilmiş dağ evi, səkkiz qonaq və ölümləri əvvəlcədən deyən bir nəğmə. Dəlil toplayın, qonaqları sorğulayın, qatilin adını deyin. İlk həll reytinqə yazılır.', added: 23 }
+    durna:   { id: 'durna',   name: 'Durna Yuvası',      cx: 4, min: 45, pl: '1', solo: true, desc: 'Dedektiv hekayə: qarla kəsilmiş dağ evi, səkkiz qonaq və ölümləri əvvəlcədən deyən bir nəğmə. Dəlil toplayın, qonaqları sorğulayın, qatilin adını deyin. İlk həll reytinqə yazılır.', added: 23 },
+    koz:     { id: 'koz',     name: 'Köz Karvanı',       cx: 3, min: 25, pl: '1 - 4', solo: true, desc: 'Gecə səhrasında canlı çıraqlar: heç kim öz işığı ilə keçə bilmir. Bir-birinizə işıq tutun, yağışdan keçin, mayakı birlikdə yandırın. 10 səviyyə, bir ekranda 1–4 oyunçu. Hər səviyyənin ilk keçilişi reytinqə yazılır.', added: 24 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -62,7 +63,7 @@
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */

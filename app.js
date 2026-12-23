@@ -276,6 +276,12 @@ function cover(id) {
       <rect x="76" y="156" width="248" height="90" fill="#43252f"/><path d="M58 160l44-42h196l44 42z" fill="#eef4fb"/><path d="M84 156l28-26h176l28 26z" fill="#2f1c26"/><path d="M160 158l40-50 40 50z" fill="#eef4fb"/><path d="M170 158l30-37 30 37z" fill="#43252f"/>${w(96, 174, 1)}${w(136, 174, 0)}${w(240, 174, 0)}${w(280, 174, 1)}<path d="M184 246v-50a16 16 0 0 1 32 0v50z" fill="#8e2f43"/><circle cx="209" cy="220" r="2.5" fill="#ffcf86"/>
       <path d="M-10 250c90-24 150 2 210-6s130-16 210 2v40H-10z" fill="#dbe6f4"/><g fill="#fff">${[[30, 40], [92, 28], [150, 62], [206, 24], [360, 50], [376, 150], [44, 130], [222, 88], [130, 100], [20, 196]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3"/>`).join('')}</g></svg>`;
   }
+  if (id === 'koz') {
+    /* Gecə səhrası, ay daşından körpü və iki yanan saxsı çıraq */
+    const lamp = (x, y, c, d) => `<g transform="translate(${x} ${y})"><circle cy="-46" r="74" fill="#ffb347" opacity=".2"/><circle cx="-31" cy="-32" r="15" fill="none" stroke="${d}" stroke-width="9"/><path d="M-15-70h30q0 14 15 30 0 34-30 34t-30-34q15-16 15-30z" fill="${c}"/><path d="M-20-76h40v10h-40z" fill="${d}"/><ellipse cx="9" cy="-38" rx="12" ry="13" fill="#fff6df"/><circle cx="13" cy="-38" r="6" fill="#2a1330"/><path d="M2-118q24 26 10 42h-24q-14-18 14-42z" fill="#ff7a2f"/><path d="M1-100q13 15 5 24h-12q-7-11 7-24z" fill="#fff3c4"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#3a1d55"/><circle cx="322" cy="58" r="30" fill="#ffe3b0"/><circle cx="335" cy="50" r="27" fill="#3a1d55"/><path d="M-10 190q90-70 200-20t220-30v120H-10z" fill="#8c3f52"/><path d="M-10 206h96v60H-10zM314 206h96v60h-96z" fill="#5a2a35"/><path d="M-10 200h96v10H-10zM314 200h96v10h-96z" fill="#e9b872"/>
+      ${[92, 148, 204, 260].map(x => `<rect x="${x}" y="200" width="48" height="16" rx="8" fill="#d9f3ff"/>`).join('')}${lamp(142, 200, '#2fa79b', '#17635f')}${lamp(252, 200, '#c23b55', '#74203a')}<g fill="#fff3c4">${[[40, 40], [96, 74], [190, 30], [246, 52], [372, 118], [28, 118]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6"/>`).join('')}</g></svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -332,7 +338,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['futbol', 'eseb']]
+  arcade: ['Arkada', ['koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -672,6 +678,9 @@ const durnaScore = s => (s.g || 0) * 1e4 + (s.done ? 9000 : (s.ch | 0) * 1000 + 
 const SAVES = {
   /* Durna Yuvası: ən son başlanan oyun, eyni oyundursa ən irəli getmişi qalır */
   'durna-yuvasi-1': { json: true, merge: (a, b) => Object.assign({}, durnaScore(a) > durnaScore(b) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
+  /* Köz Karvanı: ən irəli səviyyə və hər səviyyədə ən çox qığılcım; dil, səs, oyunçu sayı bu cihazdakı kimi qalır */
+  'koz-karvani': { json: true, merge: (a, b) => Object.assign({}, b, a, { open: Math.max(a.open | 0, b.open | 0, 1), end: Math.max(a.end | 0, b.end | 0),
+    best: Array.from({ length: Math.max((a.best || []).length, (b.best || []).length) }, (_, i) => Math.max((a.best || [])[i] | 0, (b.best || [])[i] | 0)) }) },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };
