@@ -78,6 +78,35 @@
     if (window.parent !== window) { try { window.parent.postMessage(msg, location.origin); } catch (e) {} }
   }
 
+  /* ---------- səsli söhbət: oyunun onlayn otağını tanı ----------
+     Bütün oyunlar PeerJS işlədir: otağı yaradan sabit adla Peer açır, qoşulan isə həmin ada connect() edir.
+     Həmin ad hər iki tərəfdə eynidir, ona görə səs otağının adı kimi platformaya göndərilir. */
+  if (gameId && window.parent !== window) {
+    var vRoom = null, vT = 0;
+    var enter = function (id) { clearTimeout(vT); if (vRoom !== id) { vRoom = id; post({ type: 'tnt-voice', room: id }); } };
+    var bye = function (ms) { clearTimeout(vT); if (vRoom) vT = setTimeout(function () { vRoom = null; post({ type: 'tnt-voice', room: null }); }, ms); };
+    var wrap = function (P) {
+      if (!P || P.tntWrapped) return P;
+      var W = class extends P {
+        constructor(id, o) {
+          super(id, o);
+          if (vRoom) bye(15000);                                   // yenidən qoşulma: otaq dərhal bağlanmasın
+          if (typeof id === 'string') this.on('open', function () { enter(id); });
+          this.on('close', function () { bye(2500); });
+        }
+        connect(id, o) {
+          var c = super.connect(id, o), t = 0;
+          if (c) { c.on('open', function () { t = setTimeout(function () { if (c.open) enter(id); }, 800); }); c.on('close', function () { clearTimeout(t); if (vRoom === id) bye(15000); }); }
+          return c;
+        }
+        destroy() { bye(2500); return super.destroy(); }
+      };
+      W.tntWrapped = true; return W;
+    };
+    var Cur = wrap(window.Peer);
+    try { Object.defineProperty(window, 'Peer', { configurable: true, enumerable: true, get: function () { return Cur; }, set: function (P) { Cur = wrap(P); } }); } catch (e) {}
+  }
+
   window.TNT = {
     GAMES: GAMES, levelOf: levelOf, xpFor: xpFor, rankOf: rankOf, game: gameId, ord: ord, dat: dat, OLD_DESC: OLD_DESC,
     /* r = { result: 'win'|'loss'|'draw', mode: 'bot'|'online', level: 0|1|2 } */

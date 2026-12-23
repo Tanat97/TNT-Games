@@ -41,3 +41,4 @@ Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script 
 - Oyunçuya həmişə "siz" ilə müraciət olunur. Dəyişən rəqəmə şəkilçi `TNT.ord(n)` (3-cü, 6-cı) və `TNT.dat(n)` (20-yə, 40-a) ilə yazılır.
 - Fayl dəyişəndə `?v=N` nömrəsini artırın.
 - Oyun öz levelini və ya rekordunu `localStorage`-də saxlayırsa, açarını `app.js`-də `SAVES` siyahısına yazın. Platforma onu hesabda (`users.saves`) saxlayır və bütün cihazlarda birləşdirir.
+- Səsli söhbət: `voice.js` (platforma) və `tnt.js` (oyunun PeerJS otağını özü tanıyır). Yeni onlayn oyunda otağı yaradan `new Peer('<sabit ad>-<kod>')`, qoşulan isə `peer.connect(<həmin ad>)` işlədirsə, səs əlavə kod yazmadan qoşulur. Səs birbaşa oyunçular arasında gedir, serverdə saxlanılmır.

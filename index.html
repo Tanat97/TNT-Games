@@ -236,6 +236,23 @@ td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
 .av{flex:none}.av.on::after{right:1px;bottom:1px}
 .avedit label.btn{display:inline-flex;margin:0 6px 6px 0;color:var(--pri);font-size:12.5px}
 
+/* ---------- səsli söhbət ---------- */
+.vbar{display:flex;align-items:center;gap:8px;padding:5px 18px;background:var(--panel);border-top:1px solid var(--line);min-width:0}
+.vb{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:0 12px;min-height:36px;font-weight:800;font-size:13px;flex:none}
+.vb svg,.vc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vb.on{background:#0f8a5f;border-color:#0f8a5f;color:#fff}.vb.off{color:#c81e4f}html.dark .vb.off{color:#ff7d9d}
+.vb.talk{box-shadow:0 0 0 3px rgba(34,197,94,.45)}
+.vlist{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;background:none;border:0;color:var(--ink);min-height:36px;padding:3px;text-align:left}
+.vlist::-webkit-scrollbar{display:none}.vlist em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mute)}
+.bad,.vlist em.bad{color:#c81e4f}html.dark .bad,html.dark .vlist em.bad{color:#ff7d9d}
+.vc{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:99px;padding:3px 9px;font-size:12.5px;font-weight:800;white-space:nowrap;flex:none}
+.vc i{display:inline-flex}.vc svg{width:15px;height:15px}.vc i.on{color:#0f8a5f}html.dark .vc i.on{color:#4ade80}.vc i.off{color:#c81e4f}html.dark .vc i.off{color:#ff7d9d}
+.vc.talk{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.4)}
+.vpan{position:absolute;right:12px;z-index:5;width:min(440px,calc(100% - 24px));max-height:70%;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:12px 16px}
+.vh{display:flex;justify-content:space-between;align-items:center}.vh button{background:none;border:0;font-size:22px;color:var(--mute);width:40px;height:40px}
+.vr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.vr>div{flex:1 1 150px;min-width:0}.vr small{display:block;color:var(--mute);font-weight:600}
+.vpan p{font-size:12.5px;color:var(--mute);margin:10px 0 2px}
+
 /* ---------- mobil və planşet ---------- */
 @media (max-width:860px){
   html{-webkit-text-size-adjust:100%}
@@ -288,6 +305,7 @@ td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
   .box,.box.wide,#mBox.xwide{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
   .linkrow{flex-wrap:wrap}.linkrow .btn{margin:0}
   .gpick{grid-template-columns:repeat(3,1fr)}
+  .vbar{padding:4px 10px;gap:6px}.vr>div{flex-basis:100%}.vbar .vb{padding:0;width:42px;min-height:38px;justify-content:center}.vbar .vb span{display:none}
   #pRt,.pbar .lbl{display:none}.pbar .sp{gap:4px}
 }
 @media (max-width:860px) and (max-height:480px){.pbar{padding:3px 10px}.pbar .btn.xs{min-height:30px}}
@@ -295,7 +313,7 @@ td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
 @media (max-height:480px) and (orientation:landscape){.rot{position:absolute;inset:44px 0 0;z-index:2;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mute);padding:12px}.rot b{font-size:19px;color:var(--ink)}.rot svg{color:var(--pri)}.rot .btn{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="admin.css?v=14">
+<link rel="stylesheet" href="admin.css?v=15">
 </head>
 <body>
 <header>
@@ -360,9 +378,10 @@ td .pl>div{min-width:0}.pl>div{overflow-wrap:anywhere}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=14"></script>
-<script src="tnt.js?v=14"></script>
-<script src="app.js?v=14"></script>
-<script src="admin.js?v=14"></script>
+<script src="firebase-config.js?v=15"></script>
+<script src="tnt.js?v=15"></script>
+<script src="voice.js?v=15"></script>
+<script src="app.js?v=15"></script>
+<script src="admin.js?v=15"></script>
 </body>
 </html>

@@ -518,6 +518,7 @@ function openPlayer(id, suffix) {
   el.innerHTML = `<div class="pbar"><a class="btn ghost xs" href="#/" aria-label="Oyundan çıx">← <span class="lbl">Geri</span></a><span class="t">${esc(G[id].name)}</span>
     ${G[id].solo ? '' : '<button class="btn xs" id="pInv">👥 Dəvət et</button>'}
     <span class="sp"><span class="badge" id="pLvl">★ ${TNT.levelOf(s.xp)}</span> <span id="pRt">${s.rating} reytinq</span>${document.fullscreenEnabled ? '<button id="pFs" aria-label="Tam ekran" title="Tam ekran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>' : ''}</span></div>
+    <div class="vbar" hidden></div>
     <iframe src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
   if (PORTRAIT.includes(id)) {
     const r = document.createElement('div'); r.className = 'rot';
@@ -526,7 +527,7 @@ function openPlayer(id, suffix) {
   }
   document.body.appendChild(el); document.body.classList.add('playing');
 }
-function closePlayer() { endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
+function closePlayer() { TNTVoice.leave(); endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
 function TNT_track(id) {
   if (!prof) return;
   const recent = [id, ...(prof.recent || []).filter(x => x !== id)].slice(0, 6);
@@ -825,6 +826,7 @@ async function onResult(d) {
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.type === 'tnt-result') { onResult(e.data); if (sess && e.data.mode === 'online') sess.mode = 'online'; }
+  if (e.data.type === 'tnt-voice' && $('#player') && e.source === $('#player iframe').contentWindow) { if (e.data.room && prof) TNTVoice.join(e.data.room, prof.nick); else TNTVoice.leave(); }
   if (e.data.type === 'tnt-room' && $('#player')) {
     room = { game: e.data.game, suffix: e.data.suffix };
     if (sess) { accum(); flushSession(false); sess.mode = 'online'; }
