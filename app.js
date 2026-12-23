@@ -23,6 +23,7 @@ let afterLogin = null;    // route to open after sign-in
 let unsubs = [];
 let registering = false; // profil sənədi yazılana qədər auth hadisəsini gözlət
 let isAdmin = false;      // admins/{uid} sənədi varsa
+let netWarned = false;
 let sess = null;          // açıq oyun seansı (vaxt hesablanması)
 
 /* ---------- sayt məzmunu (admin paneldən dəyişir: config/site) ---------- */
@@ -519,13 +520,14 @@ function openPlayer(id, suffix) {
     ${G[id].solo ? '' : '<button class="btn xs" id="pInv">👥 Dəvət et</button>'}
     <span class="sp"><span class="badge" id="pLvl">★ ${TNT.levelOf(s.xp)}</span> <span id="pRt">${s.rating} reytinq</span>${document.fullscreenEnabled ? '<button id="pFs" aria-label="Tam ekran" title="Tam ekran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>' : ''}</span></div>
     <div class="vbar" hidden></div>
-    <iframe src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
+    <iframe data-src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
   if (PORTRAIT.includes(id)) {
     const r = document.createElement('div'); r.className = 'rot';
     r.innerHTML = '<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Telefonu şaquli tutun</b><span>Bu oyun şaquli ekranda daha rahat oynanılır.</span><button class="btn ghost xs" type="button">Belə davam et</button>';
     r.querySelector('button').onclick = () => r.remove(); el.appendChild(r);
   }
   document.body.appendChild(el); document.body.classList.add('playing');
+  turnReady.then(() => { const f = el.querySelector('iframe'); if (el.isConnected) f.contentWindow.location.replace(new URL(f.dataset.src, location.href.split('#')[0])); });
 }
 function closePlayer() { TNTVoice.leave(); endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
 function TNT_track(id) {
@@ -592,6 +594,26 @@ async function sendInvite(to) {
   } catch (e) { toast('Dəvət göndərilmədi', errText(e)); }
   inviteQueue = null; closeModal();
 }
+
+/* ---------- ötürücü server (TURN): config/turn, admin paneldən yazılır ---------- */
+/* Mətn: ya hesabın API linki, ya da xidmətin verdiyi ünvan + istifadəçi adı + şifrə (istənilən formada) */
+async function parseTurn(text) {
+  text = String(text || '').trim(); if (!text) return [];
+  const api = text.match(/https:\/\/[^\s"'`]+\/turn\/credentials\?apiKey=[^\s"'`)]+/i);
+  if (api) { const r = await fetch(api[0]); if (!r.ok) throw new Error('API linki cavab vermədi (' + r.status + ')'); const j = await r.json(); return cleanTurn(Array.isArray(j) ? j : j.iceServers || []); }
+  const pick = re => { const m = text.match(re); return m ? m[1] : ''; };
+  const username = pick(/user\s?(?:name)?["']?\s*[:=]?\s*["']?([^\s"',;]+)/i), credential = pick(/(?:credential|password|pass|şifrə)["']?\s*[:=]?\s*["']?([^\s"',;]+)/i);
+  let urls = text.match(/turns?:[a-z0-9.-]+(?::\d+)?(?:\?transport=(?:tcp|udp))?/gi) || [];
+  if (!urls.length) urls = (text.match(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)+:\d+/gi) || []).flatMap(h => ['turn:' + h, 'turn:' + h + '?transport=tcp']);
+  return cleanTurn([{ urls: [...new Set(urls)], username, credential }]);
+}
+function cleanTurn(a) {
+  return a.map(s => ({ urls: [].concat(s.urls || s.url || []).filter(u => /^turns?:/.test(u)), username: String(s.username || ''), credential: String(s.credential || '') })).filter(s => s.urls.length && s.username && s.credential);
+}
+try { window.TNT_TURN = JSON.parse(localStorage.getItem('tnt.turn')) || []; } catch (e) { window.TNT_TURN = []; }
+const turnReady = Promise.race([new Promise(r => setTimeout(r, 4000)), db.doc('config/turn').get().then(async d => {
+  window.TNT_TURN = await parseTurn(d.exists ? d.data().text : ''); localStorage.setItem('tnt.turn', JSON.stringify(window.TNT_TURN));
+}).catch(e => console.warn('turn', e))]);
 
 /* ---------- modal ---------- */
 function modal(html) { $('#mBox').classList.remove('xwide'); $('#mBox').innerHTML = `<button type="button" class="x" data-close aria-label="Bağla">×</button>` + html; delete $('#mBox').dataset.pre; $('#modal').classList.add('on'); }
@@ -826,6 +848,7 @@ async function onResult(d) {
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.type === 'tnt-result') { onResult(e.data); if (sess && e.data.mode === 'online') sess.mode = 'online'; }
+  if (e.data.type === 'tnt-net' && $('#player') && !netWarned) { netWarned = true; setTimeout(() => { netWarned = false; }, 30000); toast('Dostunuzla əlaqə qurulmur', window.TNT_TURN.length ? 'Yenidən cəhd olunur. Alınmasa, hər ikiniz səhifəni yeniləyin.' : 'Şəbəkələriniz birbaşa əlaqəyə icazə vermir. Eyni Wi-Fi-a qoşulub yenidən yoxlayın.'); }
   if (e.data.type === 'tnt-voice' && $('#player') && e.source === $('#player iframe').contentWindow) { if (e.data.room && prof) TNTVoice.join(e.data.room, prof.nick); else TNTVoice.leave(); }
   if (e.data.type === 'tnt-room' && $('#player')) {
     room = { game: e.data.game, suffix: e.data.suffix };

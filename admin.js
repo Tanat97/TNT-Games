@@ -39,7 +39,7 @@
     if (!me) { el.innerHTML = needLogin('Admin paneli'); return; }
     if (!isAdmin) { el.innerHTML = '<div class="panel empty">' + ico.lock + '<h2>Bu bölmə yalnız admin üçündür</h2><p>Hesabınızın admin icazəsi yoxdur.</p></div>'; return; }
     el.innerHTML = `<div class="adm"><div class="sec"><h2>⚙ Admin paneli</h2><button class="btn ghost xs" id="admRef">↻ Yenilə</button></div>
-      <div class="tabs adm-tabs">${[['stats', '📊 Analitika'], ['users', '👥 İstifadəçilər'], ['content', '✏️ Məzmun']].map(([k, n]) => `<button data-atab="${k}" class="${aTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="tabs adm-tabs">${[['stats', '📊 Analitika'], ['users', '👥 İstifadəçilər'], ['content', '✏️ Məzmun'], ['net', '🌐 Onlayn əlaqə']].map(([k, n]) => `<button data-atab="${k}" class="${aTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div id="admV"><div class="panel empty">Yüklənir…</div></div></div>`;
     $('#admRef').onclick = () => { cache = null; draw(); };
     el.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
@@ -53,9 +53,45 @@
     const v = $('#admV'); if (!v) return;
     try {
       if (aTab === 'content') return drawContent(v);
+      if (aTab === 'net') return drawNet(v);
       const d = await load();
       if (aTab === 'stats') drawStats(v, d); else drawUsers(v, d);
     } catch (e) { console.error(e); v.innerHTML = `<div class="panel empty">Xəta: ${esc(errText(e))}<p class="muted">Firestore qaydalarında admin icazəsini yoxlayın.</p></div>`; }
+  }
+
+  /* ---------- 🌐 Onlayn əlaqə: ötürücü server ---------- */
+  /* İki uc arasında yalnız ötürücü ilə real mesaj göndərir. Uğurda millisaniyə qaytarır */
+  async function testTurn(servers) {
+    const c = { iceServers: servers, iceTransportPolicy: 'relay' }, A = new RTCPeerConnection(c), B = new RTCPeerConnection(c), t0 = performance.now();
+    try {
+      A.onicecandidate = e => e.candidate && B.addIceCandidate(e.candidate).catch(() => {}); B.onicecandidate = e => e.candidate && A.addIceCandidate(e.candidate).catch(() => {});
+      const ch = A.createDataChannel('t'); ch.onopen = () => ch.send('1');
+      const got = new Promise((ok, no) => { B.ondatachannel = e => { e.channel.onmessage = () => ok(); }; setTimeout(() => no(new Error('Ötürücü server cavab vermədi. Məlumatı düzgün köçürdüyünüzü yoxlayın.')), 15000); });
+      await A.setLocalDescription(await A.createOffer()); await B.setRemoteDescription(A.localDescription);
+      await B.setLocalDescription(await B.createAnswer()); await A.setRemoteDescription(B.localDescription);
+      await got; return Math.round(performance.now() - t0);
+    } finally { A.close(); B.close(); }
+  }
+  async function drawNet(v) {
+    const d = await db.doc('config/turn').get(), text = d.exists ? d.data().text || '' : '';
+    v.innerHTML = `<div class="panel"><h3>Ötürücü server (TURN)</h3>
+      <p>Oyunçular fərqli şəbəkələrdə olanda (məsələn, biri mobil internetdə, digəri evdə) onlayn oyun və səsli söhbət bu server üzərindən qoşulur.</p>
+      <p><b>Vəziyyət:</b> <span id="nSt">${text ? 'qoşulub' : 'qoşulmayıb'}</span></p>
+      <label class="fld">Xidmətin verdiyi məlumatı bura yapışdırın<textarea id="nTx" rows="7" style="display:block;width:100%;margin-top:6px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:14px/1.5 monospace" spellcheck="false" autocomplete="off" placeholder="API linki, yaxud server ünvanı, username və password">${esc(text)}</textarea></label>
+      <p class="muted small">Pulsuz hesab: <a href="https://www.metered.ca/tools/openrelay/" target="_blank" rel="noopener">Metered Open Relay</a> və ya <a href="https://www.expressturn.com/" target="_blank" rel="noopener">ExpressTURN</a>.</p>
+      <p class="muted small">Bu məlumat oyunçuların brauzerinə göndərilir, ona görə yalnız ötürücü xidmətin məlumatını yazın, öz şifrənizi yox.</p>
+      <div class="row"><button class="btn" id="nGo">Yoxla və yadda saxla</button> ${text ? '<button class="btn ghost" id="nDel">Sil</button>' : ''}</div></div>`;
+    const st = (t, bad) => { $('#nSt').textContent = t; $('#nSt').style.color = bad ? '#c81e4f' : ''; };
+    $('#nGo').onclick = async () => {
+      const b = $('#nGo'), tx = $('#nTx').value.trim(); b.disabled = true; st('yoxlanılır…');
+      try {
+        const s = await parseTurn(tx); if (!s.length) throw new Error('Server ünvanı, username və ya password tapılmadı.');
+        const ms = await testTurn(s); await db.doc('config/turn').set({ text: tx, updated: FV.serverTimestamp() });
+        window.TNT_TURN = s; localStorage.setItem('tnt.turn', JSON.stringify(s)); st(`işləyir və yadda saxlandı (${ms} ms)`); toast('Ötürücü server qoşuldu', 'Oyunçular səhifəni yeniləyəndə tətbiq olunacaq.');
+      } catch (e) { st(e.message || errText(e), true); }
+      b.disabled = false;
+    };
+    if ($('#nDel')) $('#nDel').onclick = async () => { if (!confirm('Ötürücü server silinsin? Fərqli şəbəkələrdəki oyunçular qoşula bilməyəcək.')) return; await db.doc('config/turn').delete(); window.TNT_TURN = []; localStorage.removeItem('tnt.turn'); drawNet(v); };
   }
 
   /* ---------- qrafik parçaları ---------- */

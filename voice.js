@@ -34,7 +34,7 @@
     claim(i, gen) {
       if (gen !== this.gen) return;
       if (i >= SLOTS) { this.err = 'Səsli söhbətdə yer yoxdur.'; this.later(() => this.claim(0, gen), 15000); this.ch(); return; }
-      const p = new window.Peer(this.id(i)); let open = false; this.peer = p;
+      const p = new window.Peer(this.id(i), window.TNT && TNT.ice ? { config: TNT.ice() } : undefined); let open = false; this.peer = p;
       p.on('open', () => { if (gen !== this.gen) return p.destroy(); if (open) return; open = true; this.slot = i; this.err = ''; for (let j = 0; j < SLOTS; j++) if (j !== i) this.dial(j, 0); this.ch(); });
       p.on('connection', c => this.wire(c, +String(c.peer).split('-').pop(), false));
       p.on('call', call => { const j = +String(call.peer).split('-').pop(), x = this.ps.get(j); if (!x || gen !== this.gen) return call.close(); this.media(x, call); call.answer(this.quiet); this.apply(x); });

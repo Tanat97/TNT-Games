@@ -78,6 +78,15 @@
     if (window.parent !== window) { try { window.parent.postMessage(msg, location.origin); } catch (e) {} }
   }
 
+  /* ---------- onlayn əlaqə: oyunçuların bir-birini tapdığı serverlər ----------
+     STUN birbaşa yol açır. Fərqli şəbəkələrdə (məs. mobil internet ↔ ev interneti) birbaşa yol çox vaxt olmur,
+     onda məlumat ötürücü (TURN) serverdən keçir. TURN admin paneldən yazılır (Firestore config/turn) və
+     platforma onu window.TNT_TURN-da saxlayır. PeerJS-in öz TURN ünvanları artıq işləmir. */
+  function iceConfig() {
+    var t = []; try { t = (window.parent !== window ? window.parent : window).TNT_TURN || []; } catch (e) {}
+    return { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }].concat(t), sdpSemantics: 'unified-plan' };
+  }
+
   /* ---------- səsli söhbət: oyunun onlayn otağını tanı ----------
      Bütün oyunlar PeerJS işlədir: otağı yaradan sabit adla Peer açır, qoşulan isə həmin ada connect() edir.
      Həmin ad hər iki tərəfdə eynidir, ona görə səs otağının adı kimi platformaya göndərilir. */
@@ -89,15 +98,39 @@
       if (!P || P.tntWrapped) return P;
       var W = class extends P {
         constructor(id, o) {
-          super(id, o);
+          super(id, Object.assign({}, o, { config: iceConfig() }));
+          var self = this, wake = function () { if (!document.hidden && !self.destroyed && self.disconnected) try { self.reconnect(); } catch (e) {} };
+          // Oyunçu linki göndərmək üçün başqa tətbiqə keçib qayıdanda otaq dərhal yenidən əlçatan olsun
+          document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
           if (vRoom) bye(15000);                                   // yenidən qoşulma: otaq dərhal bağlanmasın
           if (typeof id === 'string') this.on('open', function () { enter(id); });
           this.on('close', function () { bye(2500); });
         }
         connect(id, o) {
           var c = super.connect(id, o), t = 0;
-          if (c) { c.on('open', function () { t = setTimeout(function () { if (c.open) enter(id); }, 800); }); c.on('close', function () { clearTimeout(t); if (vRoom === id) bye(15000); }); }
+          if (c) {
+            (this.tntC = this.tntC || []).push({ c: c, id: id, n: 0 });
+            setTimeout(function () { var pc = c.peerConnection; if (!c.open && pc && pc.remoteDescription && pc.signalingState !== 'closed') post({ type: 'tnt-net' }); }, 11000);
+ c.on('open', function () { t = setTimeout(function () { if (c.open) enter(id); }, 800); }); c.on('close', function () { clearTimeout(t); if (vRoom === id) bye(15000); }); }
           return c;
+        }
+        /* Otaq sahibi həmin an tapılmayıbsa (telefonu başqa tətbiqdədir), dərhal imtina etmə: təklifi bir neçə dəfə təkrar göndər */
+        emitError(type, err) {
+          if (type === 'peer-unavailable') {
+            var self = this, x = (this.tntC || []).filter(function (y) { return !y.c.open && String(err).slice(-y.id.length) === y.id; }).pop();
+            if (x && x.t) return;                                   // artıq təkrar cəhd gedir
+            if (x && !x.n && x.c.peerConnection) {
+              // Server ikinci dəfə "tapılmadı" cavabı vermir, ona görə cəhdləri vaxtla sayırıq
+              x.t = setInterval(function () {
+                var pc = x.c.peerConnection, d = pc && pc.localDescription;
+                if (self.destroyed || x.c.open || !d || pc.signalingState !== 'have-local-offer') { clearInterval(x.t); x.t = 0; return; }
+                if (++x.n > 7) { clearInterval(x.t); x.t = 0; self.emitError(type, err); return; }
+                try { self.socket.send({ type: 'OFFER', dst: x.id, payload: { sdp: { type: d.type, sdp: d.sdp }, type: 'data', connectionId: x.c.connectionId, metadata: x.c.metadata, label: x.c.label, reliable: x.c.reliable, serialization: x.c.serialization } }); } catch (e) {}
+              }, 2000);
+              return;
+            }
+          }
+          return super.emitError(type, err);
         }
         destroy() { bye(2500); return super.destroy(); }
       };
@@ -108,7 +141,7 @@
   }
 
   window.TNT = {
-    GAMES: GAMES, levelOf: levelOf, xpFor: xpFor, rankOf: rankOf, game: gameId, ord: ord, dat: dat, OLD_DESC: OLD_DESC,
+    GAMES: GAMES, levelOf: levelOf, xpFor: xpFor, rankOf: rankOf, game: gameId, ice: iceConfig, ord: ord, dat: dat, OLD_DESC: OLD_DESC,
     /* r = { result: 'win'|'loss'|'draw', mode: 'bot'|'online', level: 0|1|2 } */
     report: function (game, r) { post({ type: 'tnt-result', game: game, result: r.result, mode: r.mode, level: r.level | 0 }); },
     /* suffix: oyunun öz dəvət hissəsi, məs. '#AB12C' və ya '?otaq=AB12C' */

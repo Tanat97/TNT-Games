@@ -42,3 +42,4 @@ Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script 
 - Fayl dəyişəndə `?v=N` nömrəsini artırın.
 - Oyun öz levelini və ya rekordunu `localStorage`-də saxlayırsa, açarını `app.js`-də `SAVES` siyahısına yazın. Platforma onu hesabda (`users.saves`) saxlayır və bütün cihazlarda birləşdirir.
 - Səsli söhbət: `voice.js` (platforma) və `tnt.js` (oyunun PeerJS otağını özü tanıyır). Yeni onlayn oyunda otağı yaradan `new Peer('<sabit ad>-<kod>')`, qoşulan isə `peer.connect(<həmin ad>)` işlədirsə, səs əlavə kod yazmadan qoşulur. Səs birbaşa oyunçular arasında gedir, serverdə saxlanılmır.
+- Onlayn əlaqə: PeerJS-in standart TURN serverləri artıq işləmir. Fərqli şəbəkələrdəki oyunçular üçün TURN məlumatı admin paneldə "Onlayn əlaqə" bölməsindən yazılır (Firestore `config/turn`) və `tnt.js` onu bütün oyunlara, `voice.js` isə səsli söhbətə qoşur.
