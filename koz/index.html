@@ -28,11 +28,17 @@ button:disabled{opacity:.4;cursor:default;border-color:#5a3f73}
 #levels{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;width:min(92%,46em)}
 #levels button{padding:.4em .3em;line-height:1.25;font-size:.85em}
 #levels small{display:block;color:var(--fire);letter-spacing:.2em}
+input,select{font:inherit;color:var(--ink);background:#1b1236;border:2px solid #5a3f73;border-radius:10px;padding:.4em .6em;-webkit-user-select:text;user-select:text}
+#oName{width:10em}#oCode{width:6.5em;text-transform:uppercase;letter-spacing:.15em}#rLink{width:min(60vw,22em)}
+#oStatus{min-height:1.4em;color:var(--fire)}
+#rSeats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;width:min(94%,44em)}#rSeats div{border:2px solid #5a3f73;border-radius:10px;padding:.5em .3em;background:var(--panel);overflow-wrap:anywhere}#rSeats .free{color:var(--dim);border-style:dashed}
+#toast{position:absolute;left:50%;top:9%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--fire);border-radius:10px;padding:.4em 1em;font-size:14px;white-space:nowrap;z-index:5;pointer-events:none}
 #keys{color:var(--dim)}
 #touch{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0);display:flex;justify-content:space-between;padding:1.5vmin;pointer-events:none}
 #touch div{display:flex;gap:1.5vmin}
 #touch button{pointer-events:auto;width:clamp(54px,17vmin,96px);height:clamp(54px,17vmin,96px);font-size:clamp(22px,7vmin,38px);padding:0;border-radius:50%;background:rgba(38,26,66,.6);touch-action:none}
 @media (max-aspect-ratio:1/1){#touch{bottom:12vh}#hud{position:fixed;flex-wrap:wrap;gap:.4em .5em;padding:.7em;font-size:13px}#hint{order:9;flex-basis:100%}#hud b:first-child{flex:1}}
+@media (max-aspect-ratio:1/1){.veil{position:fixed;font-size:14px}#rSeats{grid-template-columns:1fr 1fr}#levels{grid-template-columns:repeat(2,1fr)}#toast{position:fixed}}
 </style>
 </head>
 <body>
@@ -52,15 +58,29 @@ button:disabled{opacity:.4;cursor:default;border-color:#5a3f73}
     <div class="row" id="count"></div>
     <div id="levels"></div>
     <p id="keys"></p>
-    <div class="row"><button id="bPlay" class="main"></button><button id="bSound"></button><button id="bLang"></button></div>
+    <div class="row"><button id="bPlay" class="main"></button><button id="bOnline"></button><button id="bSound"></button><button id="bLang"></button></div>
+  </div>
+  <div id="online" class="veil" hidden>
+    <h2 id="oTitle"></h2><p id="oText"></p>
+    <div class="row"><label for="oName" id="oNameL"></label><input id="oName" maxlength="14" autocomplete="off"><button id="oMake" class="main"></button></div>
+    <div class="row"><label for="oCode" id="oCodeL"></label><input id="oCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="oJoin"></button></div>
+    <p id="oStatus" role="status"></p><button id="oBack"></button>
+  </div>
+  <div id="room" class="veil" hidden>
+    <h2 id="rTitle"></h2><p id="rText"></p>
+    <div class="row"><input id="rLink" readonly aria-label="Link"><button id="rCopy"></button></div>
+    <div id="rSeats"></div><p id="rStatus" role="status"></p>
+    <div class="row"><span id="rLevelBox"><label for="rLevel" id="rLevelL"></label> <select id="rLevel"></select></span><button id="rStart" class="main"></button><button id="rLeave"></button></div>
   </div>
   <div id="card" class="veil" hidden>
     <h2 id="cTitle"></h2><p id="cText"></p>
     <div class="row"><button id="cMain" class="main"></button><button id="cAgain"></button><button id="cMenu"></button></div>
   </div>
+<div id="toast" role="status" hidden></div>
 </div>
-<script src="../tnt.js?v=12"></script>
-<script src="engine.js"></script>
-<script src="game.js"></script>
+<script src="../tnt.js?v=13"></script>
+<script src="engine.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

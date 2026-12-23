@@ -6,10 +6,22 @@
   const cv = $('c'), g = cv.getContext('2d');
   const TEXT = {
     az: { tag: 'Gecə səhrasında çıraqlar yola çıxır. Heç kim öz işığı ilə keçə bilmir.', solo: '1 oyunçu', many: n => n + ' oyunçu', play: 'Oynayın', on: 'Səs: açıq', off: 'Səs: bağlı', lang: 'English',
+      online: 'Dostlarla onlayn', nameL: 'Adınız', make: 'Otaq qurun', joinB: 'Qoşulun', codeL: 'Otaq kodu', back: 'Geri', room: 'Otaq', copy: 'Linki kopyalayın', copied: 'Link kopyalandı', startB: 'Başlayın', leaveB: 'Otaqdan çıxın', toRoom: 'Otağa qayıdın',
+      onlineText: 'Otaq qurun və kodu dostlarınıza göndərin. 2–4 nəfər, hərə öz cihazında.', roomHost: 'Dostlarınız kodu yazsın və ya linki açsın. Səviyyəni siz seçirsiniz. Oyun bitənə qədər səhifəniz açıq qalmalıdır.', roomGuest: 'Otağa qoşuldunuz. Oyunu otaq sahibi başladır.',
+      you: ' (siz)', owner: ', otaq sahibi', free: 'Boş yer', needOne: 'Ən azı bir dost gözlənilir…', ready: n => n + ' oyunçu hazırdır.', waitHost: 'Oyunun başlaması gözlənilir…', levelL: 'Səviyyə',
+      away: n => n + ' ilə əlaqə kəsildi', awayText: 'Qayıdana qədər oyun dayanıb.', without: 'Onsuz davam edin', wonGuest: 'Növbəti səviyyəni otaq sahibi başladır.', netMenu: 'Oyun davam edir', netMenuText: 'Onlayn oyunda fasilə yoxdur: dostlarınız oynamağa davam edir.',
+      net: { wait: 'Bağlantı qurulur…', nolib: 'Onlayn kitabxana yüklənmədi. İnterneti yoxlayın.', error: 'Bağlantı alınmadı. Bir az sonra yenidən cəhd edin.', badcode: 'Kod 5 simvoldan ibarət olmalıdır.', nohost: 'Bu kodla otaq tapılmadı. Otaq sahibinin səhifəsi açıq olmalıdır.', gone: 'Otaq sahibi ilə əlaqə bərpa olunmadı.', full: 'Otaq doludur (4 nəfər).', started: 'Oyun artıq başlayıb. Otaq sahibi otağa qayıdanda qoşulun.', closed: 'Otaq sahibi otağı bağladı.' },
+      say: { joined: n => n + ' qoşuldu', left: n => n + ' çıxdı', lost: n => n + ' ilə əlaqə kəsildi', back: n => n + ' qayıtdı', again: () => 'Əlaqə kəsildi, yenidən qoşulur…' },
       again: 'Yenidən', pause: 'Fasilə', swap: 'Dəyişin (Q)', paused: 'Fasilə', pausedText: 'Esc: davam. R: səviyyə yenidən başlayır.', go: 'Davam edin', menu: 'Menyu', next: 'Növbəti',
       win: 'Mayak yandı!', winText: (n, t) => `Qığılcım: ${n}/3. Vaxt: ${t} san.`, end: 'Karvan çatdı!', endText: 'Bütün mayaklar yanır. Oynadığınız üçün sağ olun!',
       keys: ['A D: hərəkət, W: tullanma (oxlar da olar). Q: o biri çıraq.', '1: A D W', '2: ← → ↑', '3: J L I', '4: Numpad 4 6 8', 'Geympad da işləyir.', '◀ ▶: hərəkət, ▲: tullanma, ⇄: o biri çıraq.', 'Birlikdə oynamaq üçün klaviatura və ya geympad qoşun.'] },
     en: { tag: 'Lamps set out across the night desert. Nobody can cross by their own light.', solo: '1 player', many: n => n + ' players', play: 'Play', on: 'Sound: on', off: 'Sound: off', lang: 'Azərbaycanca',
+      online: 'Play online', nameL: 'Your name', make: 'Create a room', joinB: 'Join', codeL: 'Room code', back: 'Back', room: 'Room', copy: 'Copy link', copied: 'Link copied', startB: 'Start', leaveB: 'Leave room', toRoom: 'Back to room',
+      onlineText: 'Create a room and send the code to your friends. 2–4 players, each on their own device.', roomHost: 'Friends enter the code or open the link. You choose the level. Keep this page open until the game ends.', roomGuest: 'You are in the room. The host starts the game.',
+      you: ' (you)', owner: ', host', free: 'Free seat', needOne: 'Waiting for at least one friend…', ready: n => n + ' players ready.', waitHost: 'Waiting for the host to start…', levelL: 'Level',
+      away: n => 'Lost connection to ' + n, awayText: 'The game is on hold until they return.', without: 'Continue without them', wonGuest: 'The host starts the next level.', netMenu: 'The game goes on', netMenuText: 'There is no pause online: your friends keep playing.',
+      net: { wait: 'Connecting…', nolib: 'The online library did not load. Check your internet.', error: 'Could not connect. Try again shortly.', badcode: 'The code has 5 characters.', nohost: 'No room with this code. The host must keep the page open.', gone: 'Could not reach the host again.', full: 'The room is full (4 players).', started: 'The game has started. Join when the host returns to the room.', closed: 'The host closed the room.' },
+      say: { joined: n => n + ' joined', left: n => n + ' left', lost: n => 'Lost connection to ' + n, back: n => n + ' is back', again: () => 'Connection lost, reconnecting…' },
       again: 'Restart', pause: 'Pause', swap: 'Switch (Q)', paused: 'Paused', pausedText: 'Esc: continue. R: restart the level.', go: 'Continue', menu: 'Menu', next: 'Next',
       win: 'The beacon is lit!', winText: (n, t) => `Sparks: ${n}/3. Time: ${t} s.`, end: 'The caravan has arrived!', endText: 'Every beacon is burning. Thank you for playing!',
       keys: ['A D to walk, W to jump (arrows work too). Q: switch lamp.', '1: A D W', '2: ← → ↑', '3: J L I', '4: Numpad 4 6 8', 'Gamepads work too.', '◀ ▶: walk, ▲: jump, ⇄: switch lamp.', 'To play together, connect a keyboard or gamepads.'] }
@@ -21,18 +33,21 @@
   const GLAZE = [['#2fa79b', '#17635f'], ['#c23b55', '#74203a'], ['#e0a02e', '#8c5a18'], ['#9a86d8', '#55458c']];
 
   // Saved progress; storage can be blocked inside a platform's frame, so failure is fine.
-  const save = { open: 1, best: [], end: 0, humans: 1, lang: 'az', sound: true };
+  const save = { open: 1, best: [], end: 0, done: [], humans: 1, lang: 'az', sound: true };
   try {
     const old = JSON.parse(localStorage.getItem('koz-karvani') || '{}');
     if (Number.isInteger(old.open)) save.open = Math.max(1, Math.min(LEVELS.length, old.open));
     if (Array.isArray(old.best)) save.best = old.best.slice(0, LEVELS.length).map(n => Math.max(0, Math.min(3, n | 0)));
     if ([1, 2, 3, 4].includes(old.humans)) save.humans = old.humans;
     if (old.end) save.end = 1;
+    save.done = Array.isArray(old.done) ? [...new Set(old.done)].filter(i => Number.isInteger(i) && i >= 0 && i < LEVELS.length) : LEVELS.map((d, i) => i).filter(i => i < save.open - 1 || (save.end && i === LEVELS.length - 1));
     if (old.lang === 'en') save.lang = 'en';
     if (old.sound === false) save.sound = false;
   } catch (e) { /* start fresh */ }
   const store = () => { try { localStorage.setItem('koz-karvani', JSON.stringify(save)); } catch (e) { /* not saved */ } };
 
+  const N = window.KozNet;
+  let seq = 0, hist = [], ghost = [], err = [], wonAt = 0, netClock = 0, remote = [];     // online play
   let s = K.create(0, 2), mode = 'menu', solo = 0, chosen = save.open - 1, clock = 0;
   const down = new Set(), touch = { left: false, right: false, jump: false };
   const L = () => TEXT[save.lang], li = () => save.lang === 'az' ? 0 : 1;
@@ -77,16 +92,16 @@
       if (typed(e.code)) { e.preventDefault(); down.add(e.code); }
       if (e.repeat) return;
       if (e.code === 'KeyQ') swap();
-      if (e.code === 'KeyR') begin(s.index);
+      if (e.code === 'KeyR') again();
       if (e.code === 'Escape') pause();
     } else if (mode === 'pause' && !e.repeat) {
       if (e.code === 'Escape') resume();
-      if (e.code === 'KeyR') begin(s.index);
+      if (e.code === 'KeyR') again();
     }
   });
   addEventListener('keyup', e => down.delete(e.code));
-  addEventListener('blur', () => { release(); if (mode === 'play') pause(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); if (mode === 'play') pause(); } });
+  addEventListener('blur', () => { release(); if (mode === 'play' && !N.on) pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); if (mode === 'play' && !N.on) pause(); } });
   function release() { down.clear(); touch.left = touch.right = touch.jump = false; }
   for (const b of document.querySelectorAll('#touch button')) {
     const k = b.dataset.k;
@@ -98,7 +113,10 @@
   function read() {
     const inp = s.players.map(() => ({ left: false, right: false, jump: false }));
     const add = (i, k) => { if (inp[i]) for (const n of ['left', 'right', 'jump']) if (k[n]) inp[i][n] = true; };
-    if (save.humans === 1) {
+    if (N.on) {          // online every key set drives your own lamp
+      for (const k of KEYS.slice(0, 2)) add(N.me, { left: down.has(k.left), right: down.has(k.right), jump: down.has(k.jump) || down.has('Space') });
+      add(N.me, touch);
+    } else if (save.humans === 1) {
       for (const k of KEYS.slice(0, 2)) add(solo, { left: down.has(k.left), right: down.has(k.right), jump: down.has(k.jump) || down.has('Space') });
       add(solo, touch);
     } else KEYS.forEach((k, i) => add(i, { left: down.has(k.left), right: down.has(k.right), jump: down.has(k.jump) }));
@@ -106,20 +124,24 @@
     try { pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); } catch (e) { /* blocked */ }
     pads.forEach((p, i) => {
       const b = n => !!(p.buttons[n] && p.buttons[n].pressed), x = p.axes[0] || 0;
-      add(save.humans === 1 ? solo : i, { left: x < -0.4 || b(14), right: x > 0.4 || b(15), jump: b(0) });
+      add(N.on ? N.me : save.humans === 1 ? solo : i, { left: x < -0.4 || b(14), right: x > 0.4 || b(15), jump: b(0) });
       if (b(3) && !padSwap[i]) swap();
       padSwap[i] = b(3);
     });
     return inp;
   }
-  function swap() { if (mode === 'play' && save.humans === 1) { solo = 1 - solo; tone(400, 0.08, 0.1, 'sine', 520); } }
+  function swap() { if (mode === 'play' && save.humans === 1 && !N.on) { solo = 1 - solo; tone(400, 0.08, 0.1, 'sine', 520); } }
 
   /* ---------- flow ---------- */
   let bits = [], shown = 0;
-  function begin(i) {
-    s = K.create(i, Math.max(2, save.humans)); chosen = i; solo = 0; bits = []; release(); mode = 'play'; shown = 0;
+  const padOn = () => (N.on || save.humans === 1) && matchMedia('(pointer:coarse)').matches;
+  function again() { if (!N.on) begin(s.index); else if (N.host) launch(s.index); }
+  function launch(i) { chosen = i; const n = N.start(i); if (n) begin(i, n); }
+  function begin(i, count) {
+    s = K.create(i, count || Math.max(2, save.humans)); seq = 0; netClock = 0; hist = []; err = s.players.map(() => ({ x: 0, y: 0 })); wonAt = 0; remote = [];
+    $('online').hidden = $('room').hidden = true; $('cMain').hidden = $('cAgain').hidden = $('cMenu').hidden = false; chosen = i; solo = 0; bits = []; release(); mode = 'play'; shown = 0;
     $('menu').hidden = $('card').hidden = true; $('hud').hidden = false;
-    $('touch').hidden = !(save.humans === 1 && matchMedia('(pointer:coarse)').matches);
+    $('touch').hidden = !padOn(); document.querySelector('[data-k=swap]').hidden = N.on;
     if (document.activeElement) document.activeElement.blur();
     label();
   }
@@ -127,36 +149,113 @@
     release(); $('cTitle').textContent = title; $('cText').textContent = text; $('cMain').textContent = main;
     $('cAgain').textContent = L().again; $('cMenu').textContent = L().menu; $('card').hidden = false; $('touch').hidden = true; $('cMain').focus();
   }
-  function pause() { mode = 'pause'; card(L().paused, L().pausedText, L().go); }
-  function resume() { mode = 'play'; release(); $('card').hidden = true; $('touch').hidden = !(save.humans === 1 && matchMedia('(pointer:coarse)').matches); document.activeElement.blur(); }
-  function menu() { mode = 'menu'; $('card').hidden = $('hud').hidden = $('touch').hidden = true; $('menu').hidden = false; label(); }
+  function pause() {
+    mode = 'pause'; const t = L();
+    if (!N.on) return card(t.paused, t.pausedText, t.go);
+    card(t.netMenu, t.netMenuText, t.go); $('cAgain').hidden = !N.host; $('cMenu').textContent = N.host ? t.toRoom : t.leaveB;
+  }
+  function resume() { mode = 'play'; release(); $('card').hidden = true; $('touch').hidden = !padOn(); document.activeElement.blur(); }
+  function menu() { mode = 'menu'; $('online').hidden = $('room').hidden = true; $('card').hidden = $('hud').hidden = $('touch').hidden = true; $('menu').hidden = false; label(); }
   function won() {
     mode = 'won';
     const n = s.sparks.filter(k => k.got).length, last = s.index === LEVELS.length - 1;
-    if (last ? !save.end : s.index + 1 >= save.open) {      // only the first time a level is finished counts
-      if (last) save.end = 1;
-      try { if (window.TNT) window.TNT.report('koz', { result: 'win', mode: 'bot', level: Math.min(2, Math.floor(s.index / 4)) }); } catch (e) { /* standalone */ }
+    if (last) save.end = 1;
+    if (!save.done.includes(s.index)) {      // only the first time a level is finished counts
+      save.done.push(s.index);
+      try { if (window.TNT) window.TNT.report('koz', { result: 'win', mode: N.on ? 'online' : 'bot', level: Math.min(2, Math.floor(s.index / 4)) }); } catch (e) { /* standalone */ }
     }
     save.best[s.index] = Math.max(save.best[s.index] || 0, n);
     save.open = Math.max(save.open, Math.min(LEVELS.length, s.index + 2)); store();
     const score = L().winText(n, Math.round(s.frame / 60));
     card(last ? L().end : L().win, last ? L().endText + ' ' + score : score, last ? L().menu : L().next);
     $('cMenu').hidden = last;
+    if (N.on) { $('cMenu').hidden = false; $('cMenu').textContent = N.host ? L().toRoom : L().leaveB; $('cMain').hidden = !N.host || last; $('cAgain').hidden = !N.host; if (!N.host) $('cText').textContent += ' ' + L().wonGuest; }
   }
-  $('cMain').onclick = () => { if (mode === 'pause') return resume(); $('cMenu').hidden = false; if (s.index === LEVELS.length - 1) { menu(); } else begin(s.index + 1); };
-  $('cAgain').onclick = () => { $('cMenu').hidden = false; begin(s.index); };
-  $('cMenu').onclick = menu;
+  $('cMain').onclick = () => { if (mode === 'pause') return resume(); if (N.on) { if (mode === 'away') launch(s.index); else launch(s.index + 1); return; } $('cMenu').hidden = false; if (s.index === LEVELS.length - 1) { menu(); } else begin(s.index + 1); };
+  $('cAgain').onclick = () => { $('cMenu').hidden = false; again(); };
+  $('cMenu').onclick = () => { if (!N.on) menu(); else if (N.host) { N.toRoom(); showRoom(); } else { N.leave(); showOnline(); } };
   $('bPlay').onclick = () => { wake(); begin(chosen); };
-  $('bAgain').onclick = () => begin(s.index);
+  $('bAgain').onclick = () => { again(); $('bAgain').blur(); };
   $('bPause').onclick = () => { if (mode === 'play') pause(); };
   $('bSwap').onclick = () => { swap(); $('bSwap').blur(); };
   $('bSound').onclick = () => { save.sound = !save.sound; store(); wake(); label(); };
   $('bLang').onclick = () => { save.lang = save.lang === 'az' ? 'en' : 'az'; store(); label(); };
 
+  /* ---------- online ---------- */
+  let note = 0;
+  function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(note); note = setTimeout(() => { $('toast').hidden = true; }, 2600); }
+  function showOnline(why) {
+    menu(); const t = L(); $('menu').hidden = true; $('online').hidden = false;
+    $('oTitle').textContent = t.online; $('oText').textContent = t.onlineText; $('oNameL').textContent = t.nameL; $('oCodeL').textContent = t.codeL; $('oMake').textContent = t.make; $('oJoin').textContent = t.joinB; $('oBack').textContent = t.back;
+    status(why || '');
+  }
+  function status(k) { $('oStatus').textContent = k ? L().net[k] || '' : ''; $('oMake').disabled = $('oJoin').disabled = k === 'wait'; }
+  function showRoom() {
+    const t = L(); mode = 'room'; release(); for (const i of ['menu', 'online', 'card', 'hud', 'touch']) $(i).hidden = true; $('room').hidden = false;
+    $('rTitle').textContent = t.room + ' ' + N.code; $('rText').textContent = N.host ? t.roomHost : t.roomGuest;
+    $('rLink').value = location.origin + location.pathname + '?otaq=' + N.code; $('rCopy').textContent = t.copy; $('rStart').textContent = t.startB; $('rLeave').textContent = t.leaveB; $('rLevelL').textContent = t.levelL;
+    $('rSeats').replaceChildren(...[0, 1, 2, 3].map(i => { const d = document.createElement('div'), m = N.members[i]; d.textContent = m ? m.name + (i === N.me ? t.you : '') + (i ? '' : t.owner) : t.free; d.style.borderColor = m ? GLAZE[i][0] : ''; d.className = m ? '' : 'free'; return d; }));
+    $('rLevelBox').hidden = $('rStart').hidden = !N.host; $('rStart').disabled = N.members.length < 2;
+    $('rLevel').replaceChildren(...LEVELS.slice(0, save.open).map((d, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + d.name[li()]; return o; }));
+    $('rLevel').value = chosen = Math.min(chosen, save.open - 1);
+    $('rStatus').textContent = !N.host ? t.waitHost : N.members.length < 2 ? t.needOne : t.ready(N.members.length);
+  }
+  const who = () => { const v = $('oName').value.trim().slice(0, 14); try { localStorage.setItem('koz-name', v); } catch (e) { /* not saved */ } return v || (li() ? 'Player' : 'Oyunçu'); };
+  try { $('oName').value = (localStorage.getItem('koz-name') || '').slice(0, 14); } catch (e) { /* blocked */ }
+  $('bOnline').onclick = () => { wake(); showOnline(); };
+  $('oBack').onclick = () => { N.leave(); menu(); };
+  $('oMake').onclick = () => { wake(); N.create(who()); };
+  $('oJoin').onclick = () => { wake(); N.join($('oCode').value, who()); };
+  $('oCode').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('oJoin').disabled) $('oJoin').click(); });
+  $('rLevel').onchange = () => { chosen = Number($('rLevel').value); };
+  $('rStart').onclick = () => { wake(); launch(chosen); };
+  $('rLeave').onclick = () => { N.leave(); showOnline(); };
+  $('rCopy').onclick = () => { const f = $('rLink'); (navigator.clipboard ? navigator.clipboard.writeText(f.value) : Promise.reject()).then(() => toast(L().copied), () => { f.focus(); f.select(); toast('Ctrl+C'); }); };
+  let announced = '';
+  Object.assign(N.hooks, {
+    status,
+    toast: (k, n) => toast(L().say[k](n)),
+    end: why => { if (mode !== 'menu' || !$('online').hidden) showOnline(why); },
+    world: (lv, count) => { if (LEVELS[lv]) begin(lv, count); },
+    room() {
+      if (N.host && announced !== N.code) { announced = N.code; try { if (window.TNT) window.TNT.room('?otaq=' + N.code); } catch (e) { /* standalone */ } }
+      if (!N.playing) return showRoom();
+      const off = N.waiting();
+      if (off.length && mode !== 'won') { mode = 'away'; card(L().away(off.join(', ')), L().awayText, L().without); $('cMain').hidden = $('cAgain').hidden = !N.host; $('cAgain').hidden = true; $('cMenu').hidden = false; $('cMenu').textContent = N.host ? L().toRoom : L().leaveB; }
+      else if (!off.length && mode === 'away') resume();
+    },
+    /* Guest: take the host's state, then replay own buttons it has not seen yet */
+    snap(data, ack, bits) {
+      const drawn = s.players.map((p, i) => ({ x: p.x + err[i].x, y: p.y + err[i].y, dead: p.dead })), faces = s.players.map(p => p.step);
+      if (ack === null || !Array.isArray(data) || data[0] < netClock && data[0] > 0 && netClock - data[0] < 600 || !K.unpack(s, data)) return;
+      netClock = data[0]; remote = bits; wonAt = s.won ? wonAt || clock : 0;
+      if (!s.won && !s.lost) for (let n = Math.max(ack + 1, seq - 40); n < seq; n++) K.step(s, inputs(hist[n % 64] || 0));
+      s.events.length = 0;
+      s.players.forEach((p, i) => { p.step = faces[i]; const x = drawn[i].x - p.x, y = drawn[i].y - p.y; err[i] = Math.hypot(x, y) > 90 || p.dead || drawn[i].dead ? { x: 0, y: 0 } : { x, y }; });
+    }
+  });
+  const unbits = b => ({ left: !!(b & 1), right: !!(b & 2), jump: !!(b & 4) });
+  const inputs = mine => s.players.map((p, i) => unbits(i === N.me ? mine : remote[i] || 0));
+  /* One online step. The host counts for everybody, a guest only guesses ahead until the next state arrives. */
+  function netStep() {
+    const k = mode === 'play' ? read()[N.me] : {}, mine = (k.left ? 1 : 0) | (k.right ? 2 : 0) | (k.jump ? 4 : 0);
+    if (N.host) {
+      if (N.waiting().length) return;
+      remote = N.take(); remote[N.me] = mine; K.step(s, inputs(mine));
+      if (s.frame % 3 === 0 || s.won) N.sendSnap(K.pack(s), remote);
+    } else {
+      if (N.waiting().length) return;
+      hist[seq % 64] = mine; const from = Math.max(0, seq - 7), b = []; for (let n = from; n <= seq; n++) b.push(hist[n % 64]);
+      if (seq % 2 === 0 || (seq && hist[(seq - 1) % 64] !== mine)) N.sendInput(seq, b);
+      seq++; if (!s.lost && !s.won) K.step(s, inputs(mine)); else s.events.length = 0;
+      for (const e of err) { e.x *= 0.82; e.y *= 0.82; }
+    }
+  }
+
   function label() {
     const t = L(); document.documentElement.lang = save.lang;
     $('tag').textContent = t.tag; $('bPlay').textContent = t.play; $('bSound').textContent = save.sound ? t.on : t.off; $('bLang').textContent = t.lang;
-    $('bAgain').textContent = t.again; $('bPause').textContent = t.pause; $('bSwap').textContent = t.swap; $('bSwap').hidden = save.humans !== 1;
+    $('bAgain').textContent = t.again; $('bPause').textContent = t.pause; $('bSwap').textContent = t.swap; $('bSwap').hidden = N.on || save.humans !== 1; $('bAgain').hidden = N.on && !N.host; $('bOnline').textContent = t.online;
     $('keys').textContent = matchMedia('(pointer:coarse)').matches ? t.keys[save.humans === 1 ? 6 : 7] : save.humans === 1 ? t.keys[0] : t.keys.slice(1, save.humans + 1).join('   |   ') + '. ' + t.keys[5];
     $('title').textContent = (s.index + 1) + '. ' + s.def.name[li()]; $('hint').textContent = s.def.hint[li()];
     $('count').replaceChildren(...[1, 2, 3, 4].map(n => {
@@ -216,7 +315,12 @@
     g.fillStyle = '#2a1330'; g.beginPath(); g.arc(x + p.face * 5.5, b - 17, p.lit ? 2.4 : 1.4, 0, 7); g.fill();
     if (p.lit) flame(x, b - 31, 7, p.id);
     else { g.fillStyle = 'rgba(200,200,220,.5)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + Math.sin(clock * 0.06 + i) * 3, b - 36 - ((clock * 0.4 + i * 7) % 20), 2.2, 0, 7); g.fill(); } }
-    if (save.humans === 1 && p.id === solo && mode === 'play') { g.fillStyle = '#fff3c4'; const y = p.y - 26 + Math.sin(clock * 0.1) * 2; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x + 6, y); g.lineTo(x, y + 7); g.fill(); }
+    if ((N.on ? p.id === N.me : save.humans === 1 && p.id === solo) && mode === 'play') { g.fillStyle = '#fff3c4'; const y = p.y - 26 + Math.sin(clock * 0.1) * 2; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x + 6, y); g.lineTo(x, y + 7); g.fill(); }
+  }
+  function nameTag(p) {
+    if (!N.on || !N.members[p.id] || p.id === N.me) return;
+    g.font = '600 13px "Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(21,15,43,.85)'; g.fillStyle = '#f8e9cf';
+    g.strokeText(N.members[p.id].name, p.x + PW / 2, p.y - 22 - p.id % 2 * 15); g.fillText(N.members[p.id].name, p.x + PW / 2, p.y - 22 - p.id % 2 * 15);
   }
   const shade = document.createElement('canvas'); shade.width = W; shade.height = H; const sh = shade.getContext('2d');
   function hole(x, y, r, a = 1) {
@@ -224,6 +328,12 @@
     sh.fillStyle = q; sh.beginPath(); sh.arc(x, y, r, 0, 7); sh.fill();
   }
   function draw() {
+    const guest = N.on && !N.host && err.length === s.players.length;
+    if (guest) { ghost = s.players.map(p => [p.x, p.y]); s.players.forEach((p, i) => { p.x += err[i].x; p.y += err[i].y; }); }
+    paint();
+    if (guest) s.players.forEach((p, i) => { [p.x, p.y] = ghost[i]; });
+  }
+  function paint() {
     g.drawImage(sky, 0, 0);
     const glowCh = { 1: '#ff9f5a', 2: '#7fd6e8' };
     for (let y = 0; y < K.ROWS; y++) for (let x = 0; x < K.COLS; x++) {
@@ -265,13 +375,15 @@
     hole(bx, by - 40, 110, 0.8);
     for (let y = 0; y < K.ROWS; y++) for (let x = 0; x < K.COLS; x++) if (s.g[y][x] === 'f') hole(x * T + 20, y * T + 15, 130);
     g.drawImage(shade, 0, 0);
+    for (const p of s.players) if (!p.dead) nameTag(p);
   }
   function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const m = 20 + Math.random() * 25; bits.push({ x, y, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4, r: 1.5 + Math.random() * 2.5, col, life: m, max: m }); } }
 
   function tick() {
     clock++;
-    if (mode === 'play') {
-      K.step(s, read()); music();
+    if (mode === 'play' || (N.on && N.playing && mode !== 'won')) {
+      if (N.on) netStep(); else K.step(s, read());
+      music();
       let reset = false;
       for (const e of s.events) {
         if (SFX[e.t]) SFX[e.t]();
@@ -279,10 +391,13 @@
         if (e.t === 'lit') burst(e.x, e.y, '#ff9a3c', 16);
         if (e.t === 'out') burst(e.x, e.y, '#b9c6e6', 14);
         if (e.t === 'fall') burst(e.x, H - 6, '#e9b872', 14);
-        if (e.t === 'win') { burst(s.goal.x + 20, s.goal.y - 30, '#ffc14d', 60); shown = 55; }
+        if (e.t === 'win' && (!N.on || N.host)) { burst(s.goal.x + 20, s.goal.y - 30, '#ffc14d', 60); shown = 55; }
         if (e.t === 'reset') reset = true;
       }
-      if (reset) { const keep = solo; begin(s.index); solo = keep; }
+      if (N.on) {
+        if (N.host && reset) launch(s.index);
+        else if (N.host ? s.won : wonAt) { s.events.length = 0; if (!N.host && wonAt === clock - 1) burst(s.goal.x + 20, s.goal.y - 30, '#ffc14d', 60); if (N.host ? --shown <= 0 : clock - wonAt > 55) won(); else if (N.host) N.sendSnap(K.pack(s), remote); }
+      } else if (reset) { const keep = solo; begin(s.index); solo = keep; }
       else if (s.won) { s.events.length = 0; if (--shown <= 0) won(); }
       $('score').textContent = '✦ ' + s.sparks.filter(k => k.got).length + '/3';
     }
@@ -290,12 +405,15 @@
     bits = bits.filter(b => b.life > 0);
   }
   let last = 0, acc = 0;
-  function loop(now) {
-    requestAnimationFrame(loop);
-    acc += Math.min(100, now - (last || now)); last = now;
+  function pump(now) {
+    acc += Math.min(N.on ? 400 : 100, Math.max(0, now - (last || now))); last = now;
     while (acc >= 1000 / 60) { acc -= 1000 / 60; tick(); }
-    draw();
   }
+  function loop() { requestAnimationFrame(loop); pump(performance.now()); draw(); }
+  // a page in the background gets few or no animation frames; online the others still need it to keep counting
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'], { type: 'text/javascript' }))); w.onmessage = () => { if (N.on) pump(performance.now()); }; } catch (e) { /* visible play only */ }
   window.KozGame = { get state() { return s; }, get mode() { return mode; }, get solo() { return solo; }, tick, draw, begin };   // read by the tests
   label(); draw(); requestAnimationFrame(loop);
+  const invite = new URLSearchParams(location.search).get('otaq');
+  if (invite) { showOnline(); $('oCode').value = invite.slice(0, 5).toUpperCase(); N.join(invite, who()); }
 })();

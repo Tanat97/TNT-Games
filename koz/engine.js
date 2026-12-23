@@ -262,5 +262,28 @@
     return alive(p) && p.lit && p.x + PW > s.goal.x - 8 && p.x < s.goal.x + T + 8 && p.y + PH > s.goal.y && p.y < s.goal.y + T;
   }
 
-  root.Koz = { T, COLS, ROWS, W, H, PW, PH, LIGHT, LEVELS, build, create, step, hits, tile, atGoal };
+  /* Whole changing state as plain numbers, for online play. A lamp's support: -1 none, 0-3 a lamp, 10+ a lift. */
+  const r2 = v => Math.round(v * 100) / 100;
+  function pack(s) {
+    return [s.frame, s.won ? 1 : 0, s.lost, (s.active[1] ? 1 : 0) | (s.active[2] ? 2 : 0) | (s.gateOpen.A ? 4 : 0) | (s.gateOpen.B ? 8 : 0),
+      s.sparks.reduce((n, k, i) => n | (k.got ? 1 << i : 0), 0), s.lifts.map(l => r2(l.y)), s.stones.map(m => m.t.slice()),
+      s.players.map(p => [r2(p.x), r2(p.y), r2(p.vx), r2(p.vy), (p.lit ? 1 : 0) | (p.ground ? 2 : 0) | (p.held ? 4 : 0) | (p.face > 0 ? 8 : 0),
+        p.on ? (s.lifts.includes(p.on) ? 10 + s.lifts.indexOf(p.on) : p.on.id) : -1, p.coyote, p.buffer, p.dead])];
+  }
+  /* Writes a packed state into s; anything malformed is refused before a single field changes. */
+  function unpack(s, a) {
+    const nums = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
+    if (!Array.isArray(a) || a.length !== 8 || !nums(a.slice(0, 5), 5) || !nums(a[5], s.lifts.length)) return false;
+    if (!Array.isArray(a[6]) || a[6].length !== s.stones.length || !a[6].every(t => nums(t, s.players.length))) return false;
+    if (!Array.isArray(a[7]) || a[7].length !== s.players.length || !a[7].every(p => nums(p, 9) && Math.abs(p[0]) < 5000 && Math.abs(p[1]) < 5000)) return false;
+    s.frame = a[0]; s.won = !!a[1]; s.lost = a[2]; s.active = { 1: !!(a[3] & 1), 2: !!(a[3] & 2) }; s.gateOpen = { A: !!(a[3] & 4), B: !!(a[3] & 8) };
+    s.sparks.forEach((k, i) => { k.got = !!(a[4] >> i & 1); }); s.lifts.forEach((l, i) => { l.y = a[5][i]; }); s.stones.forEach((m, i) => { m.t = a[6][i].slice(); });
+    s.players.forEach((p, i) => {
+      const v = a[7][i]; [p.x, p.y, p.vx, p.vy] = v; p.lit = !!(v[4] & 1); p.ground = !!(v[4] & 2); p.held = !!(v[4] & 4); p.face = v[4] & 8 ? 1 : -1;
+      p.on = v[5] >= 10 ? s.lifts[v[5] - 10] || null : v[5] >= 0 && v[5] !== i ? s.players[v[5]] || null : null; p.coyote = v[6]; p.buffer = v[7]; p.dead = v[8];
+    });
+    return true;
+  }
+
+  root.Koz = { pack, unpack, T, COLS, ROWS, W, H, PW, PH, LIGHT, LEVELS, build, create, step, hits, tile, atGoal };
 })(typeof window !== 'undefined' ? window : globalThis);

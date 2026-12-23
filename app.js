@@ -660,7 +660,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
@@ -675,11 +675,14 @@ async function loadProfile(u) {
    birləşdirir (ən yaxşı nəticə qalır), ona görə bütün cihazlarda eyni level görünür. */
 const minT = (a, b) => a && b ? Math.min(a, b) : a || b || 0;
 const durnaScore = s => (s.g || 0) * 1e4 + (s.done ? 9000 : (s.ch | 0) * 1000 + ['clues', 'ded', 'talked', 'seen', 'asked'].reduce((n, k) => n + (s[k] || []).length, 0));
+/* Köz Karvanı: keçilmiş səviyyələr; siyahısı olmayan köhnə yaddaşda açıq səviyyədən əvvəlkilər keçilmiş sayılır */
+const kozDone = s => Array.isArray(s.done) ? s.done : Array.from({ length: s.end ? 10 : Math.max(0, (s.open | 0) - 1) }, (_, i) => i);
 const SAVES = {
   /* Durna Yuvası: ən son başlanan oyun, eyni oyundursa ən irəli getmişi qalır */
   'durna-yuvasi-1': { json: true, merge: (a, b) => Object.assign({}, durnaScore(a) > durnaScore(b) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
   /* Köz Karvanı: ən irəli səviyyə və hər səviyyədə ən çox qığılcım; dil, səs, oyunçu sayı bu cihazdakı kimi qalır */
   'koz-karvani': { json: true, merge: (a, b) => Object.assign({}, b, a, { open: Math.max(a.open | 0, b.open | 0, 1), end: Math.max(a.end | 0, b.end | 0),
+    done: kozDone(a).concat(kozDone(b)).filter((x, i, l) => l.indexOf(x) === i).sort((x, y) => x - y),
     best: Array.from({ length: Math.max((a.best || []).length, (b.best || []).length) }, (_, i) => Math.max((a.best || [])[i] | 0, (b.best || [])[i] | 0)) }) },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
