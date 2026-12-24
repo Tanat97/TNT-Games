@@ -299,6 +299,17 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'himalay') {
+    /* Günəşli zirvə, dua bayraqları və dostunu iplə çəkən alpinist */
+    const I = '#14213a', F = ['#2f6fc4', '#f7f3e8', '#cf3a2f', '#3f9a55', '#eec23a'], fl = Array.from({ length: 13 }, (_, i) => { const x = 10 + i * 30, y = 26 + Math.sin(i / 12 * Math.PI) * 26; return `<path d="M${x} ${y}h22l-2 24h-20z" fill="${F[i % 5]}"/>`; }).join('');
+    const man = (c, d) => `<g stroke="${I}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-7 34l-6 24M8 34l7 23" stroke="${I}" stroke-width="13"/><path d="M-26-2h14v32h-14z" fill="#eec23a"/><path d="M-15-6h30l3 42h-36z" fill="${c}"/><path d="${d}" fill="none" stroke-width="13"/><circle cy="-22" r="16" fill="#e2ac83"/><path d="M-17-24q2-18 18-18t17 18z" fill="${c}"/><path d="M-6-22h22v9H-6z" fill="#3cc6e8"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d7bc9"/><stop offset="1" stop-color="#cfe9f7"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <path d="M-10 240L70 120l50 50 40-34 60 104z" fill="#8fb2d6"/><path d="M90 250L236 48l170 202z" fill="#5d7598"/><path d="M236 48l170 202H300l-34-86 14-32z" fill="#44597c"/><path d="M236 48l-52 72 22-6 14 22 18-20 20 22 12-14 30 10z" fill="#fff"/>
+      <g fill="#fff"><ellipse cx="60" cy="226" rx="90" ry="26"/><ellipse cx="210" cy="240" rx="110" ry="24"/><ellipse cx="350" cy="232" rx="80" ry="22"/></g>
+      <path d="M0 24Q200 82 400 24" fill="none" stroke="${I}" stroke-width="3"/>${fl}
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M216 178h150l-16 40H236z" fill="#7d93b8"/><path d="M210 166h162v16H210z" fill="#fff"/><path d="M40 238h96l-12 40H52z" fill="#7d93b8"/><path d="M34 228h108v14H34z" fill="#fff"/></g>
+      <path d="M252 126Q190 130 116 150" fill="none" stroke="${I}" stroke-width="8"/><path d="M252 126Q190 130 116 150" fill="none" stroke="#ffcf3a" stroke-width="4"/><g transform="translate(286 110)">${man('#cf3a2f', 'M-8 6l-26 10')}</g><g transform="translate(86 164) rotate(8)">${man('#2f6fc4', 'M8 4l22-18')}</g></svg>`;
+  }
   if (id === 'qacis') {
     /* Gecə divarı, projektor işığı və açıq qapıdan sübhə qaçan qəhrəman */
     const I = '#10201d', br = []; for (let y = 0; y < 8; y++) for (let x = -1; x < 11; x++) br.push(`<rect x="${x * 42 + (y % 2) * 21}" y="${70 + y * 21}" width="39" height="18"/>`);
@@ -375,7 +386,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -763,6 +774,8 @@ const SAVES = {
       up: Object.fromEntries(['speed', 'proxy', 'emp', 'help'].map(k => [k, Math.max(u[k] | 0, v[k] | 0)])) }); } },
   /* Türmədən Qaçış: eyni qaçışdırsa ən irəli getmişi, yoxsa ən son başlanan; neçə dəfə qaçıldığı itmir */
   'qacis-1': { json: true, merge: (a, b) => Object.assign({}, !a.seed ? b : !b.seed ? a : a.seed === b.seed ? ((a.n | 0) >= (b.n | 0) ? a : b) : (a.at || 0) >= (b.at || 0) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
+  /* Himalaya dırmanış: ən son yazılan ekspedisiyanın düşərgəsi, ən böyük rekord, zirvə sayı və ən yaxşı vaxt */
+  'himalay-1': { json: true, merge: (a, b) => { const x = +a.at || 0, y = +b.at || 0; return Object.assign({}, x > y || x === y && (a.camp | 0) >= (b.camp | 0) ? a : b, { best: Math.max(+a.best || 0, +b.best || 0), won: Math.max(a.won | 0, b.won | 0), rec: minT(+a.rec || 0, +b.rec || 0) }); } },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };

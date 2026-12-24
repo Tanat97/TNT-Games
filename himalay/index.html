@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Himalaya dırmanış</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="gust" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="alt"><b id="altN">0</b><span>m</span><small id="altB"></small></div>
+  <div id="bar" aria-hidden="true"><i id="barF"></i></div>
+  <div id="top"><button id="bRoom" hidden></button><button id="bMenu">Menyu</button></div>
+  <button id="bCamp" hidden></button>
+  <div id="stick" hidden><i></i></div>
+  <div id="acts">
+    <button id="aRope" hidden><span>İp at</span><kbd>E</kbd></button>
+    <button id="aPush" hidden><span>İtələ</span><kbd>F</kbd></button>
+    <button id="aJump"><span>Tullan</span></button>
+  </div>
+</div>
+<div id="big" role="status" aria-live="polite"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<div class="ov" id="menu" hidden><div class="card">
+  <h1>Himalaya <br>dırmanış</h1>
+  <p class="lead" id="lead">8848 metr. Ölmək yoxdur, amma yıxılmaq var: düşdüyünüz yerdən yenidən qalxırsınız.</p>
+  <button id="go" class="pri"></button>
+  <button id="fresh" class="lnk" hidden>Aşağıdan yenidən başla</button>
+  <div id="roomBox" hidden><p>Otaq kodu <b id="codeBig"></b></p><ol id="seats"></ol><div class="row"><button id="copyL">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
+  <div id="setup">
+    <h2>Dostlarla, 4 nəfərədək</h2>
+    <label class="fld"><span>Adınız</span><input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+    <div class="row"><button id="bNew">Otaq yarat</button></div>
+    <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
+  </div>
+  <p id="stat" role="status"></p>
+  <details><summary>Necə oynanılır</summary><ul>
+    <li class="d"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hərəkət, siçan baxış, <kbd>Boşluq</kbd> tullanış, <kbd>F</kbd> itələmək, <kbd>E</kbd> ip atmaq.</li>
+    <li class="t">Sol barmaqla hərəkət edin, sağ barmaqla ətrafa baxın.</li>
+    <li>Tullanış düyməsini nə qədər çox saxlasanız, o qədər hündürə qalxırsınız.</li>
+    <li>Ayağınızın altındakı tünd dairə hara düşəcəyinizi göstərir.</li>
+    <li>Dağda üç gizli düşərgə var. Yoldan kənardadır, işarəsi daş qalağıdır. Düşərgəyə çatanda hündürlük saxlanılır.</li>
+    <li><b>İp:</b> möhkəm yerdə dayanıb aşağıdakı və ya düşən dostunuzu yanınıza çəkin. Dostun başına çıxıb daha hündürə tullanmaq da olar.</li>
+    <li><b>İtələmək:</b> yaxındakı dostu qayadan yıxır. Dostluq sınağıdır.</li>
+  </ul></details>
+  <button id="snd" class="lnk"></button>
+</div></div>
+
+<div class="ov" id="win" hidden><div class="card">
+  <h1>Zirvə!</h1><p class="lead">8848 metr. Dünyanın damındasınız.</p>
+  <dl><dt>Vaxt</dt><dd id="wT"></dd><dt>Yıxılmalar</dt><dd id="wF"></dd><dt>İtirilən hündürlük</dt><dd id="wL"></dd></dl>
+  <button id="wStay" class="pri">Zirvədə qal</button><button id="wNew">Yeni ekspedisiya</button>
+</div></div>
+<div id="load">Dağ qurulur…</div>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../tnt.js?v=26"></script>
+<script src="engine.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="scene.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

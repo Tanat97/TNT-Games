@@ -32,7 +32,8 @@
     toplan:  { id: 'toplan',  name: 'Toplan və Məstan',  cx: 3, min: 15, pl: '1 - 2', desc: 'Fizikalı macəra: it Toplan və pişik Məstan fırlanır, tullanır, bir-birindən yapışır və kolbasa axtarır. 12 səviyyə, basketbol, ada davası və kolbasa yarışı. Tək, bir ekranda iki nəfər və ya dostla onlayn.', added: 25 },
     xaker:   { id: 'xaker',   name: 'Xaker',             cx: 3, min: 30, pl: '1', solo: true, desc: '3D xaker macərası: robotlardan və kameralardan gizlənin, terminalları sındırın, Qara Buludun oğurladığı məlumatı geri alın. Asandan çətinə 8 missiya, 6 cür tapşırıq. Hər missiyanın ilk keçilişi reytinqə yazılır.', added: 26 },
     guve:    { id: 'guve',    name: 'Gizlən qaç',        cx: 2, min: 10, pl: '1 - 8', desc: 'Toxunmuş dünyada 3D gizlənpaç: kuklanızı ilmə-ilmə boyayıb fona qarışın və ya güvə olub gizlənənləri tapın. Tapılan da güvəyə çevrilir. 5 məkan, 8 nəfərədək onlayn və ya botlara qarşı.', added: 27 },
-    qacis:   { id: 'qacis',   name: 'Türmədən Qaçış',    cx: 4, min: 45, pl: '1', solo: true, desc: '3D qaçış simulyasiyası: kameranızdan ana qapıya qədər 30-dan çox maneə. Bir yerdə tapdığınız əşya və ya kod başqa qapını açır. Nəzarətçidən gizlənin, şifrələri çözün. Kodlar hər oyunda dəyişir. İlk qaçış reytinqə yazılır.', added: 28 }
+    qacis:   { id: 'qacis',   name: 'Türmədən Qaçış',    cx: 4, min: 45, pl: '1', solo: true, desc: '3D qaçış simulyasiyası: kameranızdan ana qapıya qədər 30-dan çox maneə. Bir yerdə tapdığınız əşya və ya kod başqa qapını açır. Nəzarətçidən gizlənin, şifrələri çözün. Kodlar hər oyunda dəyişir. İlk qaçış reytinqə yazılır.', added: 28 },
+    himalay: { id: 'himalay', name: 'Himalaya dırmanış',  cx: 5, min: 60, pl: '1 - 4', desc: 'Only Up tərzində 3D dırmanış: 8848 metrlik dağ, uçan körpülər, yaklar, buzlaqlar və fırtına. Ölmək yoxdur, amma yıxılanda yolu yenidən qalxırsınız. Dağda cəmi 3 gizli düşərgə var. 4 nəfərədək onlayn: dostunuza ip atın və ya onu qayadan itələyin.', added: 29 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -68,7 +69,7 @@
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */
