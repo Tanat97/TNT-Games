@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Güvə Gəldi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="hud" hidden>
+  <div id="top"><button id="menuB">Menyu</button><div id="clock"><b id="tm">0:45</b><span id="ph"></span></div><button id="sndB" aria-pressed="true">Səs: açıq</button></div>
+  <div id="info"><span id="left"></span><span id="ping" hidden></span></div>
+  <ol id="list"></ol>
+  <div id="meter" hidden><span>Gizlilik <b id="stN">0%</b></span><i><u id="stB"></u></i></div>
+  <div id="cross" hidden></div>
+  <div id="stick" hidden><i></i></div>
+  <div id="acts">
+    <button id="aReady">Hazıram</button><button id="aSing">Oxu <small>+4</small></button><button id="aPose">Poza: Dik</button>
+    <button id="aGust">Qanad</button><button id="aBite" class="big">Dişlə</button><button id="aJump" class="big">Tullan</button>
+  </div>
+  <div id="paint">
+    <div id="cols"></div>
+    <div id="tools"><button data-t="brush">Fırça</button><button data-t="pick">Pipet</button><button data-t="needle">Köçürmə <small id="ndl"></small></button><button id="tSize">Ölçü 2</button><button id="tFill">Doldur</button><button id="tPat">Naxış</button><button id="tUndo">Geri</button></div>
+  </div>
+  <div id="tip" role="status"></div>
+</div>
+<div id="flash"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="ov" id="cocoon" hidden><div class="patch small"><h2>Siz güvəsiniz</h2><p>Kuklalar gizlənir və fona uyğun boyanır. Vaxt bitəndə ova çıxırsınız.</p><b class="huge" id="cT"></b><p class="dim">Divarlara və mebelin kənarlarına baxın. Səhv dişləyəndə bir az donursunuz.</p></div></div>
+
+<div class="ov" id="menu"><div class="patch">
+  <h1>Güvə Gəldi</h1>
+  <p class="lead">Kuklanızı ilmə-ilmə boyayın, fona qarışın. Güvələr sizi tapmasın.</p>
+  <button id="resume" class="pri" hidden>Oyuna qayıt</button>
+  <div id="setup">
+    <label class="fld"><span>Adınız</span><input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+    <div class="go"><button id="bBot" class="pri">Botlara qarşı oyna</button><button id="bNew" class="alt">Onlayn otaq yarat</button></div>
+    <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Otağa qoşul</button></div>
+    <details id="optD"><summary>Oyunun ayarları: <span id="optS"></span></summary><div id="optA" class="opts"></div></details>
+  </div>
+  <p id="stat" role="status"></p>
+  <details><summary>Necə oynanılır</summary><ul>
+    <li>Kuklalar gizlənir, güvələr axtarır. Tapılan kukla da güvəyə çevrilir. Rollar hər raund dəyişir.</li>
+    <li><b>Boyamaq:</b> kuklanın üstündə sürüşdürün. Boş yerdə sürüşdürəndə kamera fırlanır.</li>
+    <li><b>Pipet</b> səhnədən rəng götürür (kompüterdə sağ düymə də olar). <b>Naxış</b> son iki rənglə zolaq, dama və romb toxuyur.</li>
+    <li><b>Köçürmə</b> kuklanın arxasındakı fonu olduğu kimi üstünə keçirir, amma hər raundda cəmi 170 ilmə var.</li>
+    <li><b>Yastı</b> pozası sizi divara xalça kimi yapışdırır.</li>
+    <li>Güvə yaxın olanda <b>Oxu</b> xal qazandırır, amma yerinizi bildirir. Güvənin <b>Qanad</b> küləyi yaxındakı kuklalardan sap qoparır.</li>
+    <li>Kompüterdə: W A S D, Boşluq tullanır, 1–4 poza, Q pipet, F oxu, E qanad. Güvə siçanla baxır və kliklə dişləyir.</li>
+  </ul></details>
+</div></div>
+
+<div class="ov" id="room" hidden><div class="patch">
+  <div class="codeRow"><div><small>Otaq kodu</small><div id="codeBig"></div></div><button id="copyL">Linki kopyala</button></div>
+  <input id="link" readonly aria-label="Dəvət linki">
+  <p id="roomP"></p><ol id="seats"></ol><div id="optB" class="opts"></div>
+  <div class="go"><button id="rStart" class="pri">Oyunu başlat</button><button id="rLeave">Otaqdan çıx</button></div>
+</div></div>
+
+<div class="ov" id="res" hidden><div class="patch small"><h2 id="resT"></h2><p id="resP"></p><ol id="tab"></ol><p id="resN" class="dim"></p>
+  <div class="go" id="resG"><button id="again" class="pri">Təkrar oyna</button><button id="toRoom">Otağa qayıt</button><button id="toMenu">Menyu</button></div></div></div>
+<div id="load">Yun əyrilir…</div>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../tnt.js?v=23"></script>
+<script src="maps.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

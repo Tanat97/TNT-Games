@@ -299,6 +299,16 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'guve') {
+    /* Xalça divar, ona qarışmış kukla və çıraqlı güvə */
+    const I = '#2b1a2e', rows = [];
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 13; x++) { const k = Math.abs((x + 2) % 6 - 3) + Math.abs((y + 1) % 6 - 3); rows.push(`<rect x="${x * 32 - 8}" y="${y * 26}" width="32.5" height="26.5" fill="${['#e8b13c', '#f0e2c0', '#b3312c', '#1f6a66', '#174f52', '#174f52', '#174f52'][k]}"/>`); }
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#174f52"/>${rows.join('')}<path d="M-10 206h420v60H-10z" fill="#a8703f" stroke="${I}" stroke-width="5"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M88 92l-6-32 26 20zM152 92l6-32-26 20z" fill="#b3312c"/><path d="M120 76c40 0 52 14 50 40-1 14-7 18-5 32 4 40-4 72-45 72s-49-32-45-72c2-14-4-18-5-32-2-26 10-40 50-40z" fill="#1f6a66"/></g><path d="M120 110l34 40-34 40-34-40z" fill="#b3312c"/><path d="M120 128l19 22-19 22-19-22z" fill="#f0e2c0"/><path d="M120 140l9 10-9 10-9-10z" fill="#e8b13c"/>
+      <g fill="${I}"><circle cx="102" cy="104" r="7"/><circle cx="138" cy="104" r="7"/></g><g fill="#fff"><circle cx="104" cy="102" r="2.5"/><circle cx="140" cy="102" r="2.5"/></g>
+      <circle cx="222" cy="150" r="62" fill="#ffd873" opacity=".4"/><g stroke="${I}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M292 120c-20-60-70-50-62-14 6 26 40 40 62 34zM308 120c20-60 78-56 72-14-5 28-48 42-72 34z" fill="#d3b482"/><path d="M270 150c0-26 60-26 60 0 4 40-10 64-30 64s-34-24-30-64z" fill="#e6d3ae"/><path d="M272 168h56M274 188h52" fill="none" stroke="#b99a70"/><path d="M282 66q-8-26-26-28M318 66q8-26 26-28" fill="none"/><circle cx="300" cy="96" r="38" fill="#e6d3ae"/><path d="M266 128q34 18 68 0v14q-34 16-68 0z" fill="#27497a"/><path d="M272 160l-40-22" fill="none"/><circle cx="222" cy="150" r="15" fill="#ffd873"/></g>
+      <g fill="${I}"><ellipse cx="284" cy="96" rx="12" ry="15"/><ellipse cx="316" cy="96" rx="12" ry="15"/></g><g fill="#fff"><circle cx="280" cy="91" r="4.5"/><circle cx="312" cy="91" r="4.5"/></g></svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -355,7 +365,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -710,7 +720,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
