@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Türmədən Qaçış</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fira+Sans+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="alarm" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <button id="bBag" aria-label="Çanta"><svg viewBox="0 0 24 24"><path d="M5 9h14l1 11H4zM8 9V7a4 4 0 0 1 8 0v2M9 14h6"/></svg><span>Çanta</span><b id="nBag"></b></button>
+    <button id="bNote" aria-label="Dəftər"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6zM3 7h4M3 12h4M3 17h4M10 8h6M10 12h6"/></svg><span>Dəftər</span></button>
+    <button id="bHint" aria-label="İpucu"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4z"/></svg><span>İpucu</span></button>
+    <button id="bMenu" aria-label="Fasilə"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="cross"></div>
+  <div id="eye" hidden><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><i></i></div>
+  <div id="stick" hidden><i></i></div>
+  <button id="bUv" hidden aria-pressed="false" aria-label="Ultrabənövşəyi fənər"><svg viewBox="0 0 24 24"><path d="M3 9h9l4-3h4v12h-4l-4-3H3zM7 9v6"/></svg><kbd>F</kbd></button>
+  <button id="act" hidden><kbd>E</kbd><span></span></button>
+</div>
+<div id="say" role="status" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="ui" hidden></div>
+
+<div id="title" hidden>
+  <div class="tin">
+    <h1>Türmədən<br>Qaçış</h1>
+    <p>Etmədiyiniz oğurluğa görə on beş il. Bu gecə qarovul azdır. Səhərə qədər ana qapıdan çıxmalısınız.</p>
+    <div class="btns"><button id="go" class="go"></button><button id="fresh" class="ghost" hidden>Yenidən başla</button></div>
+    <p class="keys-d"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gəzmək, siçan baxmaq, <kbd>E</kbd> və ya klik toxunmaq, <kbd>Shift</kbd> qaçmaq</p>
+    <p class="keys-t">Sol barmaqla gəzin, sağ barmaqla ətrafa baxın, əşyaya toxunun.</p>
+  </div>
+</div>
+<div id="fade" hidden><p></p></div>
+<div id="load">Kameralar yoxlanılır…</div>
+
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../tnt.js?v=25"></script>
+<script src="engine.js?v=1"></script>
+<script src="puzzles.js?v=1"></script>
+<script src="world.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

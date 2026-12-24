@@ -299,6 +299,16 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'qacis') {
+    /* Gecə divarı, projektor işığı və açıq qapıdan sübhə qaçan qəhrəman */
+    const I = '#10201d', br = []; for (let y = 0; y < 8; y++) for (let x = -1; x < 11; x++) br.push(`<rect x="${x * 42 + (y % 2) * 21}" y="${70 + y * 21}" width="39" height="18"/>`);
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6f93"/><stop offset=".62" stop-color="#ffb074"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#0d1830"/>
+      <g fill="#dfe8ff"><circle cx="40" cy="24" r="1.6"/><circle cx="96" cy="44" r="1.2"/><circle cx="168" cy="18" r="1.5"/><circle cx="250" cy="38" r="1.2"/><circle cx="300" cy="16" r="1.6"/></g><rect y="66" width="${W}" height="172" fill="#4a2a20"/><g fill="#74402d">${br.join('')}</g>
+      <path d="M0 60q12-14 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#9aa6a8" stroke-width="2.5"/><path d="M352 34L30 236h150z" fill="#fff0c0" opacity=".26"/><path d="M340 66h44v172h-44z" fill="#33251f"/><path d="M330 14h64v44h-64z" fill="#e2b12f" stroke="${I}" stroke-width="6"/><path d="M322 10h80" stroke="${I}" stroke-width="9"/>
+      <path d="M0 236h${W}v40H0z" fill="#2b3432"/><path d="M136 88h128v150H136z" fill="url(#${u})"/><circle cx="200" cy="188" r="25" fill="#fff6b8"/><path d="M136 206q32-16 64-6t64-2v40H136z" fill="#5d4a55"/><path d="M168 276l22-70h20l22 70z" fill="#3a3436"/><path d="M130 82h140v156" fill="none" stroke="${I}" stroke-width="12"/><path d="M130 82v156" stroke="${I}" stroke-width="12"/>
+      <path d="M96 82h34v170l-34 10zM304 82h-34v170l34 10z" fill="#5b6a68" stroke="${I}" stroke-width="5"/><path d="M106 88v168M118 88v165M294 88v168M282 88v165" stroke="${I}" stroke-width="4"/>
+      <g stroke="${I}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M201 184l-6 34M194 218l-20 16-14 20M196 218l22 14 2 24" stroke-width="13"/><path d="M200 178l-24 14-4 20M202 178l22 14 14-12" stroke-width="10"/></g><path d="M186 172h30l-6 48h-26z" fill="#e2762f" stroke="${I}" stroke-width="5" stroke-linejoin="round"/><circle cx="204" cy="156" r="14" fill="#d9a77e" stroke="${I}" stroke-width="5"/><path d="M190 154q2-16 16-14t12 12q-14-6-28 2z" fill="${I}"/></svg>`;
+  }
   if (id === 'guve') {
     /* Xalça divar, ona qarışmış kukla və çıraqlı güvə */
     const I = '#2b1a2e', rows = [];
@@ -364,8 +374,8 @@ const CATS = {
   tiles: ['Daş və loto', ['domino', 'okey', 'loto']],
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
-  puzzle: ['Tapmaca', ['durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
+  arcade: ['Arkada', ['qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -751,6 +761,8 @@ const SAVES = {
   'xaker-1': { json: true, merge: (a, b) => { const x = a.stars || [], y = b.stars || [], u = a.up || {}, v = b.up || {};
     return Object.assign({}, b, a, { stars: Array.from({ length: Math.max(x.length, y.length) }, (_, i) => Math.max(x[i] | 0, y[i] | 0)), earned: Math.max(a.earned | 0, b.earned | 0),
       up: Object.fromEntries(['speed', 'proxy', 'emp', 'help'].map(k => [k, Math.max(u[k] | 0, v[k] | 0)])) }); } },
+  /* Türmədən Qaçış: eyni qaçışdırsa ən irəli getmişi, yoxsa ən son başlanan; neçə dəfə qaçıldığı itmir */
+  'qacis-1': { json: true, merge: (a, b) => Object.assign({}, !a.seed ? b : !b.seed ? a : a.seed === b.seed ? ((a.n | 0) >= (b.n | 0) ? a : b) : (a.at || 0) >= (b.at || 0) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };
