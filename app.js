@@ -290,6 +290,15 @@ function cover(id) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#8fd2f8"/><circle cx="338" cy="50" r="26" fill="#fff3bf"/><g fill="#fff"><path d="M30 66a18 18 0 0 1 20-26 24 24 0 0 1 44 6 14 14 0 0 1 4 20z"/><path d="M282 96a13 13 0 0 1 16-18 17 17 0 0 1 31 4 10 10 0 0 1 3 14z"/></g><path d="M-10 190q80-50 170-22t250-24v120H-10z" fill="#7cc56d"/><path d="M-10 216h420v40H-10z" fill="#9a6236"/><path d="M-10 208h420v14H-10z" fill="#5fc23a" stroke="${I}" stroke-width="4"/>
       <circle cx="200" cy="58" r="42" fill="#fff6c9" opacity=".75"/><g transform="rotate(-18 200 58)" fill="none" stroke-linecap="round"><path d="M174 54q26 20 52 0" stroke="${I}" stroke-width="29"/><path d="M174 54q26 20 52 0" stroke="#c8402f" stroke-width="21"/><path d="M174 50q14 9 28 9" stroke="#ff9d7d" stroke-width="4"/><path d="M157 48l-8-6M243 48l8-6" stroke="${I}" stroke-width="5"/></g>${pet(108, 146, 16, 1, '#f3e3c8', '#9b5b32', '#e5383b', 0)}${pet(292, 146, -16, -1, '#f08a2c', '#b9540f', '#129a8f', 1)}</svg>`;
   }
+  if (id === 'xaker') {
+    /* Qürub, şəhər və noutbuk arxasında kapüşonlu xaker */
+    const I = '#14242b', win = [[34, 128], [54, 128], [34, 150], [54, 150], [98, 112], [98, 134], [118, 134], [320, 122], [320, 144], [356, 142], [356, 164]];
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#ff9e63"/><circle cx="200" cy="92" r="80" fill="#fff0b8"/><path d="M-10 260V150h34v-40h52v60h12V92h50v90h114v-78h56v46h12v-26h48v136z" fill="#a8433c"/>
+      <g fill="#ffd27a">${win.map(p => `<rect x="${p[0]}" y="${p[1]}" width="11" height="12"/>`).join('')}</g><path d="M-10 214h420v50H-10z" fill="#c98a52" stroke="${I}" stroke-width="5"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M112 222q4-62 88-62t88 62z" fill="#d8361f"/><path d="M200 22q-22 6-30 18c-34 12-44 46-36 78 6 30 34 46 66 46s60-16 66-46c8-32-2-66-36-78q-8-12-30-18z" fill="#f2452d"/><ellipse cx="200" cy="108" rx="47" ry="43" fill="#f7c7a0"/><path d="M152 100c4-44 92-44 96 0l-16-14-8 14-16-16-12 16-14-15-12 14z" fill="#2a1a1f"/></g>
+      <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
   if (id === 'kart') {
     const CC = ['#e89a0c', '#1d9bd1', '#24a361', '#8b5cf6'], V = ['7', '+2', '3', '9'];
     const card = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#0007" transform="translate(5 7)"/><rect x="-52" y="-75" width="104" height="150" rx="12" fill="#fbf6ea"/><rect x="-45" y="-68" width="90" height="136" rx="9" fill="none" stroke="${CC[k]}" stroke-width="4"/><text y="${V[k].length > 1 ? 18 : 24}" font-size="${V[k].length > 1 ? 54 : 74}" text-anchor="middle" font-weight="800" fill="${CC[k]}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${V[k]}</text><text x="-34" y="-46" font-size="20" font-weight="800" fill="${CC[k]}" font-family="Arial">${V[k]}</text></g>`;
@@ -346,7 +355,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -728,6 +737,10 @@ const SAVES = {
   /* Toplan və Məstan: ən irəli səviyyə, yığılmış ulduzlar (bitlər) və ən yaxşı vaxtlar; seçimlər bu cihazdakı kimi qalır */
   'toplan-mestan': { json: true, merge: (a, b) => { const at = (o, k, i) => +((o[k] || [])[i]) || 0, n = Math.max((a.st || []).length, (b.st || []).length), all = f => Array.from({ length: n }, (_, i) => f(i));
     return Object.assign({}, b, a, { open: Math.max(a.open | 0, b.open | 0, 1), st: all(i => at(a, 'st', i) | at(b, 'st', i)), tm: all(i => { const x = at(a, 'tm', i), y = at(b, 'tm', i); return x && y ? Math.min(x, y) : x || y; }) }); } },
+  /* Xaker: missiya ulduzları, avadanlıq və qazanılan pul (qalıq oyunda hesablanır); səs bu cihazdakı kimi qalır */
+  'xaker-1': { json: true, merge: (a, b) => { const x = a.stars || [], y = b.stars || [], u = a.up || {}, v = b.up || {};
+    return Object.assign({}, b, a, { stars: Array.from({ length: Math.max(x.length, y.length) }, (_, i) => Math.max(x[i] | 0, y[i] | 0)), earned: Math.max(a.earned | 0, b.earned | 0),
+      up: Object.fromEntries(['speed', 'proxy', 'emp', 'help'].map(k => [k, Math.max(u[k] | 0, v[k] | 0)])) }); } },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };
