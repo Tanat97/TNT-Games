@@ -26,7 +26,7 @@
     sudoku:  { id: 'sudoku',  name: 'Sudoku',            cx: 3, min: 15, pl: '1 - 2', desc: 'Hər sətirdə, sütunda və 3×3 blokda 1-dən 9-a qədər hər rəqəm bir dəfə yazılır. 4 çətinlik, qeydlər və izahlı ipucu. Tək oynayın və ya dostunuzla eyni tapmacada onlayn yarışın.', added: 19 },
     zer:     { id: 'zer',     name: 'Zər',               cx: 1, min: 3,  pl: '2',     desc: '1, 2 və ya 4 zər atın: hər atışda cəmi çox olan qazanır, 5 xala ilk çatan oyunu udur. 3D zərlər, dostla onlayn və ya bota qarşı.', added: 20 },
     eseb:    { id: 'eseb',    name: 'Əsəb',              cx: 5, min: 60, pl: '1', solo: true, desc: '2 sezon, 60 hiyləgər level: döşəmə yox olur, qapı qaçır, öz kölgəniz sizi qovur, ekran çevrilir. Əsəbləşməyin. Hər levelin ilk keçilişi reytinqə yazılır.', added: 21 },
-    futbol:  { id: 'futbol',  name: 'Mini Futbol',       cx: 3, min: 8,  pl: '2 - 4', desc: 'Yuxarıdan görünən sürətli futbol: topu itələyin, zərbə vurun, qol atın. 3, 5 və ya 8 dəqiqəlik 2 taym, qaydaları oyunu quran seçir. 1 × 1 və 2 × 2, dostlarla onlayn və ya botlara qarşı.', added: 22 },
+    futbol:  { id: 'futbol',  name: 'Mini Futbol',       cx: 3, min: 8,  pl: '2 - 4', desc: 'Yuxarıdan görünən sürətli futbol: topu itələyin, zərbə vurun, qol atın. 3, 5 və ya 10 dəqiqəlik oyun 2 tayma bölünür, qaydaları oyunu quran seçir. 1 × 1 və 2 × 2, dostlarla onlayn və ya botlara qarşı.', added: 22 },
     durna:   { id: 'durna',   name: 'Durna Yuvası',      cx: 4, min: 45, pl: '1', solo: true, desc: 'Dedektiv hekayə: qarla kəsilmiş dağ evi, səkkiz qonaq və ölümləri əvvəlcədən deyən bir nəğmə. Dəlil toplayın, qonaqları sorğulayın, qatilin adını deyin. İlk həll reytinqə yazılır.', added: 23 },
     koz:     { id: 'koz',     name: 'Köz Karvanı',       cx: 3, min: 25, pl: '1 - 4', desc: 'Gecə səhrasında canlı çıraqlar: heç kim öz işığı ilə keçə bilmir. Bir-birinizə işıq tutun, yağışdan keçin, mayakı birlikdə yandırın. 10 səviyyə: dostlarla onlayn, bir ekranda və ya tək. Hər səviyyənin ilk keçilişi reytinqə yazılır.', added: 24 },
     toplan:  { id: 'toplan',  name: 'Toplan və Məstan',  cx: 3, min: 15, pl: '1 - 2', desc: 'Fizikalı macəra: it Toplan və pişik Məstan fırlanır, tullanır, bir-birindən yapışır və kolbasa axtarır. 12 səviyyə, basketbol, ada davası və kolbasa yarışı. Tək, bir ekranda iki nəfər və ya dostla onlayn.', added: 25 },
@@ -37,6 +37,7 @@
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
+    'Yuxarıdan görünən sürətli futbol: topu itələyin, zərbə vurun, qol atın. 3, 5 və ya 8 dəqiqəlik 2 taym, qaydaları oyunu quran seçir. 1 × 1 və 2 × 2, dostlarla onlayn və ya botlara qarşı.',
     'Gecə səhrasında canlı çıraqlar: heç kim öz işığı ilə keçə bilmir. Bir-birinizə işıq tutun, yağışdan keçin, mayakı birlikdə yandırın. 10 səviyyə, bir ekranda 1–4 oyunçu. Hər səviyyənin ilk keçilişi reytinqə yazılır.',
     'Klassik qaydalar, gedişə 1 dəqiqə. Dostu dəvət edin və ya 3 səviyyəli bota qarşı oynayın.',
     'Rus şaşkisi, uçan damalarla. Vurmamağın cəzası, gedişə 20 saniyə.',

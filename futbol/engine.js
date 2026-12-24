@@ -9,8 +9,8 @@
   var SURF = [{ acc: .1, pd: .96, bd: .99 }, { acc: .125, pd: .95, bd: .986 }, { acc: .055, pd: .978, bd: .9945 }];
   var KICK = [3.8, 5, 6.3];
   var T = { count: 180, goal: 150, half: 300, wait: 480, golden: 180 * HZ, stuck: 900 };
-  var RULES = { fmt: [1, 2], half: [3, 5, 8], goals: [0, 3, 5, 10], tie: [0, 1], size: [0, 1, 2], surf: [0, 1, 2], kick: [0, 1, 2], swap: [1, 0] };
-  var DEF = { fmt: 1, half: 3, goals: 0, tie: 1, size: 1, surf: 0, kick: 1, swap: 1 };
+  var RULES = { fmt: [1, 2], time: [3, 5, 10], goals: [0, 3, 5, 10], tie: [0, 1], size: [0, 1, 2], surf: [0, 1, 2], kick: [0, 1, 2], swap: [1, 0] };
+  var DEF = { fmt: 1, time: 5, goals: 0, tie: 1, size: 1, surf: 0, kick: 1, swap: 1 };
   var PH = ['count', 'kick', 'play', 'goal', 'half', 'over'];
 
   function cfg(o) { var r = {}; Object.keys(RULES).forEach(function (k) { var v = Number(o && o[k]); r[k] = RULES[k].indexOf(v) >= 0 ? v : DEF[k]; }); return r; }
@@ -32,7 +32,8 @@
     });
   }
   function go(S, ph) { S.ph = ph; S.pt = 0; }
-  function limit(S) { return S.per === 3 ? T.golden : S.c.half * 60 * HZ; }
+  function halfT(c) { return c.time * 30 * HZ; }                 // ümumi vaxt iki tayma bərabər bölünür
+  function limit(S) { return S.per === 3 ? T.golden : halfT(S.c); }
   function finish(S) { S.win = S.sc[0] === S.sc[1] ? -1 : S.sc[0] > S.sc[1] ? 0 : 1; S.nw++; go(S, 'over'); }
   function forfeit(S, team) { if (S.ph === 'over') return; S.win = 1 - team; S.ff = 1; S.nw++; go(S, 'over'); }
   function endPeriod(S) {
@@ -199,5 +200,5 @@
     return S;
   }
 
-  root.FB = { HZ: HZ, PR: PR, BR: BR, POST: POST, MX: MX, MY: MY, DEPTH: DEPTH, CIRC: CIRC, geo: geo, RULES: RULES, DEF: DEF, T: T, cfg: cfg, create: create, step: step, bot: bot, limit: limit, forfeit: forfeit, pack: pack, unpack: unpack };
+  root.FB = { HZ: HZ, PR: PR, BR: BR, POST: POST, MX: MX, MY: MY, DEPTH: DEPTH, CIRC: CIRC, geo: geo, RULES: RULES, DEF: DEF, T: T, cfg: cfg, halfT: halfT, create: create, step: step, bot: bot, limit: limit, forfeit: forfeit, pack: pack, unpack: unpack };
 })(typeof window !== 'undefined' ? window : globalThis);

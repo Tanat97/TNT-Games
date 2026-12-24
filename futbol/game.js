@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const PFX = 'tnt-futbol-v1-', NAMES = ['Murad', 'Leyla', 'Orxan', 'Nigar'], TEAM = ['Qırmızı', 'Mavi'], FILL = ['#e5484d', '#3f7fff'], DARK = ['#7d1c22', '#173f94'];
+const PFX = 'tnt-futbol-v2-', NAMES = ['Murad', 'Leyla', 'Orxan', 'Nigar'], TEAM = ['Qırmızı', 'Mavi'], FILL = ['#e5484d', '#3f7fff'], DARK = ['#7d1c22', '#173f94'];
 const STEP = 1000 / FB.HZ, AWAY = 6000, FORFEIT = 25000;
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,7 @@ const onl = t => { $('onl').textContent = t; };
 /* ---------- qaydalar ---------- */
 const OPT = {
   fmt: ['Oyunçu sayı', { 1: '1 × 1 (2 nəfər)', 2: '2 × 2 (4 nəfər)' }],
-  half: ['Bir taymın müddəti', { 3: '3 dəq', 5: '5 dəq', 8: '8 dəq' }],
+  time: ['Oyunun ümumi vaxtı', { 3: '3 dəq', 5: '5 dəq', 10: '10 dəq' }],
   goals: ['Qələbə üçün qol sayı', { 0: 'Limitsiz', 3: '3', 5: '5', 10: '10' }],
   tie: ['Hesab bərabər olsa', { 0: 'Heç-heçə', 1: 'Qızıl qol' }],
   size: ['Meydançanın ölçüsü', { 0: 'Kiçik', 1: 'Orta', 2: 'Böyük' }],
@@ -37,6 +37,7 @@ document.querySelectorAll('.seg').forEach(el => {
 });
 function showR() {
   Object.keys(OPT).forEach(k => { const i = document.querySelector(`input[name="r-${k}"][value="${R[k]}"]`); if (i) i.checked = true; });
+  $('timeH').textContent = 'Hər taym ' + mmss(FB.halfT(R)) + ' dəqiqədir';
   document.querySelector('[data-k="lvl"]').hidden = isHost && R.fmt === 1;
 }
 
@@ -157,7 +158,7 @@ function banner() {
 }
 let shown = '';
 function hud() {
-  const c = M ? M.c : R, per = S ? S.per : 1, left = S ? FB.limit(S) - S.clk : c.half * 3600, b = S && S.ph !== 'over' ? banner() : ['', ''];
+  const c = M ? M.c : R, per = S ? S.per : 1, left = S ? FB.limit(S) - S.clk : FB.halfT(c), b = S && S.ph !== 'over' ? banner() : ['', ''];
   const s = [S ? S.sc : '0,0', mmss(left), perName(per), b, left < 30 * 60, M && M.mid].join('|'); if (s === shown) return; shown = s;
   $('sc0').textContent = S ? S.sc[0] : 0; $('sc1').textContent = S ? S.sc[1] : 0; $('clock').textContent = mmss(left); $('per').textContent = perName(per);
   document.querySelector('.ck').classList.toggle('low', !!S && left < 30 * 60);
@@ -189,7 +190,7 @@ function finish() {
   $('winT').textContent = { win: 'Qələbə!', loss: 'Məğlubiyyət', draw: 'Heç-heçə' }[r];
   $('winSc').innerHTML = `<span class="c0">${S.sc[0]}</span> : <span class="c1">${S.sc[1]}</span>`;
   $('winP').textContent = S.ff ? 'Texniki nəticə: rəqib komandanın oyunçuları oyundan çıxdı.' : S.win < 0 ? 'Hesab bərabər qaldı.' : TEAM[S.win] + ' komanda qazandı' + (S.per === 3 ? ', qızıl qol ilə.' : '.');
-  $('winG').innerHTML = S.goals.length ? [0, 1].map(t => `<div>${S.goals.filter(g => g.t === t).map(g => `${esc(nameOf(g.by) || TEAM[t])}${g.og ? ' (öz qapısına)' : ''} ${(g.per === 3 ? 2 : g.per - 1) * M.c.half + Math.floor(g.clk / 3600) + 1}′`).join('<br>')}</div>`).join('') : '';
+  $('winG').innerHTML = S.goals.length ? [0, 1].map(t => `<div>${S.goals.filter(g => g.t === t).map(g => `${esc(nameOf(g.by) || TEAM[t])}${g.og ? ' (öz qapısına)' : ''} ${Math.floor(((g.per - 1) * FB.halfT(M.c) + g.clk) / 3600) + 1}′`).join('<br>')}</div>`).join('') : '';
   $('again').hidden = $('toRoom').hidden = false; if (mode === 'bot') $('toRoom').hidden = true; else if (!isHost) { $('again').hidden = $('toRoom').hidden = true; $('winP').textContent += ' Yeni oyunu otaq sahibi başladır.'; }
   $('pauseB').hidden = true; const m = M.mid; setTimeout(() => { if (M && M.mid === m && $('menu').hidden) $('win').hidden = false; }, 900);
 }
@@ -244,7 +245,7 @@ function showLobby() {
     const P = L.L.map((x, i) => [x, i]).filter(x => x[0].team === t), mine = L.L[L.mi] && L.L[L.mi].team === t;
     $('tm' + t).innerHTML = `<h3>${TEAM[t]}</h3>` + P.map(([x, i]) => `<div>${esc(x.name)}${i === L.mi ? ' (siz)' : ''}${i ? '' : ', otaq sahibi'}</div>`).join('') + Array.from({ length: Math.max(0, c.fmt - P.length) }, () => `<div class="free">${bots ? 'Bot' : 'Boş yer'}</div>`).join('') + (!mine && P.length < c.fmt ? `<button data-t="${t}">Komandaya keç</button>` : '');
   });
-  $('roomO').hidden = isHost; $('roomO').innerHTML = Object.keys(OPT).filter(k => k !== 'lvl' || c.fmt === 2).map(k => `<span>${OPT[k][0]}: <b>${OPT[k][1][c[k]]}</b></span>`).join('');
+  $('roomO').hidden = isHost; $('roomO').innerHTML = Object.keys(OPT).filter(k => k !== 'lvl' || c.fmt === 2).map(k => `<span>${OPT[k][0]}: <b>${OPT[k][1][c[k]]}${k === 'time' ? ' (2 × ' + mmss(FB.halfT(c)) + ')' : ''}</b></span>`).join('');
   $('shuf').hidden = $('startB').hidden = !isHost; $('shuf').disabled = L.L.length < 2; $('startB').disabled = !canStart();
   $('roomS').textContent = !isHost ? 'Oyunun başlaması gözlənilir…' : L.L.length < 2 ? 'Ən azı bir dost gözlənilir…' : R.fmt === 2 && L.L.length < 4 ? `${L.L.length} oyunçu hazırdır. Boş yerləri botlar tutacaq.` : 'Hamı hazırdır.';
   $('room').hidden = false;

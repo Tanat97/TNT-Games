@@ -63,6 +63,7 @@ p{margin:8px 0;color:var(--mut)}p:empty{display:none}
 .seg input:hover+b{color:var(--ink)}
 .seg input:checked+b{background:var(--ink);color:#12201b}
 .seg input:focus-visible+b{outline:3px solid #fff;outline-offset:1px}
+.hint{display:block;margin:4px 0 0 160px;color:var(--mut);font-size:15px}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:9px 0}
 ul{margin:4px 0 0;padding-left:20px;color:var(--mut)}li{margin:5px 0}
 .go{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.go button{flex:1 1 150px;min-height:50px}
@@ -92,6 +93,7 @@ ul{margin:4px 0 0;padding-left:20px;color:var(--mut)}li{margin:5px 0}
   header button{min-height:38px;padding:0 13px;font-size:15px}
   .panel{padding:18px 16px}h1{font-size:38px}
   .seg{grid-template-columns:1fr;gap:4px;margin-top:12px}
+  .hint{margin-left:2px}
   .teams{gap:8px}.team{padding:10px}
 }
 @media (max-height:480px){

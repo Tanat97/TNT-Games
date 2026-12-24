@@ -6,14 +6,14 @@
 <title>Mini Futbol</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
   <button id="menuB">Menyu</button>
   <div id="score" aria-live="off">
     <b class="tm t0" id="nm0">Qırmızı</b><span class="sc" id="sc0">0</span>
-    <span class="ck"><span id="clock">3:00</span><small id="per">1-ci taym</small></span>
+    <span class="ck"><span id="clock">2:30</span><small id="per">1-ci taym</small></span>
     <span class="sc" id="sc1">0</span><b class="tm t1" id="nm1">Mavi</b>
   </div>
   <div class="hr"><span id="ping" hidden></span><button id="pauseB" hidden>Fasilə</button><button id="sndB" aria-pressed="true">Səs: açıq</button></div>
@@ -26,14 +26,15 @@
 
 <div class="ov" id="menu"><div class="panel">
   <h1>Mini Futbol</h1>
-  <p class="lead">Topu itələyin, vaxtında zərbə vurun, rəqibdən çox qol atın. Oyun iki taymdır.</p>
+  <p class="lead">Topu itələyin, vaxtında zərbə vurun, rəqibdən çox qol atın. Seçdiyiniz vaxt iki tayma bərabər bölünür.</p>
   <p id="warn"></p>
   <button id="close" class="pri" hidden>Oyuna qayıt</button>
   <label class="fld"><span>Adınız</span><input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
   <div id="rulesA"><div id="rules">
     <h2>Oyunun qaydaları</h2>
     <div class="seg" data-k="fmt"></div>
-    <div class="seg" data-k="half"></div>
+    <div class="seg" data-k="time"></div>
+    <small id="timeH" class="hint"></small>
     <div class="seg" data-k="goals"></div>
     <div class="seg" data-k="tie"></div>
     <details id="more"><summary>Meydança və fizika</summary>
@@ -53,6 +54,7 @@
     <li>Topa toxunanda onu itələyirsiniz. Zərbə düyməsi basılanda top sizdən qarşı tərəfə uçur.</li>
     <li>Top xətlərdən qayıdır, aut və künc zərbəsi yoxdur. Qol üçün top xətti tam keçməlidir.</li>
     <li>Qoldan sonra oyunu qol buraxan komanda başlayır. Top oyuna girənə qədər hər kəs öz yarısında qalır.</li>
+    <li>Oyunun vaxtı iki tayma bərabər bölünür: 3 dəqiqə 2 × 1:30, 5 dəqiqə 2 × 2:30, 10 dəqiqə 2 × 5:00.</li>
     <li>Qoldan sonra saat topa toxunulana qədər dayanır.</li>
     <li>“Qızıl qol” seçilsə və hesab bərabərdirsə, 3 dəqiqəyə qədər əlavə vaxt oynanılır: ilk qol oyunu bitirir.</li>
     <li>Onlayn 2 × 2 oyunda boş yerləri botlar tutur. Əlaqəsi kəsilən oyunçunu bot əvəz edir, qayıdanda yerini geri alır.</li>
@@ -76,8 +78,8 @@
   <div class="go"><button id="winMenu">Menyu</button><button id="toRoom">Otağa qayıt</button><button id="again" class="pri">Təkrar oyna</button></div>
 </div></div>
 <div id="toast" role="status"></div>
-<script src="engine.js?v=1"></script>
-<script src="game.js?v=1"></script>
-<script src="../tnt.js?v=17"></script>
+<script src="engine.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="../tnt.js?v=28"></script>
 </body>
 </html>
