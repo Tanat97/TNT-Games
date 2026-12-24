@@ -86,16 +86,77 @@ let P = null;
 const Bx = (x, z, w, d, h, tex, o = {}) => { const y = o.y || 0; P.push({ k: 'b', x, y: y + h / 2, z, w, h, d, tex, fit: !!o.fit, nc: !!o.nc, shell: !!o.shell }); };
 const Cy = (x, z, r, h, tex, o = {}) => { const y = o.y || 0, ax = o.ax || 'y'; P.push({ k: 'c', ax, x, z, y: ax === 'y' ? y + h / 2 : y + r, r, h, tex, nc: !!o.nc }); };
 const Sp = (x, y, z, r, tex, o = {}) => { P.push({ k: 's', x, y, z, r, sy: o.sy || 1, tex, nc: !!o.nc }); };
-function room(W, D, H, floor, wall, ceil) {
+let cur = null;
+function room(H, floor, wall, ceil) {
+  const W = cur.W, D = cur.D;
   Bx(0, 0, W + 1, D + 1, .5, floor, { y: -.5, shell: 1 }); if (ceil) Bx(0, 0, W + 1, D + 1, .4, ceil, { y: H, shell: 1 });
   Bx(0, -D / 2 - .25, W + 1, .5, H, wall, { shell: 1 }); Bx(0, D / 2 + .25, W + 1, .5, H, wall, { shell: 1 }); Bx(-W / 2 - .25, 0, .5, D, H, wall, { shell: 1 }); Bx(W / 2 + .25, 0, .5, D, H, wall, { shell: 1 });
 }
 const table = (x, z, w, d, h, top, leg) => { Bx(x, z, w, d, .1, top, { y: h - .1 }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => Bx(x + a * (w / 2 - .1), z + b * (d / 2 - .1), .12, .12, h - .1, leg)); };
 const roundT = (x, z, r, h, top, leg) => { Cy(x, z, .1, h - .08, leg); Cy(x, z, r, .08, top, { y: h - .08 }); };
 
+/* Arakəsmə: d = 'x' uzununa, 'z' eninə; üstündə hər iki tərəfdən xalça/şəkil asıla bilər */
+const part = (x, z, len, d, h, tex, art, aw = 2.2, ah = 1.6, ay = .7) => { const X = d === 'x'; Bx(x, z, X ? len : .3, X ? .3 : len, h, tex); if (art) [-1, 1].forEach(s => Bx(X ? x : x + s * .17, X ? z + s * .17 : z, X ? aw : .06, X ? .06 : aw, ah, art, { y: ay, fit: 1 })); };
+const loom = (x, z, t) => { [-1.35, 1.35].forEach(a => Bx(x + a, z, .2, .3, 2.7, 'beam')); Bx(x, z, 2.9, .26, .22, 'beam', { y: 2.6 }); Bx(x, z, 2.5, .26, .22, 'beam', { y: .15 }); Bx(x, z, 2.4, .08, 1.3, t, { y: .35, fit: 1 }); Bx(x, z, 2.4, .05, .95, 'warp', { y: 1.65 }); Bx(x, z + 1.1, 1.8, .4, .45, 'dark'); };
+const hang = (x, z, t, d = 'x', post = 'beam') => { const X = d === 'x'; [-1.2, 1.2].forEach(a => Bx(X ? x + a : x, X ? z : z + a, .14, .14, 2.1, post)); Bx(x, z, X ? 2.54 : .1, X ? .1 : 2.54, .1, post, { y: 2.1 }); Bx(x, z, X ? 2.2 : .07, X ? .07 : 2.2, 1.9, t, { y: .14, fit: 1 }); };
+const teaSet = (x, z, i) => { roundT(x, z, .8, .8, 'pale', 'dark'); Cy(x + .1, z, .13, .3, 'brass', { y: .8 }); Cy(x + .42, z + .1, .06, .15, 'tea', { y: .8, nc: 1 }); [[1.25, .2], [-1.2, -.35], [.1, 1.3]].forEach(([a, b], k) => Cy(x + a, z + b, .3, .48, (i + k) % 2 ? 'cushR' : 'cushT')); };
+const tree = (x, z, i) => { Cy(x, z, .24, 1.7, 'bark'); Sp(x, 2.5, z, 1.25, 'leaf', { sy: .85 }); Sp(x + .7, 2.2, z + .4, .75, 'leaf'); Sp(x - .65, 2.3, z - .35, .8, 'leaf'); for (let k = 0; k < 5; k++) { const a = k * 1.26 + i; Sp(x + Math.cos(a) * 1.12, 2 + (k % 3) * .35, z + Math.sin(a) * 1.12, .15, 'nar', { nc: 1 }); } };
+const bench = (x, z) => { Bx(x, z, 2.4, .6, .12, 'bench', { y: .42 }); Bx(x, z + .28, 2.4, .1, .6, 'bench', { y: .54 }); [-1, 1].forEach(s => Bx(x + s, z, .12, .5, .42, 'iron')); };
+const tank = (x, z) => { Bx(x, z, 3, 1.6, .5, 'white'); Bx(x, z, 2.8, 1.4, .12, 'sand', { y: .5 }); [[-1, .1, .34, 'coral'], [-.3, -.3, .28, 'coralY'], [.4, .2, .4, 'coral'], [1.05, -.2, .27, 'coralY']].forEach(([a, b, r, t]) => Sp(x + a, .62 + r * .8, z + b, r, t)); Cy(x - .6, z + .35, .09, 1.4, 'kelp', { y: .6 }); };
+/* Böyüdülmüş məkanlara əlavə otaqlar və əşyalar (yeni ölçülü koordinatlarla) */
+const EXTRA = {
+  emal() {
+    part(0, -4.8, 6, 'z', 2.8, 'plaster', 'rug5', 2.2, 2.2, .3); part(-11.4, -.4, 7.2, 'x', 2.8, 'plaster', 'rug3', 3, 2, .4); part(10.6, .6, 5.2, 'x', 2.8, 'plaster', 'rug1', 3, 2, .4); part(-3.4, 8.9, 5.2, 'z', 2.8, 'plaster', 'rug2', 2.1, 2.2, .3);
+    loom(-9.6, 5.2, 'rug3'); loom(4.2, -8, 'rug1'); hang(-4.4, -4.2, 'rug2', 'z'); hang(3.8, -1.6, 'rug5'); hang(12.4, -7.2, 'rug2', 'z'); hang(4.4, 6.6, 'rug3', 'z');
+    Bx(10, 7.6, 2.4, 1.5, .8, 'cloth'); Bx(10, 7.6, 2, 1.2, .5, 'yarnG', { y: .8 }); Bx(-13.9, -9.6, 1.6, 2.4, 1.3, 'crate'); Bx(-13.9, -7.6, 1.2, 1, .8, 'crate'); Bx(6.8, 10.9, 2, .9, 1.5, 'dark');
+    [[-12.6, 'rug5'], [12.8, 'rug2']].forEach(([x, t]) => Bx(x, -11.45, 2.1, .1, 3, t, { y: .7, fit: 1 })); [[-6.4, 'rug1'], [10.4, 'rug1']].forEach(([x, t]) => Bx(x, 11.45, 3.4, .1, 2.3, t, { y: 1, fit: 1 })); Bx(14.95, 8, .1, 2.2, 3.1, 'rug5', { y: .7, fit: 1 }); Bx(14.95, -8.4, .1, 2.2, 3.1, 'rug5', { y: .7, fit: 1 });
+    Bx(9.4, -4.4, 3.8, 5.4, .03, 'rug6', { fit: 1, nc: 1 }); Bx(-10, 7.6, 5.4, 3.4, .03, 'rug6', { fit: 1, nc: 1 });
+  },
+  cay() {
+    part(10.4, -4.6, 8.2, 'x', 2.9, 'tile', 'glass', 3, 1.7, .9); part(-6.1, 7.6, 5, 'z', 2.9, 'tile', 'rug2', 2.1, 2.2, .3); part(-9.2, -4.6, 5, 'x', 2.9, 'tile', 'rug3', 3, 2, .4); part(6.1, 8, 3.6, 'z', 2.9, 'tile', 'rug5', 2.1, 2.2, .3); part(0, -1.2, 4.4, 'x', 2.2, 'cream', 'rug1', 3, 1.7, .25);
+    [[9.8, -8.4], [10.8, 5], [-10.4, 5], [-4.6, .8]].forEach(([x, z], i) => teaSet(x, z, i));
+    Bx(-3.6, -11, 3.4, 1.9, .5, 'dark'); [-1.1, 0, 1.1].forEach((a, i) => Bx(-3.6 + a, -11.7, 1, .4, .75, i % 2 ? 'cushT' : 'cushR', { y: .5 })); Bx(4, -11.2, 2.6, 1.4, .5, 'dark'); Bx(4, -11.65, 2.4, .4, .75, 'cushR', { y: .5 });
+    Bx(9.4, 11.4, 2.6, 1.1, 1.9, 'dark'); Bx(13.8, -7.2, 1.2, 2.4, 1.1, 'cushT'); Bx(-14.1, 1, .7, 2.6, 1.9, 'dark'); Cy(-13.6, -3.6, .4, 1, 'yarnB'); Cy(13.7, -2.6, .42, 1.1, 'brass'); [[13.4, 2.6], [-13.4, 3.6]].forEach(([x, z]) => { Cy(x, z, .38, .7, 'yarnR'); Sp(x, 1.25, z, .6, 'leaf', { sy: 1.1 }); });
+    [-12.4, 12.4].forEach(x => Bx(x, -11.95, 2.6, .1, 1.7, 'glass', { y: 2.2, fit: 1 })); [-9.4].forEach(x => Bx(x, 11.95, 3.2, .1, 2.2, 'rug6', { y: .8, fit: 1 })); Bx(14.45, 7, .1, 2.2, 3, 'rug2', { y: .6, fit: 1 });
+    Bx(9.9, -8.4, 5.2, 3.6, .03, 'rug4', { fit: 1, nc: 1 }); Bx(-10.4, 5, 5.2, 3.6, .03, 'rug4', { fit: 1, nc: 1 });
+  },
+  nar() {
+    [[-16, -5.6], [3.6, -12], [-3.2, -11.4], [16, 4.8], [-4.6, 12], [11.6, 12], [-16, 7.4], [16, -12], [4.4, 2.6]].forEach(([x, z], i) => tree(x, z, i));
+    [[-5.4, 1.4, 5, .9], [4, -7.6, .9, 4.6], [-12.4, 6, .9, 4.4], [12.4, 5, 4.4, .9], [-10.6, 11, 4, .9]].forEach(([x, z, w, d]) => Bx(x, z, w, d, 1.5, 'hedge'));
+    [[12.8, -1, 5, .5], [-11, -6.8, 5.4, .5], [6.4, 11, .5, 4]].forEach(([x, z, w, d]) => Bx(x, z, w, d, 1.75, 'stone'));
+    Bx(16.2, -7.6, 2.8, 2.6, 2.2, 'pale'); Bx(16.2, -7.6, 3.2, 3, .15, 'cloth', { y: 2.2 }); hang(-7.6, -3.9, 'rug1'); hang(-15, -1.2, 'rug5', 'z'); hang(10.4, -7, 'rug3');
+    [[-16.6, 12.2, .9], [15.8, 1.2, .9], [15, 1.4, .7], [-1.9, -12.6, .8], [6.6, -5.6, .8], [-7, 9.8, .8]].forEach(([x, z, s]) => Bx(x, z, s, s, .8, 'crate')); [[9.4, 3.2, 0], [9.4, 4.5, 0], [9.4, 3.85, 1.05]].forEach(([x, z, y]) => Cy(x, z, .62, 1.6, 'hay', { ax: 'x', y })); Cy(-16.4, 4, .62, 1.4, 'hay', { ax: 'z' });
+    Bx(9.2, -.4, 13.9, 2.4, .03, 'path', { nc: 1 });
+  },
+  vagzal() {
+    Bx(0, -7.6, 36, .5, .03, 'yellow', { nc: 1 }); Bx(14.7, -9.7, 6.2, 2.8, 3.1, 'train', { y: .3 }); Bx(14.7, -9.7, 5.8, 2.4, .3, 'iron'); Bx(14.7, -9.7, 6.4, 3, .16, 'iron', { y: 3.4 });
+    part(-12, 3.4, 5.6, 'z', 3, 'brick', 'poster', 1.6, 2.1, .5); part(7.4, 4.4, 5.6, 'x', 3, 'brick', 'rug2', 1.6, 2.1, .5); part(12, -3.4, 4.8, 'z', 3, 'brick', 'poster', 1.6, 2.1, .5); part(-5.2, -3.6, 5, 'x', 3, 'brick', 'rug5', 1.6, 2.1, .5); part(3.4, 9, 4.8, 'z', 3, 'brick', 'poster', 1.6, 2.1, .5);
+    bench(-15, 1.6); bench(-15, 5); bench(15, 3.4); bench(3, -3.4); bench(8, 7.4); bench(-4.4, 8.2);
+    Bx(-17.4, 3.4, 1, 3.4, 2, 'leatherG'); Bx(-12.6, 10.9, 2.6, 1, 2, 'leatherB'); Bx(17.4, -1.6, 1, 3, 2, 'leatherG'); [[17.3, 7], [-17.3, -2.4]].forEach(([x, z]) => Bx(x, z, 1.1, 1.1, 1.9, 'iron'));
+    [[-9.4, -5, 1.1, .8, .9, 'leather'], [-8.4, -5.1, .8, .7, .6, 'leatherG'], [9.4, -5.4, 1.2, .8, .8, 'leatherB'], [9.4, -5.4, .9, .6, .5, 'leather', .8], [5.4, 5.3, .9, .7, .7, 'leather'], [-10.9, 2.2, .8, 1.1, .8, 'leatherB'], [15.6, .4, .9, .7, .7, 'leather'], [-15.4, -5.4, 1.1, .8, .9, 'leatherG']].forEach(([x, z, w, d, h, t, y]) => Bx(x, z, w, d, h, t, { y }));
+    [-16, 6].forEach((x, i) => Bx(x, 11.44, 1.6, .08, 2.1, i ? 'poster' : 'rug5', { y: 1.1, fit: 1 })); [-5, 7].forEach(z => Bx(17.95, z + 1, .1, 1.6, 2.1, 'poster', { y: 1.1, fit: 1 })); [-3.6, 7].forEach(z => Bx(-17.95, z, .1, 1.6, 2.1, 'rug2', { y: 1.1, fit: 1 }));
+  },
+  deniz() {
+    part(-10.8, .4, 8.4, 'x', 2.8, 'panel', 'rug3', 3, 2, .4); part(4, -8.4, 7.2, 'z', 2.8, 'panel', 'sea', 2, 2, .5); part(11.8, 2.2, 6.4, 'x', 2.8, 'panel', 'sea', 2, 2, .5); part(3.6, 9.6, 4.8, 'z', 2.8, 'panel', 'rug5', 2.1, 2.2, .3); part(-4.4, -7.2, 4.4, 'z', 2.8, 'panel', 'rug2', 2.1, 2.2, .3);
+    tank(-9.6, -8.4); tank(-1, 8.2); Bx(10, -8.6, 3.4, .9, .95, 'console'); Bx(10, -8.6, 3.5, 1, .08, 'white', { y: .95 }); Bx(-14, 4, 1.1, 3, 1.8, 'white'); Bx(-13.6, -3, 1.6, 1.6, 1, 'crate'); Bx(-13.7, -3, 1, 1, .8, 'white', { y: 1 });
+    Bx(8.2, 10.6, 2.4, 1.6, .5, 'cushT'); Bx(8.2, 11.3, 2.4, .3, 1.2, 'cushR'); Bx(12.6, 10.8, 1.4, 1.6, 1.1, 'crate'); [[-7.4, -2, 'pipe'], [-6.4, -1.9, 'pipeB'], [8.6, -4.2, 'kelp'], [13.6, -6.4, 'pipeB'], [13.6, -5.4, 'pipe'], [-12.4, 10.6, 'pipe']].forEach(([x, z, t]) => Cy(x, z, .42, 1.2, t)); Cy(6, .2, .45, 4, 'pipe'); Cy(-6.2, 3, .45, 4, 'pipeB');
+    [-11.4, 12.4].forEach(x => Bx(x, -11.95, 2, .1, 2, 'sea', { y: 1.5, fit: 1 })); [-11, 0, 12].forEach(x => Bx(x, 11.95, 2, .1, 2, 'sea', { y: 1.5, fit: 1 })); Bx(-14.95, 9.4, .1, 2, 2, 'sea', { y: 1.5, fit: 1 });
+    Bx(9.6, -5.2, 4.4, 3, .03, 'rug6', { fit: 1, nc: 1 }); Bx(-10, 4, 4.4, 3, .03, 'rug6', { fit: 1, nc: 1 });
+  }
+};
+/* Köhnə plandakı əşyaları qrup-qrup yeni ölçüyə yay: divara söykənən divarda qalır, qalanı mütənasib aralanır */
+function spread(m) {
+  const [ow, od] = m.o, kx = m.W / ow, kz = m.D / od, L = P.filter(p => !p.shell), g = L.map((_, i) => i), find = i => g[i] === i ? i : (g[i] = find(g[i]));
+  const box = p => { const x = p.k === 'b' ? p.w / 2 : p.k === 'c' && p.ax === 'x' ? p.h / 2 : p.r, z = p.k === 'b' ? p.d / 2 : p.k === 'c' && p.ax === 'z' ? p.h / 2 : p.r; return [p.x - x, p.x + x, p.z - z, p.z + z]; }, B = L.map(box), mat = p => p.k === 'b' && p.h < .05 && p.y < .1;
+  for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { if (mat(L[i]) || mat(L[j])) continue; const a = B[i], b = B[j], e = .22; if (a[0] < b[1] + e && b[0] < a[1] + e && a[2] < b[3] + e && b[2] < a[3] + e) g[find(i)] = find(j); }
+  const C = {}; L.forEach((p, i) => { const r = find(i), c = C[r] ||= [1e9, -1e9, 1e9, -1e9]; for (let k = 0; k < 4; k++) c[k] = k % 2 ? Math.max(c[k], B[i][k]) : Math.min(c[k], B[i][k]); });
+  const shift = (a, b, o, n, k) => a < -o / 2 + .8 ? (o - n) / 2 : b > o / 2 - .8 ? (n - o) / 2 : (a + b) / 2 * (k - 1);
+  L.forEach((p, i) => { if (mat(p) && !p.fit) { p.x *= kx; p.z *= kz; p.w *= kx; p.d *= kz; return; } const c = C[find(i)]; p.x += shift(c[0], c[1], ow, m.W, kx); p.z += shift(c[2], c[3], od, m.D, kz); });
+}
+
 const MAPS = [
-  { id: 'emal', name: 'Xalça emalatxanası', W: 20, D: 15, sky: '#3a2418', sun: '#ffe2b0', si: .75, hemi: ['#fff0d8', '#8a5a3c', .72], moth: [8.6, 6.3], build() {
-    room(20, 15, 4.4, 'wood', 'plaster', 'ceilW');
+  { id: 'emal', name: 'Xalça emalatxanası', W: 30, D: 23, o: [20, 15], sky: '#3a2418', sun: '#ffe2b0', si: .75, hemi: ['#fff0d8', '#8a5a3c', .72], moth: [13, 10], build() {
+    room(4.4, 'wood', 'plaster', 'ceilW');
     [[-6.5, 'rug1'], [-1, 'rug3'], [4.5, 'rug1']].forEach(([x, t]) => Bx(x, -7.45, 3.6, .1, 2.4, t, { y: 1.1, fit: 1 }));
     [[-3.6, 'rug2'], [1.4, 'rug5']].forEach(([z, t]) => Bx(-9.95, z, .1, 2.2, 3.1, t, { y: .7, fit: 1 })); Bx(9.95, -2, .1, 2.2, 3.1, 'rug2', { y: .7, fit: 1 }); Bx(3.5, 7.45, 3.4, .1, 2.4, 'rug3', { y: 1, fit: 1 });
     Bx(0, 1.6, 5.2, 3.6, .03, 'rug4', { fit: 1, nc: 1 });
@@ -108,8 +169,8 @@ const MAPS = [
     table(4.6, 2.6, 2.4, 1.2, .85, 'pale', 'dark'); Bx(4.1, 2.6, .7, .5, .22, 'cloth', { y: .85 }); Bx(-5.2, 1.6, 1, 1, 1, 'crate'); Bx(-5.1, 2.7, .8, .8, .8, 'crate'); Bx(-5.2, 1.6, .7, .7, .6, 'crate', { y: 1 });
     Bx(0, 7.1, 2.6, .8, 1.9, 'dark'); Bx(-6, 7.05, 1.4, .9, 1.1, 'cloth');
   } },
-  { id: 'cay', name: 'Çayxana', W: 19, D: 16, sky: '#274a4f', sun: '#fff0cc', si: .7, hemi: ['#fff6e2', '#8d6b50', .78], moth: [-8, 6.6], build() {
-    room(19, 16, 4.2, 'floorT', 'tile', 'ceilC');
+  { id: 'cay', name: 'Çayxana', W: 29, D: 24, o: [19, 16], sky: '#274a4f', sun: '#fff0cc', si: .7, hemi: ['#fff6e2', '#8d6b50', .78], moth: [-12.6, 10.4], build() {
+    room(4.2, 'floorT', 'tile', 'ceilC');
     [-5.4, 0, 5.4].forEach(x => Bx(x, -7.95, 3, .1, 1.7, 'glass', { y: 2.2, fit: 1 })); [-3, 3].forEach(z => Bx(9.45, z, .1, 2.2, 1.7, 'glass', { y: 2.2, fit: 1 }));
     [[-4, -3], [4, -3], [-4, 3.2], [4, 3.2]].forEach(([x, z]) => { Bx(x, z, .8, .8, .3, 'brass'); Cy(x, z, .3, 3.9, 'cream', { y: .3 }); });
     [[-6.6, -.2], [0, -4.6], [0, 2.8], [6.9, .3]].forEach(([x, z], i) => { roundT(x, z, .8, .8, 'pale', 'dark'); Cy(x + .1, z, .13, .3, 'brass', { y: .8 }); [[.42, .1], [-.38, .25], [.05, -.45]].forEach(([a, b]) => Cy(x + a, z + b, .06, .15, 'tea', { y: .8, nc: 1 })); [[1.25, .2], [-1.2, -.35], [.1, 1.3]].forEach(([a, b], k) => Cy(x + a, z + b, .3, .48, (i + k) % 2 ? 'cushR' : 'cushT')); });
@@ -118,8 +179,8 @@ const MAPS = [
     Bx(-9.35, 2.4, .25, 3.2, 1.2, 'dark', { y: 1.2 }); Bx(8.5, 6.4, 1.6, 1.6, 1.4, 'cushT'); Bx(8.7, 5, 1, 1, .8, 'cushR'); Bx(8.6, -6.6, 1.4, 2, .9, 'crate'); Cy(6.9, -7.1, .4, 1, 'yarnB'); Cy(5.9, -7.3, .36, .8, 'brass'); Bx(0, -.9, 4.6, 2.6, .03, 'rug6', { fit: 1, nc: 1 });
     [[-6, 5.6], [5.8, 5.4]].forEach(([x, z]) => { Cy(x, z, .38, .7, 'yarnR'); Sp(x, 1.25, z, .6, 'leaf', { sy: 1.1 }); });
   } },
-  { id: 'nar', name: 'Nar bağı', W: 24, D: 18, sky: '#a9d8ea', out: 1, sun: '#fff2c8', si: .95, hemi: ['#e4f4ff', '#8fa058', .68], moth: [0, 7.6], build() {
-    room(24, 18, 2.4, 'grass', 'stone'); Bx(0, 1.8, 3, 14, .04, 'path', { nc: 1 }); Bx(-5, -1, 8, 2.2, .04, 'path', { nc: 1 });
+  { id: 'nar', name: 'Nar bağı', W: 36, D: 27, o: [24, 18], sky: '#a9d8ea', out: 1, sun: '#fff2c8', si: .95, hemi: ['#e4f4ff', '#8fa058', .68], moth: [0, 11.8], build() {
+    room(2.4, 'grass', 'stone'); Bx(0, 1.8, 3, 14, .04, 'path', { nc: 1 }); Bx(-5, -1, 8, 2.2, .03, 'path', { nc: 1 });
     [[-9, -6], [-5, -6.4], [6, -6.2], [9.6, -3], [-9.6, 1.8], [-6, 5.4], [6.4, 4.8], [9.4, 6.6], [3.6, -1.4]].forEach(([x, z], i) => { Cy(x, z, .24, 1.7, 'bark'); Sp(x, 2.5, z, 1.25, 'leaf', { sy: .85 }); Sp(x + .7, 2.2, z + .4, .75, 'leaf'); Sp(x - .65, 2.3, z - .35, .8, 'leaf');
       for (let k = 0; k < 6; k++) { const a = k * 1.05 + i; Sp(x + Math.cos(a) * 1.12, 2 + (k % 3) * .35, z + Math.sin(a) * 1.12, .15, 'nar', { nc: 1 }); } });
     [[-11.3, -3, 1.2, 5], [11.3, 2, 1.2, 4.4]].forEach(([x, z, w, d]) => Bx(x, z, w, d, 1.5, 'hedge')); [[-2.8, -8.3, 5, 1.2], [4.8, 8.3, 5, 1.2], [-7.6, 8.3, 4, 1.2]].forEach(([x, z, w, d]) => Bx(x, z, w, d, 1.4, 'hedge'));
@@ -129,8 +190,8 @@ const MAPS = [
     Bx(5.6, 1.6, .12, .12, 2.1, 'beam'); Bx(5.6, -4, .12, .12, 2.1, 'beam'); Bx(5.6, -2.6, .06, 1.7, 1.5, 'sheet', { y: .55 }); Bx(5.6, -.5, .06, 1.9, 1.5, 'rug2', { y: .55, fit: 1 }); Bx(5.6, -1.2, .05, 5.6, .04, 'warp', { y: 2.06, nc: 1 });
     Bx(-6.4, 2.6, 2.2, 1.2, .5, 'pale', { y: .5 }); Cy(-7.2, 3.3, .5, .14, 'dark', { ax: 'z' }); Cy(-5.6, 3.3, .5, .14, 'dark', { ax: 'z' }); Sp(-6.4, 1.1, 2.6, .5, 'nar', { sy: .5 }); Bx(8.2, -7.6, 2.4, 1.8, .3, 'soil'); [7.4, 8.2, 9].forEach(x => Sp(x, .55, -7.6, .36, 'hedge'));
   } },
-  { id: 'vagzal', name: 'Gecə vağzalı', W: 24, D: 15, sky: '#141c2c', sun: '#cfe0ff', si: .55, hemi: ['#f3e6cf', '#4a566b', .78], moth: [-10.6, 5.6], build() {
-    room(24, 15, 5, 'slab', 'brick', 'ceilN'); Bx(1.5, -5.7, 17, 2.8, 3.1, 'train', { y: .3 }); Bx(1.5, -5.7, 16.6, 2.4, .3, 'iron'); Bx(1.5, -5.7, 17.2, 3, .16, 'iron', { y: 3.4 }); Bx(0, -3.7, 24, .5, .03, 'yellow', { nc: 1 });
+  { id: 'vagzal', name: 'Gecə vağzalı', W: 36, D: 23, o: [24, 15], sky: '#141c2c', sun: '#cfe0ff', si: .55, hemi: ['#f3e6cf', '#4a566b', .78], moth: [-15.6, 9.6], build() {
+    room(5, 'slab', 'brick', 'ceilN'); Bx(1.5, -5.7, 17, 2.8, 3.1, 'train', { y: .3 }); Bx(1.5, -5.7, 16.6, 2.4, .3, 'iron'); Bx(1.5, -5.7, 17.2, 3, .16, 'iron', { y: 3.4 });
     [-8, -2.7, 2.7, 8].forEach(x => { Bx(x, 0, .8, .8, .5, 'iron'); Cy(x, 0, .26, 4.5, 'iron', { y: .5 }); }); Cy(0, 7.42, .8, .1, 'cream', { ax: 'z', y: 2.9 }); Bx(0, 7.36, 1.5, .06, 1.5, 'clock', { y: 2.95, fit: 1 });
     [[-5.4, .1], [5.4, .1], [0, 3.4]].forEach(([x, z]) => { Bx(x, z, 2.4, .6, .12, 'bench', { y: .42 }); Bx(x, z + .28, 2.4, .1, .6, 'bench', { y: .54 }); [-1, 1].forEach(s => Bx(x + s, z, .12, .5, .42, 'iron')); });
     [[-10.8, 0, 1.1, .7, .8, 'leather'], [-10.8, .02, .9, .6, .5, 'leatherB', .8], [-10.7, 1.1, .8, 1, .6, 'leatherG'], [10.6, 4.6, 1.2, .8, .9, 'leather'], [10.5, 3.6, .9, .7, .7, 'leatherG'], [10.7, 4.6, .8, .6, .45, 'leatherB', .9], [3.4, 6.6, 1, .7, .7, 'leatherB'], [4.5, 6.6, .8, .7, 1, 'leather'], [2.7, 1.3, .9, .6, .6, 'leatherG'], [-2.8, -1.2, .7, .9, .7, 'leather']].forEach(([x, z, w, d, h, t, y]) => Bx(x, z, w, d, h, t, { y }));
@@ -138,8 +199,8 @@ const MAPS = [
     [[-9.5, 0], [-6.6, 1], [-3.6, 2], [5.4, 0]].forEach(([x, k]) => Bx(x, 7.44, 1.6, .08, 2.1, k === 1 ? 'rug2' : 'poster', { y: 1.1, fit: 1 }));
     Bx(-11.4, -4.6, 1, 3.4, 1.2, 'crate'); Bx(-11.4, -5.4, .9, 1, .8, 'crate', { y: 1.2 }); Bx(-5, 6.7, 1.5, 1.1, .9, 'crate'); Cy(-7.4, 6.8, .4, 1, 'pipeB'); Cy(11.3, -4.4, .45, 1.1, 'leatherG'); Cy(11.2, -3.3, .4, .9, 'pipe'); Bx(-5.6, 3.7, 2.4, 1.2, .3, 'pale', { y: .3 }); Bx(-5.9, 3.7, 1, .9, .6, 'leather', { y: .6 }); [-1, 1].forEach(s => Cy(-5.6 + s * .8, 3.7, .16, 1.1, 'iron', { ax: 'z' }));
   } },
-  { id: 'deniz', name: 'Sualtı stansiya', W: 20, D: 16, sky: '#0f3a4a', sun: '#d6fff4', si: .65, hemi: ['#e2fbf5', '#3e6f7a', .78], moth: [8.4, -6.4], build() {
-    room(20, 16, 4, 'grate', 'panel', 'ceilS'); [-6.5, -2, 2.5, 7].forEach(x => Bx(x, -7.95, 2, .1, 2, 'sea', { y: 1.5, fit: 1 })); [-4, 0, 4].forEach(z => Bx(-9.95, z, .1, 2, 2, 'sea', { y: 1.5, fit: 1 })); [-5, 5].forEach(x => Bx(x, 7.95, 2, .1, 2, 'sea', { y: 1.5, fit: 1 }));
+  { id: 'deniz', name: 'Sualtı stansiya', W: 30, D: 24, o: [20, 16], sky: '#0f3a4a', sun: '#d6fff4', si: .65, hemi: ['#e2fbf5', '#3e6f7a', .78], moth: [12.6, -10.2], build() {
+    room(4, 'grate', 'panel', 'ceilS'); [-6.5, -2, 2.5, 7].forEach(x => Bx(x, -7.95, 2, .1, 2, 'sea', { y: 1.5, fit: 1 })); [-4, 0, 4].forEach(z => Bx(-9.95, z, .1, 2, 2, 'sea', { y: 1.5, fit: 1 })); [-5, 5].forEach(x => Bx(x, 7.95, 2, .1, 2, 'sea', { y: 1.5, fit: 1 }));
     [[-9.4, -7.4, 'pipe'], [9.4, 7.4, 'pipe'], [-9.4, 7.4, 'pipeB'], [4.8, -7.5, 'pipeB'], [5.5, -7.5, 'pipe']].forEach(([x, z, t]) => Cy(x, z, .3, 4, t)); Cy(9.55, -1, .28, 9, 'pipe', { ax: 'z', y: .25 }); Cy(9.6, -1, .22, 9, 'pipeB', { ax: 'z', y: 1 });
     [[-4.6, -2.6], [4.4, 2.6]].forEach(([x, z], i) => { Bx(x, z, 3, 1.6, .5, 'white'); Bx(x, z, 2.8, 1.4, .12, 'sand', { y: .5 }); [[-1, .1, .34, 'coral'], [-.3, -.3, .28, 'coralY'], [.4, .2, .4, 'coral'], [1.05, -.2, .27, 'coralY']].forEach(([a, b, r, t]) => Sp(x + a, .62 + r * .8, z + b, r, t)); Cy(x - .6, z + .35, .09, 1.4, 'kelp', { y: .6 }); Cy(x + .85, z + .3, .08, 1.1, 'kelp', { y: .6 }); });
     [[0, -5.2, 3.4, .9], [-6.6, 4.8, .9, 3]].forEach(([x, z, w, d]) => { Bx(x, z, w, d, .95, 'console'); Bx(x, z, w + .1, d + .1, .08, 'white', { y: .95 }); });
@@ -152,7 +213,7 @@ const MAPS = [
 /* ---------- həndəsə ---------- */
 const W = { map: null, prims: [], solids: [], nav: null };
 function loadMap(i) {
-  const m = MAPS[i]; P = []; m.build(); W.map = m; W.prims = P; P = null;
+  const m = MAPS[i]; P = []; cur = m; m.build(); spread(m); EXTRA[m.id](); W.map = m; W.prims = P; P = null;
   W.prims.forEach(p => {
     if (p.k === 'b') p.e = [p.w / 2, p.h / 2, p.d / 2]; else if (p.k === 's') p.e = [p.r, p.r * p.sy, p.r]; else p.e = p.ax === 'y' ? [p.r, p.h / 2, p.r] : p.ax === 'x' ? [p.h / 2, p.r, p.r] : [p.r, p.r, p.h / 2];
     p.top = p.y + p.e[1]; p.bot = p.y - p.e[1]; p.rnd = p.k === 's' || (p.k === 'c' && p.ax === 'y');

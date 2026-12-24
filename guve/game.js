@@ -7,8 +7,8 @@ document.body.classList.add(TOUCH ? 'touch' : 'desk');
 const RDR = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
 RDR.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.6 : 2)); RDR.shadowMap.enabled = true; RDR.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .06, 90), sun = new THREE.DirectionalLight('#fff', 1), hemi = new THREE.HemisphereLight('#fff', '#888', 1);
-scene.add(sun, sun.target, hemi, cam); sun.castShadow = true; sun.shadow.mapSize.setScalar(TOUCH ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .025;
-Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 1, far: 45 });
+scene.add(sun, sun.target, hemi, cam); sun.castShadow = true; sun.shadow.mapSize.setScalar(TOUCH ? 1536 : 3072); sun.shadow.bias = -.0006; sun.shadow.normalBias = .025;
+Object.assign(sun.shadow.camera, { left: -21, right: 21, top: 18, bottom: -18, near: 1, far: 62 });
 function resize() { const w = innerWidth, h = innerHeight; RDR.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 62; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
@@ -34,12 +34,12 @@ function buildWorld() {
     g.dispose();
   }
   for (const k in B) { const b = B[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); const m = new THREE.Mesh(g, mat(b.tex)); m.castShadow = !b.shell; m.receiveShadow = true; world.add(m); }
-  scene.add(world); const m = W.map; scene.background = new THREE.Color(m.sky); sun.color.set(m.sun); sun.intensity = m.si * .7; hemi.color.set(m.hemi[0]); hemi.groundColor.set(m.hemi[1]); hemi.intensity = m.hemi[2] * .95; sun.position.set(7, 17, 9);
+  scene.add(world); const m = W.map; scene.background = new THREE.Color(m.sky); sun.color.set(m.sun); sun.intensity = m.si * .7; hemi.color.set(m.hemi[0]); hemi.groundColor.set(m.hemi[1]); hemi.intensity = m.hemi[2] * .95; sun.position.set(10, 24, 13);
   seedPalette();
 }
 /* ---------- kukla və güvə ---------- */
 const lam = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
-const bodyGeo = (() => { const q = []; for (let j = 0; j <= ROWS; j++) q.push(new THREE.Vector2(profile(j / ROWS), j / ROWS * DH)); return new THREE.LatheGeometry(q, COLS); })();
+const bodyGeo = (() => { const q = []; for (let j = 0; j <= ROWS; j++) q.push(new THREE.Vector2(profile(j / ROWS), j / ROWS * DH)); return new THREE.LatheGeometry(q, COLS).scale(BW, 1, BD); })();
 const G1 = { ear: new THREE.ConeGeometry(.075, .2, 8), foot: new THREE.SphereGeometry(.1, 10, 8), eye: new THREE.CylinderGeometry(.045, .045, .02, 14), dot: new THREE.SphereGeometry(.014, 6, 5), ball: new THREE.SphereGeometry(1, 18, 14) };
 const MC = { eye: lam('#2b1a2e'), dot: lam('#f6ead0'), fur: lam('#d9c6a4'), fur2: lam('#b99a70'), wing: lam('#c7a878', { side: THREE.DoubleSide, emissive: '#4a3820' }), wing2: lam('#8f5a3c', { side: THREE.DoubleSide }), glow: new THREE.MeshBasicMaterial({ color: '#ffd873' }) };
 const SCARF = ['#b3312c', '#27497a', '#e8b13c', '#1f6a66', '#8c3b63', '#d9694a', '#5b7a34', '#6a5aa8'];
@@ -47,8 +47,8 @@ const mesh = (g, m, p, x, y, z, s) => { const o = new THREE.Mesh(g, m); o.positi
 function makeDoll() {
   const g = new THREE.Group(), pose = new THREE.Group(), cv = document.createElement('canvas'); cv.width = COLS * 8; cv.height = ROWS * 8; g.add(pose);
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; const body = new THREE.Mesh(bodyGeo, new THREE.MeshLambertMaterial({ map: tex, shadowSide: THREE.DoubleSide })); body.castShadow = body.receiveShadow = true; pose.add(body);
-  const topM = lam('#fff'), botM = lam('#fff'), ears = [-1, 1].map(s => { const e = mesh(G1.ear, topM, pose, s * .17, DH + .03, 0); e.rotation.z = -s * .5; return e; }), feet = [-1, 1].map(s => mesh(G1.foot, botM, pose, s * .14, .07, .04, [1, .7, 1.25]));
-  const eyes = [-1, 1].map(s => { const e = mesh(G1.eye, MC.eye, pose, s * .12, .9, .345); e.rotation.x = Math.PI / 2; e.rotation.z = -s * .3; mesh(G1.dot, MC.dot, e, .014, .014, -.012); return e; });
+  const topM = lam('#fff'), botM = lam('#fff'), ears = [-1, 1].map(s => { const e = mesh(G1.ear, topM, pose, s * .13, DH + .02, 0, [.8, .9, .5]); e.rotation.z = -s * .4; return e; }), feet = [-1, 1].map(s => mesh(G1.foot, botM, pose, s * .11, .06, .015, [.75, .6, .75]));
+  const eyes = [-1, 1].map(s => { const e = mesh(G1.eye, MC.eye, pose, s * .1, .9, .083); e.rotation.x = Math.PI / 2; e.rotation.z = -s * .13; mesh(G1.dot, MC.dot, e, .014, .014, -.012); return e; });
   return { g, pose, cv, tex, body, topM, botM, ears, feet, eyes, skinV: -1 };
 }
 function drawSkin(d, s) {
@@ -176,7 +176,7 @@ function moveMe(dt) {
   if (go || vy) { if (m.pose !== 3) collide(m, r, m.role ? 1.35 : heightOf(m.pose)); }
 }
 /* ---------- kadr ---------- */
-const POSE_T = [[1, 1, 1, 0, 0, 0], [1.15, .55, 1.15, 0, 0, 0], [1, 1, 1, -Math.PI / 2, .34, .62], [1.3, 1, .2, 0, 0, 0]];
+const POSE_T = [[1, 1, 1, 0, 0, 0], [1.15, .55, 1.15, 0, 0, 0], [1, 1, 1, -Math.PI / 2, .12, .62], [1.3, 1, .3, 0, 0, 0]];
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now; if (!mode || !V.length) { if (world) idleCam(now, dt); return; }
   biteT = Math.max(0, biteT - dt); moveMe(dt); const my = me(), T = now / 1000;
@@ -185,7 +185,7 @@ function frame(now) {
     v.x += (p.x - v.x) * k; v.y += (p.y - v.y) * k; v.z += (p.z - v.z) * k; let a = p.ry - v.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); v.ry += a * k; const d = v.d, m = v.m; d.g.visible = !p.role; m.g.visible = !!p.role && !mine && !(my.role && Math.hypot(v.x - my.x, v.z - my.z) < .75); v.walk = (v.walk || 0) + (p.mv ? dt * 11 : 0);
     if (!p.role) {
       const q = POSE_T[p.pose]; for (let n = 0; n < 6; n++) v.ps[n] += (q[n] - v.ps[n]) * (1 - Math.exp(-dt * 16)); const bob = p.mv ? Math.abs(Math.sin(v.walk)) * .06 : 0, singing = p.sing > 7.2; d.g.position.set(v.x, v.y + bob, v.z); d.g.rotation.y = v.ry; d.pose.scale.set(v.ps[0], v.ps[1] * (singing ? 1 + Math.sin(T * 30) * .05 : 1), v.ps[2]); d.pose.rotation.set(v.ps[3], 0, p.mv ? Math.sin(v.walk) * .07 : 0); d.pose.position.set(0, v.ps[4], v.ps[5]);
-      d.feet.forEach((f, n) => { f.position.z = .04 + (p.mv ? Math.sin(v.walk + n * Math.PI) * .13 : 0); }); const open = G.phase === 'hide' || p.mv || singing || G.phase === 'end'; v.eye += ((open ? 1 : .001) - v.eye) * Math.min(1, dt * 8); d.eyes.forEach(e => { e.scale.set(v.eye, 1, v.eye); e.visible = v.eye > .05; });
+      d.feet.forEach((f, n) => { f.position.z = .015 + (p.mv ? Math.sin(v.walk + n * Math.PI) * .1 : 0); }); const open = G.phase === 'hide' || p.mv || singing || G.phase === 'end'; v.eye += ((open ? 1 : .001) - v.eye) * Math.min(1, dt * 8); d.eyes.forEach(e => { e.scale.set(v.eye, 1, v.eye); e.visible = v.eye > .05; });
     } else { m.g.position.set(v.x, v.y + .1 + Math.sin(T * 3 + v.wob) * .05, v.z); m.g.rotation.y = v.ry; const fl = p.stun > 0 ? .1 : p.mv ? Math.sin(T * 26 + v.wob) * .7 : Math.sin(T * 5 + v.wob) * .25; m.wings[0].rotation.y = fl; m.wings[1].rotation.y = -fl; m.g.rotation.z = p.stun > 0 && G.phase === 'seek' ? Math.sin(T * 22) * .12 : 0; m.head.rotation.x = Math.sin(T * 2 + v.wob) * .08; }
   });
   bits.forEach(b => { if (b.t <= 0) return; b.t -= dt; b.v[1] -= 4 * dt; b.m.position.x += b.v[0] * dt; b.m.position.y = Math.max(.03, b.m.position.y + b.v[1] * dt); b.m.position.z += b.v[2] * dt; b.m.rotation.x += dt * 4; if (b.t <= 0) b.m.visible = false; });
@@ -213,7 +213,6 @@ function hud(now) {
   txt('ndl', String(needle)); $('aReady').setAttribute('aria-pressed', m.ready); $('aSing').disabled = m.sing > 0; $('aGust').disabled = m.gust > 0 || m.stun > 0; txt('aGust', m.gust > 0 ? 'Qanad ' + Math.ceil(m.gust) : 'Qanad'); $('aBite').disabled = m.stun > 0; txt('aPose', 'Poza: ' + POSES[m.pose]);
   show('cocoon', moth && hide && !menuOpen); txt('cT', String(Math.max(0, Math.ceil(G.t))));
   txt('tip', !on ? '' : moth ? (hide ? '' : m.stun > 0 ? 'Dişinizə yun ilişdi…' : !TOUCH && !locked ? 'Klikləyin: siçanla baxış açılsın' : '') : hide ? (G.t > G.opt.hide - 12 ? 'Yer tapın, pipetlə rəng götürün və kuklanı boyayın' : G.t < 8 ? 'Tez olun, güvə oyanır!' : '') : G.opt.seek - G.t < 5 ? 'Tərpənməyin!' : '');
-  if (on && moth && !hide) $('cross').classList.toggle('on', m.stun <= 0 && aimed(innerWidth / 2, innerHeight / 2).id >= 0);
   if (on && !moth && now - meterT > 450) { meterT = now; const s = Math.round(stealth(m) * 100); txt('stN', s + '%'); $('stB').style.width = s + '%'; $('stB').style.background = s > 75 ? '#7fce8a' : s > 50 ? '#e8b13c' : '#e8654f'; }
 }
 function results(last) {

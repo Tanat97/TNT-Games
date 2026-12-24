@@ -1,6 +1,6 @@
 /* GİZLƏN QAÇ — qaydalar, kuklanın ilmələri, gizlilik hesabı və botlar. Rəsm yoxdur. */
 'use strict';
-const COLS = 32, ROWS = 20, CELLS = COLS * ROWS, DH = 1.25, DR = .36, POSES = ['Dik', 'Çömbəl', 'Uzan', 'Yastı'], NEEDLE = 170;
+const COLS = 32, ROWS = 20, CELLS = COLS * ROWS, DH = 1.25, DR = .36, BW = .74, BD = .27, POSES = ['Dik', 'Çömbəl', 'Uzan', 'Yastı'], NEEDLE = 170;
 const BASE = [226, 206, 172], NAMES = ['Qotaz', 'Düymə', 'Sırıq', 'Yumaq', 'Çeşni', 'İynə', 'Pambıq', 'Tikiş', 'Saçaq', 'Boncuq', 'Keçə', 'Mitil'];
 /* ---------- ilmə şəbəkəsi ---------- */
 const newSkin = () => { const s = new Uint8Array(CELLS * 3); for (let i = 0; i < CELLS; i++) { const g = (i * 7 % 5) - 2; for (let k = 0; k < 3; k++) s[i * 3 + k] = BASE[k] + g * 2; } return s; };
@@ -8,19 +8,20 @@ const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const packSkin = s => { let o = ''; for (let i = 0; i < s.length; i++) o += B64[s[i] >> 2]; return o; };
 const unpackSkin = t => { const s = new Uint8Array(CELLS * 3); if (typeof t !== 'string' || t.length !== s.length) return null; for (let i = 0; i < s.length; i++) { const v = B64.indexOf(t[i]); if (v < 0) return null; s[i] = v << 2 | v >> 4; } return s; };
 const profile = v => { const e = Math.abs(v * 2 - 1); return DR * Math.pow(Math.max(0, 1 - Math.pow(e, 5)), .42) * (1 - .1 * Math.exp(-((v - .62) ** 2) / .008)) + .015; };
+/* Bədən yastıdır: BW enini, BD dərinliyini kiçildir */
 /* Pozaya görə bədən nöqtəsini dünyaya keçir */
 function place(p, x, y, z, dir) {
   let X = x, Y = y, Z = z;
   if (p.pose === 1) { if (dir) { X /= 1.15; Y /= .55; Z /= 1.15; } else { X *= 1.15; Y *= .55; Z *= 1.15; } }
-  else if (p.pose === 2) { Y = z; Z = -y; if (!dir) { Y += .34; Z += .62; } }
-  else if (p.pose === 3) { if (dir) { X /= 1.3; Z /= .2; } else { X *= 1.3; Z *= .2; } }
+  else if (p.pose === 2) { Y = z; Z = -y; if (!dir) { Y += .12; Z += .62; } }
+  else if (p.pose === 3) { if (dir) { X /= 1.3; Z /= .3; } else { X *= 1.3; Z *= .3; } }
   const c = Math.cos(p.ry), s = Math.sin(p.ry), a = X * c + Z * s, b = -X * s + Z * c;
   if (dir) { const l = Math.hypot(a, Y, b); return [a / l, Y / l, b / l]; } return [p.x + a, p.y + Y, p.z + b];
 }
-function cell(p, i, j) { const f = (i + .5) / COLS * TAU, v = (j + .5) / ROWS, r = profile(v); return { pos: place(p, Math.sin(f) * r, v * DH, Math.cos(f) * r), nor: place(p, Math.sin(f), (v - .5) * (Math.abs(v - .5) > .42 ? 3 : .2), Math.cos(f), 1) }; }
-const radius = pose => pose === 3 ? .1 : pose === 2 ? .3 : .34;
-const heightOf = pose => pose === 1 ? .7 : pose === 2 ? .7 : DH;
-const midY = p => p.y + (p.role ? 1 : p.pose === 1 || p.pose === 2 ? .35 : .62);
+function cell(p, i, j) { const f = (i + .5) / COLS * TAU, v = (j + .5) / ROWS, r = profile(v); return { pos: place(p, Math.sin(f) * r * BW, v * DH, Math.cos(f) * r * BD), nor: place(p, Math.sin(f) / BW, (v - .5) * (Math.abs(v - .5) > .42 ? 3 : .2), Math.cos(f) / BD, 1) }; }
+const radius = pose => pose === 3 ? .04 : .26;
+const heightOf = pose => pose === 1 ? .7 : pose === 2 ? .3 : DH;
+const midY = p => p.y + (p.role ? 1 : p.pose === 1 ? .35 : p.pose === 2 ? .14 : .62);
 const cdiff = (a, b) => { const r = (a[0] + b[0]) / 2, x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return Math.sqrt((2 + r / 256) * x * x + 4 * y * y + (2 + (255 - r) / 256) * z * z) / 3; };
 /* Baxış nöqtəsindən kukla fondan nə qədər seçilir: 0 (görünmür) … 1 */
 function expose(p, ex, ey, ez, n = 36) {
@@ -45,7 +46,7 @@ function nearWall(p, max = 1.4) {
   for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, h = ray(p.x, y, p.z, Math.sin(a), 0, Math.cos(a), max); if (h && Math.abs(h.ny) < .3 && (!best || h.t < best.t)) best = { t: h.t, nx: h.nx, nz: h.nz, x: h.x, z: h.z, p: h.p }; }
   return best;
 }
-function snapFlat(p) { const w = nearWall(p, 1.1); if (!w) return false; const l = Math.hypot(w.nx, w.nz) || 1; p.x = w.x + w.nx / l * .11; p.z = w.z + w.nz / l * .11; p.ry = Math.atan2(w.nx, w.nz); return true; }
+function snapFlat(p) { const w = nearWall(p, 1.1); if (!w) return false; const l = Math.hypot(w.nx, w.nz) || 1; p.x = w.x + w.nx / l * .045; p.z = w.z + w.nz / l * .045; p.ry = Math.atan2(w.nx, w.nz); return true; }
 
 /* ---------- otaq sahibinin hesabı ---------- */
 const OPT0 = { total: 8, map: -1, rounds: 3, hide: 45, seek: 120, lvl: 1 };
@@ -119,7 +120,7 @@ function thinkDoll(p, dt) {
     let best = null; for (let k = 0; k < 26; k++) { const c = W.nav.reach[Math.random() * W.nav.reach.length | 0], q = { x: W.nav.X(c % W.nav.w), y: 0, z: W.nav.Z((c / W.nav.w) | 0) }, w = nearWall(q, 1.2); if (!w || w.p.k !== 'b') continue; const tall = w.p.top > 1.2, wide = Math.max(w.p.w, w.p.d) > 1.5; if (!tall && w.p.top < .65) continue; const o = Math.min(4, ...G.P.filter(o => o !== p && !o.role).map(o => Math.hypot((o.ai && o.ai.goal ? o.ai.goal.x : o.x) - q.x, (o.ai && o.ai.goal ? o.ai.goal.z : o.z) - q.z))), s = o + (tall ? 2 : 0) + (wide ? 1.5 : 0) + Math.random() * 3 + Math.min(3, Math.hypot(q.x - W.map.moth[0], q.z - W.map.moth[1]) / 3); if (!best || s > best.s) best = Object.assign(q, { s }); }
     a.goal = best || { x: p.x, z: p.z }; a.path = pathTo(p.x, p.z, a.goal.x, a.goal.z); a.st = 'walk'; return;
   }
-  if (a.st === 'walk') { if (walk(p, dt, 3.4)) { p.mv = 0; const r = Math.random(), w = nearWall(p, 1.3); p.pose = w && w.p.top < 1.25 ? 1 : r < .85 ? 3 : 0; if (w) { p.ry = Math.atan2(w.nx, w.nz); if (p.pose === 3) snapFlat(p); else { const l = Math.hypot(w.nx, w.nz) || 1; p.x = w.x + w.nx / l * .38; p.z = w.z + w.nz / l * .38; } } else if (p.pose === 3) p.pose = 1; collide(p, radius(p.pose), heightOf(p.pose)); a.st = 'paint'; a.k = 0; a.off = 0; } return; }
+  if (a.st === 'walk') { if (walk(p, dt, 3.4)) { p.mv = 0; const r = Math.random(), w = nearWall(p, 1.3); p.pose = w && w.p.top < 1.25 ? 1 : r < .85 ? 3 : 0; if (w) { p.ry = Math.atan2(w.nx, w.nz); if (p.pose === 3) snapFlat(p); else { const l = Math.hypot(w.nx, w.nz) || 1; p.x = w.x + w.nx / l * .27; p.z = w.z + w.nz / l * .27; } } else if (p.pose === 3) p.pose = 1; collide(p, radius(p.pose), heightOf(p.pose)); a.st = 'paint'; a.k = 0; a.off = 0; } return; }
   if (a.st === 'paint') {
     const fx = Math.sin(p.ry), fz = Math.cos(p.ry), n = Math.ceil(dt * [55, 85, 130][L]), bad = [.3, .16, .06][L];
     for (let i = 0; i < n && a.k < CELLS; i++, a.k++) { const q = a.k * 271 % CELLS, c = cell(p, q % COLS, (q / COLS) | 0), h = ray(c.pos[0] + fx * .02, c.pos[1], c.pos[2] + fz * .02, -fx, 0, -fz, 6), col = colorAt(h), e = (Math.random() < bad ? 55 : [16, 10, 5][L]); for (let t = 0; t < 3; t++) p.skin[q * 3 + t] = clamp(col[t] + (Math.random() - .5) * e, 0, 255); }

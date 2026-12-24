@@ -1,7 +1,7 @@
 /* GİZLƏN QAÇ — onlayn otaq (PeerJS), 8 nəfərədək. Otağı quran oyunu hesablayır; mesajların mənasını game.js bilir. */
 (function () {
   'use strict';
-  const PFX = 'tnt-guve-v1-', LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', MAX = 8, SILENT = 9000;
+  const PFX = 'tnt-guve-v2-', LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', MAX = 8, SILENT = 9000;
   const rid = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => x.toString(36)).join('');
   const KEY = 'guve-key' + (window.name || ''); let key = null;
   try { key = sessionStorage.getItem(KEY); } catch (e) { /* blocked */ }
