@@ -1,4 +1,4 @@
-/* GÜVƏ GƏLDİ — qaydalar, kuklanın ilmələri, gizlilik hesabı və botlar. Rəsm yoxdur. */
+/* GİZLƏN QAÇ — qaydalar, kuklanın ilmələri, gizlilik hesabı və botlar. Rəsm yoxdur. */
 'use strict';
 const COLS = 32, ROWS = 20, CELLS = COLS * ROWS, DH = 1.25, DR = .36, POSES = ['Dik', 'Çömbəl', 'Uzan', 'Yastı'], NEEDLE = 170;
 const BASE = [226, 206, 172], NAMES = ['Qotaz', 'Düymə', 'Sırıq', 'Yumaq', 'Çeşni', 'İynə', 'Pambıq', 'Tikiş', 'Saçaq', 'Boncuq', 'Keçə', 'Mitil'];

@@ -1,6 +1,6 @@
 # TNT Games
 
-Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker və Güvə Gəldi.
+Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker və Gizlən qaç.
 
 **Oyna:** https://tanat97.github.io/TNT-Games/
 

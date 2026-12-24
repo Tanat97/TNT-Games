@@ -1,4 +1,4 @@
-/* GÜVƏ GƏLDİ — səhnə, idarəetmə, boyama, səs və ekran. */
+/* GİZLƏN QAÇ — səhnə, idarəetmə, boyama, səs və ekran. */
 'use strict';
 const $ = i => document.getElementById(i), store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

@@ -1,4 +1,4 @@
-/* GÜVƏ GƏLDİ — onlayn otaq (PeerJS), 8 nəfərədək. Otağı quran oyunu hesablayır; mesajların mənasını game.js bilir. */
+/* GİZLƏN QAÇ — onlayn otaq (PeerJS), 8 nəfərədək. Otağı quran oyunu hesablayır; mesajların mənasını game.js bilir. */
 (function () {
   'use strict';
   const PFX = 'tnt-guve-v1-', LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', MAX = 8, SILENT = 9000;

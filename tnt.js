@@ -31,7 +31,7 @@
     koz:     { id: 'koz',     name: 'Köz Karvanı',       cx: 3, min: 25, pl: '1 - 4', desc: 'Gecə səhrasında canlı çıraqlar: heç kim öz işığı ilə keçə bilmir. Bir-birinizə işıq tutun, yağışdan keçin, mayakı birlikdə yandırın. 10 səviyyə: dostlarla onlayn, bir ekranda və ya tək. Hər səviyyənin ilk keçilişi reytinqə yazılır.', added: 24 },
     toplan:  { id: 'toplan',  name: 'Toplan və Məstan',  cx: 3, min: 15, pl: '1 - 2', desc: 'Fizikalı macəra: it Toplan və pişik Məstan fırlanır, tullanır, bir-birindən yapışır və kolbasa axtarır. 12 səviyyə, basketbol, ada davası və kolbasa yarışı. Tək, bir ekranda iki nəfər və ya dostla onlayn.', added: 25 },
     xaker:   { id: 'xaker',   name: 'Xaker',             cx: 3, min: 30, pl: '1', solo: true, desc: '3D xaker macərası: robotlardan və kameralardan gizlənin, terminalları sındırın, Qara Buludun oğurladığı məlumatı geri alın. Asandan çətinə 8 missiya, 6 cür tapşırıq. Hər missiyanın ilk keçilişi reytinqə yazılır.', added: 26 },
-    guve:    { id: 'guve',    name: 'Güvə Gəldi',        cx: 2, min: 10, pl: '1 - 8', desc: 'Toxunmuş dünyada 3D gizlənpaç: kuklanızı ilmə-ilmə boyayıb fona qarışın və ya güvə olub gizlənənləri tapın. Tapılan da güvəyə çevrilir. 5 məkan, 8 nəfərədək onlayn və ya botlara qarşı.', added: 27 }
+    guve:    { id: 'guve',    name: 'Gizlən qaç',        cx: 2, min: 10, pl: '1 - 8', desc: 'Toxunmuş dünyada 3D gizlənpaç: kuklanızı ilmə-ilmə boyayıb fona qarışın və ya güvə olub gizlənənləri tapın. Tapılan da güvəyə çevrilir. 5 məkan, 8 nəfərədək onlayn və ya botlara qarşı.', added: 27 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [

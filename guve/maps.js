@@ -1,4 +1,4 @@
-/* GÜVƏ GƏLDİ — toxunmuş dünya: ilmə toxumaları, 5 məkan, şüa, toqquşma və yol tapma.
+/* GİZLƏN QAÇ — toxunmuş dünya: ilmə toxumaları, 5 məkan, şüa, toqquşma və yol tapma.
    Hər səthin rəngi həm ekranda, həm də hesabda eyni massivdən oxunur: pipet və botlar gördüyünüz rəngi görür. */
 'use strict';
 const TPM = 14, TS = 64, TAU = Math.PI * 2;
