@@ -2,6 +2,7 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
+<script src="../tnt.js?v=29"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rəqəm Yolu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -428,7 +429,6 @@ const sndT = () => $('snd').textContent = sound ? 'Səs: açıq' : 'Səs: bağl�
 $('snd').onclick = () => { sound = !sound; LS('reqem-sound', sound ? '1' : '0'); sndT(); };
 menuState();
 </script>
-<script src="../tnt.js?v=17"></script>
 <script>{ const c = new URLSearchParams(location.search).get('otaq'); if (c && window.parent !== window) { $('code').value = c.toUpperCase().slice(0, 5); joinRoom(c); } }</script>
 </body>
 </html>

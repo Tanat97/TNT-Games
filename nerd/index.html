@@ -2,6 +2,7 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
+<script src="../tnt.js?v=29"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nərd</title>
 <meta name="claude:search" content="A 2D long nard (uzun nərd, long nardy, narde) board game in Azerbaijani with a fixed wooden board and numbered points 1 to 24. Each side starts with all 15 checkers on its head point and both move the same way round; checkers cannot land on the opponent and nothing is hit. Play against the computer, two people on one screen, or online with a friend using a short room code, with animated dice and moving checkers.">
@@ -400,7 +401,7 @@ function wire(c){
     if(!msg||typeof msg!=='object')return;
     if(msg.t==='hello'&&isHost){
       const id=String(msg.id||'').slice(0,20),nm=String(msg.name||'Qara').slice(0,16);
-      if(!seats.b||seats.b===id){seats.b=id;names.b=nm;push();render()}else c.send(packet());
+      if(!seats.b||seats.b===id){seats.b=id;names.b=nm;$('room').hidden=true;push();render()}else c.send(packet());
       return;
     }
     if(msg.t==='st'){
@@ -701,6 +702,5 @@ const inv=/^[A-Z0-9]{5}$/.test(q)?q:/^[A-Z0-9]{5}$/.test(h)?h:"";
 if(inv){$("code").value=inv;onl("Dəvətə qoşulur…");joinOnline(inv)}
 }
 </script>
-<script src="../tnt.js?v=17"></script>
 </body>
 </html>

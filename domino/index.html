@@ -2,6 +2,7 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
+<script src="../tnt.js?v=29"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Domino Telefon 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -878,7 +879,8 @@ const pendingCode=((location.hash.match(/^#([A-Za-z]{4})$/)||[])[1]||'').toUpper
 (function waitLib(n){
   if(window.Peer){room=true;$('#bCreate').disabled=false;$('#bJoin').disabled=false;
     onNote.textContent='Otaq yaradın və linki dostlarınıza göndərin. Hesab lazım deyil.';
-    if(pendingCode){$('#iCode').value=pendingCode;onNote.textContent=`“${pendingCode}” otağına dəvət olunmusunuz. Adınızı yazıb “Qoşul”a basın.`;$('#bJoin').classList.add('pri')}
+    if(pendingCode){$('#iCode').value=pendingCode;onNote.textContent=`“${pendingCode}” otağına dəvət olunmusunuz. Adınızı yazıb “Qoşul”a basın.`;$('#bJoin').classList.add('pri');
+      if($('#iName').value.trim())setTimeout(()=>$('#bJoin').click(),0)}   // ad platformadan gəlir: dəvətlə gələn dərhal qoşulur
     return}
   if(n>40){onNote.textContent='Onlayn bağlantı kitabxanası yüklənmədi. İnternet bağlantınızı yoxlayıb səhifəni yeniləyin. Botlarla isə oynaya bilərsiniz.';return}
   setTimeout(()=>waitLib(n+1),250);
@@ -948,6 +950,5 @@ $('#bRulesX').onclick=()=>$('#mRules').classList.remove('on');
 fit();requestAnimationFrame(loop);
 }
 </script>
-<script src="../tnt.js?v=17"></script>
 </body>
 </html>

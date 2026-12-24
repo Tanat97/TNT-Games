@@ -79,20 +79,29 @@
     claim(i, gen) {
       if (gen !== this.gen) return;
       if (i >= SLOTS) { this.err = 'Səsli söhbətdə yer yoxdur.'; this.later(() => this.claim(0, gen), 15000); this.ch(); return; }
-      const p = new window.Peer(this.id(i), window.TNT && TNT.ice ? { config: TNT.ice() } : undefined); let open = false; this.peer = p;
+      const p = new window.Peer(this.id(i), window.TNT && TNT.ice ? { config: TNT.ice() } : undefined); let open = false; this.peer = p; this.solo = false;
+      const alone = () => { const R = window.TNTRelay; if (gen !== this.gen || open || this.peer !== p || !R || !R.ready()) return false; this.peer = null; try { p.destroy(); } catch (e) {} this.solo = true; this.seat(0, gen); return true; };
+      this.later(alone, 8000);
       p.on('open', () => { if (gen !== this.gen) return p.destroy(); if (open) return; open = true; this.slot = i; this.err = ''; this.serve(i); for (let j = 0; j < SLOTS; j++) if (j !== i) this.dial(j, 0); this.ch(); });
       p.on('connection', c => this.wire(c, +String(c.peer).split('-').pop(), false));
       p.on('call', call => { const j = +String(call.peer).split('-').pop(), x = this.ps.get(j); if (!x || gen !== this.gen) return call.close(); this.media(x, call); call.answer(this.quiet); this.apply(x); });
       p.on('disconnected', () => { if (gen === this.gen && open && !p.destroyed) this.later(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 2000); });
       p.on('error', e => {
         if (gen !== this.gen || e.type === 'peer-unavailable') return;
-        if (!open) { p.destroy(); if (e.type === 'unavailable-id') this.claim(i + 1, gen); else this.later(() => this.claim(0, gen), 5000); }
+        if (!open) { p.destroy(); if (e.type === 'unavailable-id') this.claim(i + 1, gen); else if (!alone() && this.peer === p) this.later(() => this.claim(0, gen), 5000); }
         else if (p.destroyed) { this.drop(); this.later(() => this.claim(0, gen), 3000); }
       });
     }
+    /* PeerJS serveri əlçatmazdırsa, yer də Firebase ilə tutulur: cavab verən varsa, həmin yer doludur */
+    seat(i, gen) {
+      if (gen !== this.gen) return; if (i >= SLOTS) { this.err = 'Səsli söhbətdə yer yoxdur.'; this.later(() => this.seat(0, gen), 15000); this.ch(); return; }
+      let busy = false; const h = window.TNTRelay.guest(this.rid(i), 'yer', false, () => { busy = true; return false; }); this.links.add(h);
+      setTimeout(() => { this.links.delete(h); h.close(); if (gen !== this.gen) return; if (busy) return this.seat(i + 1, gen);
+        this.slot = i; this.err = ''; setTimeout(() => { if (gen !== this.gen) return; this.serve(i); for (let j = 0; j < SLOTS; j++) if (j !== i) this.dial(j, 0); this.ch(); }, 100); }, 1500 + Math.random() * 700);
+    }
     dial(j, n) {
-      if (this.dead || !this.peer || this.peer.destroyed || this.ps.has(j)) return;
-      const c = this.peer.connect(this.id(j), { reliable: true, serialization: 'json', metadata: { n: this.name } }); if (c) this.wire(c, j, true, n);
+      if (this.dead || !this.solo && (!this.peer || this.peer.destroyed) || this.ps.has(j)) return;
+      const c = this.solo ? null : this.peer.connect(this.id(j), { reliable: true, serialization: 'json', metadata: { n: this.name } }); if (c) this.wire(c, j, true, n);
       // Birbaşa mesaj kanalı 3 saniyəyə açılmasa, həmin yerə Firebase üzərindən qoşuluruq
       this.later(() => {
         const R = window.TNTRelay; if (this.dead || this.ps.has(j) || !R || !R.ready()) return;
@@ -101,7 +110,7 @@
           took = true; const x = chan(p); this.wire(x, j, true); x.emit('open'); return true;
         });
         this.links.add(h); setTimeout(() => { this.links.delete(h); if (!took) h.close(); }, 7000);
-      }, 3000);
+      }, this.solo ? 0 : 3000);
     }
     rid(i) { return 'tv' + i + '-' + this.room; }
     serve(i) {
@@ -119,7 +128,7 @@
         if (old) this.cut(old);
         x = { j, c, by, name: mine ? '' : String(c.metadata && c.metadata.n || 'Oyunçu').slice(0, 24), mic: false, ear: true, hearMe: true, hear: true, send: true, lvl: 0, live: false, seen: Date.now(), at: Date.now() - (c.relay ? 4000 : 0), told: 0, quiet: 0 };
         this.ps.set(j, x); this.recall(x); this.tell(x);
-        if (mine) { this.media(x, this.peer.call(this.id(j), this.quiet)); this.apply(x); }
+        if (mine && this.peer) { this.media(x, this.peer.call(this.id(j), this.quiet)); this.apply(x); }
         this.ch();
       });
       c.on('data', d => {
@@ -128,7 +137,7 @@
         if (d.t === 'a') this.hearPack(x, d);
         if (d.t === 'tk') this.check(x);
         if (d.t === 'need') x.force = true;
-        if (d.t === 'bye') { x.bye = true; this.gone(x); }
+        if (d.t === 'bye') { x.bye = true; this.gone(x); this.later(() => { if (x.name && ![...this.ps.values()].some(y => y.name === x.name)) dispatchEvent(new CustomEvent('tnt-left', { detail: x.name })); }, 6000); }   // səhifəni yeniləyən 6 saniyəyə qayıdır
       });
       c.on('close', () => { if (x) this.gone(x); });
       c.on('error', () => { if (x) this.gone(x); });

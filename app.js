@@ -37,8 +37,9 @@ const TEXT_DEF = {
 };
 const SECT_DEF = [
   { id: 'hero', title: 'Giriş banneri (qonaqlar üçün)', on: true },
+  { id: 'cats', title: 'Oyun kateqoriyaları', on: true },
+  { id: 'replay', title: 'Son oynanılanlar', on: true },
   { id: 'news', title: 'Yeniliklər', on: true },
-  { id: 'replay', title: 'Yenidən oyna', on: true },
   { id: 'top', title: 'Ən yaxşı oyunçular', on: true }
 ];
 /* Admin paneldə saxlanmış, amma dəyişdirilməmiş köhnə standart mətnlər: yeni standartı örtməsin */
@@ -58,7 +59,9 @@ function applyConfig(c) {
   IDS = ORDER.filter(id => !G[id].hidden);
   TXT = Object.assign({}, TEXT_DEF);
   Object.keys(c.text || {}).forEach(k => { if (k in TEXT_DEF && String(c.text[k]).trim() && !OLD_TEXT.has(c.text[k])) TXT[k] = c.text[k]; });
-  const cs = (c.sections || []).filter(x => SECT_DEF.some(d => d.id === x.id));
+  const cs = (c.sections || []).filter(x => SECT_DEF.some(d => d.id === x.id)).map(x => Object.assign({}, x));
+  // Kateqoriyalar bölməsindən əvvəl saxlanmış sıra köhnədir: yeni standart ardıcıllıq keçir, başlıq və görünmə seçimi qalır
+  if (!cs.some(x => x.id === 'cats')) { const at = x => SECT_DEF.findIndex(d => d.id === x.id); cs.forEach(x => { if (x.id === 'replay' && x.title === 'Yenidən oyna') x.title = ''; }); if (cs.length) cs.push(Object.assign({}, SECT_DEF.find(d => d.id === 'cats'))); cs.sort((a, b) => at(a) - at(b)); }
   SECTS = [...cs.map(x => Object.assign({}, SECT_DEF.find(d => d.id === x.id), x)), ...SECT_DEF.filter(d => !cs.some(x => x.id === d.id)).map(x => Object.assign({}, x))];
   SECTS.forEach(x => { if (!String(x.title || '').trim()) x.title = SECT_DEF.find(d => d.id === x.id).title; });
   const set = (sel, v) => { const e = $(sel); if (e) e.textContent = v; };
@@ -405,18 +408,21 @@ async function vHome(el) {
   const q = $('#q').value.trim(), list = found(), HOME = 12;
   if (q) { el.innerHTML = `<div class="sec"><h2>Axtarış: ${esc(q)}</h2><span class="muted">${list.length} oyun</span></div><div class="cards">${list.map(card).join('') || NONE}</div>`; return; }
   const recent = ((prof && prof.recent) || []).filter(id => IDS.includes(id));
-  const order = [...recent, ...IDS].filter((v, i, a) => a.indexOf(v) === i);
-  const t = (id, cls = '') => { const s = prof && stat(prof, id); return `<div class="tile ${cls}" data-play="${id}" role="button" tabindex="0">${cover(id)}<div class="tname">${esc(G[id].name)}${s && s.played ? `<small>Səviyyə ${TNT.levelOf(s.xp)} · ${s.rating} reytinq</small>` : ''}</div></div>`; };
+  const fresh = IDS.slice().sort((a, b) => G[b].added - G[a].added);   // ən yeni oyun birinci
+  const t = id => { const s = stat(prof, id); return `<div class="tile" data-play="${id}" role="button" tabindex="0">${cover(id)}<div class="tname">${esc(G[id].name)}<small>${s.played ? `Səviyyə ${TNT.levelOf(s.xp)} · ${s.rating} reytinq` : 'Davam et'}</small></div></div>`; };
+  const cat = (href, name, ids) => ids.length ? `<a class="cat" href="${href}"><span class="ccov">${ids.slice(0, 3).map(id => `<i>${cover(id)}</i>`).join('')}</span><b>${name}</b><small>${ids.length} oyun</small></a>` : '';
   const S = {
     hero: () => me ? '' : `<section class="hero"><div><h1>${esc(TXT.heroTitle)}</h1>
       <p>${esc(TXT.heroText)}</p>
       <div class="hb2"><button class="btn big" data-auth="reg">${esc(TXT.heroBtn)}</button><button class="btn ghost big" data-auth="login">Daxil ol</button></div></div>
-      <div class="herocards">${IDS.slice(0, 3).map(id => `<div>${cover(id)}</div>`).join('')}</div></section>`,
-    news: () => `<div class="sec"><h2>${esc(sect('news').title)}</h2></div>
-      <div class="cards">${list.slice(0, HOME).map(card).join('') || NONE}</div>
+      <div class="herocards">${fresh.slice(0, 3).map(id => `<div>${cover(id)}</div>`).join('')}</div></section>`,
+    cats: () => `<div class="sec"><h2>${esc(sect('cats').title)}</h2><a href="#/oyunlar" class="btn ghost xs">${esc(TXT.allGames)}</a></div>
+      <div class="catgrid">${Object.keys(CATS).map(k => cat('#/oyunlar/' + k, CATS[k][0], CATS[k][1].filter(id => IDS.includes(id)))).join('')}${cat('#/oyunlar/online', 'Dostlarla', IDS.filter(id => !G[id].solo && !/^\s*1\s*$/.test(G[id].pl)))}</div>`,
+    news: () => `<div class="sec mt"><h2>${esc(sect('news').title)}</h2></div>
+      <div class="cards">${fresh.slice(0, HOME).map(card).join('') || NONE}</div>
       ${IDS.length > HOME ? `<div style="text-align:center;margin-top:20px"><a class="btn ghost" href="#/oyunlar">${esc(TXT.allGames)} (${IDS.length})</a></div>` : ''}`,
     replay: () => recent.length ? `<div class="sec mt"><h2>${esc(sect('replay').title)}</h2></div>
-      <div class="mosaic">${t(order[0], 'big')}${order.slice(1, 3).map(id => t(id)).join('')}${order.length > 3 ? `<div class="split">${order.slice(3, 5).map(id => t(id)).join('')}</div>` : ''}</div>` : '',
+      <div class="recents">${recent.map(t).join('')}</div>` : '',
     top: () => `<div class="sec mt"><h2>${esc(sect('top').title)}</h2><a href="#/reytinq" class="btn ghost xs">Bütün reytinq</a></div><div class="panel" id="topP"><div class="empty">Yüklənir…</div></div>`
   };
   el.innerHTML = SECTS.filter(x => x.on !== false).map(x => S[x.id]()).join('');
@@ -426,11 +432,12 @@ async function vHome(el) {
   const rows = snap.docs.map(d => Object.assign({ uid: d.id }, d.data())).filter(u => u.totalXp > 0);
   if ($('#topP')) $('#topP').innerHTML = rows.length ? board(rows) : '<div class="empty">Reytinqdə hələ heç kim yoxdur. İlk qələbəni siz qazanın!</div>';
 }
-function vGames(el) {
+function vGames(el, arg) {
+  gCat = arg && (CATS[arg] || arg === 'fav' || arg === 'online') ? arg : 'all';
   const favs = ((prof && prof.favs) || []).filter(id => IDS.includes(id));
-  const cats = [['all', 'Hamısı'], ...(favs.length ? [['fav', '♥ Sevimlilər']] : []), ...Object.keys(CATS).map(k => [k, CATS[k][0]])];
+  const cats = [['all', 'Hamısı'], ...(favs.length ? [['fav', '♥ Sevimlilər']] : []), ...Object.keys(CATS).map(k => [k, CATS[k][0]]), ['online', 'Dostlarla']];
   if (!cats.some(c => c[0] === gCat)) gCat = 'all';
-  const list = found().filter(id => gCat === 'all' || (gCat === 'fav' ? favs : CATS[gCat][1]).includes(id));
+  const list = found().filter(id => gCat === 'all' || (gCat === 'fav' ? favs.includes(id) : gCat === 'online' ? !G[id].solo : CATS[gCat][1].includes(id)));
   el.innerHTML = `<div class="sec"><h2>${esc(TXT.allGames)}</h2><span class="muted">${list.length} oyun</span></div>
     <div class="catbar" role="group" aria-label="Oyun növü">${cats.map(([k, n]) => `<button data-cat="${k}" class="${gCat === k ? 'on' : ''}" aria-pressed="${gCat === k}">${n}</button>`).join('')}</div>
     <div class="cards">${list.map(card).join('') || NONE}</div>`;
@@ -485,7 +492,7 @@ function mostPlayed(u) {
     : `<div class="panel empty">${mine ? 'Hələ oyun oynamamısınız. Oynadıqca ən sevimli oyunlarınız burada görünəcək.' : 'Bu oyunçu hələ oyun oynamayıb.'}</div>`);
 }
 async function vProfile(el) {
-  if (!me) { el.innerHTML = needLogin('Profilinizi görmək'); return; }
+  if (!me || !prof) { el.innerHTML = needLogin('Profilinizi görmək'); if (me) askProfile(); return; }
   const u = Object.assign({ uid: me.uid }, prof);
   el.innerHTML = headCard(u) + mostPlayed(u) + `
     <div class="sec mt"><h2>Profil məlumatları</h2></div>
@@ -580,10 +587,11 @@ function openPlayer(id, suffix) {
   room = null;
   pullSaves(); TNT_track(id); startSession(id, suffix);
   const s = stat(prof, id), el = document.createElement('div'); el.className = 'player'; el.id = 'player';
-  el.innerHTML = `<div class="pbar"><a class="btn ghost xs" href="#/" aria-label="Oyundan çıx">← <span class="lbl">Geri</span></a><span class="t">${esc(G[id].name)}</span>
+  el.innerHTML = `<div class="pbar"><a class="btn ghost xs" id="pBack" href="#/" aria-label="Oyundan çıx">← <span class="lbl">Geri</span></a><span class="t">${esc(G[id].name)}</span>
     ${G[id].solo ? '' : '<button class="btn xs" id="pInv">👥 Dəvət et</button>'}
     <span class="sp"><span class="badge" id="pLvl">★ ${TNT.levelOf(s.xp)}</span> <span id="pRt">${s.rating} reytinq</span>${document.fullscreenEnabled ? '<button id="pFs" aria-label="Tam ekran" title="Tam ekran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>' : ''}</span></div>
     <div class="vbar" hidden></div>
+    <div class="pload" role="status"><i></i>${esc(G[id].name)} yüklənir…</div>
     <iframe data-src="${id}/${suffix ? esc(suffix) : ''}" title="${esc(G[id].name)}" allow="clipboard-write; fullscreen; autoplay; web-share"></iframe>`;
   if (SIDEWAYS.includes(id)) {
     const r = document.createElement('div'); r.className = 'rot';
@@ -591,9 +599,10 @@ function openPlayer(id, suffix) {
     r.querySelector('button').onclick = () => r.remove(); el.appendChild(r);
   }
   document.body.appendChild(el); document.body.classList.add('playing');
-  turnReady.then(() => { const f = el.querySelector('iframe'); if (el.isConnected) f.contentWindow.location.replace(new URL(f.dataset.src, location.href.split('#')[0])); });
+  const loaded = () => { const l = el.querySelector('.pload'); if (l) l.remove(); };
+  turnReady.then(() => { const f = el.querySelector('iframe'); if (!el.isConnected) return; f.addEventListener('load', loaded); setTimeout(loaded, 20000); f.contentWindow.location.replace(new URL(f.dataset.src, location.href.split('#')[0])); });
 }
-function closePlayer() { TNTVoice.leave(); TNTRelay.stop(); endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) p.remove(); document.body.classList.remove('playing'); room = null; }
+function closePlayer() { TNTVoice.leave(); TNTRelay.stop(); endSession(); if (saveT) pushSaves(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const p = $('#player'); if (p) { p.remove(); inviteQueue = null; } document.body.classList.remove('playing'); room = null; }
 function TNT_track(id) {
   if (!prof) return;
   const recent = [id, ...(prof.recent || []).filter(x => x !== id)].slice(0, 6);
@@ -636,7 +645,7 @@ async function openInviteModal(preselect) {
   let h = `<h3>Dostunuzu dəvət edin</h3>`;
   if (!inPlayer) {
     h += `<p class="muted">Oyunu seçin. Oyun açılacaq — orada <b>onlayn otaq yaradın</b>, dəvət dostunuza avtomatik göndəriləcək.</p>
-      <div class="gpick">${IDS.map(id => `<button class="gp" data-gpick="${id}">${cover(id)}<span>${esc(G[id].name)}</span></button>`).join('')}</div>`;
+      <div class="gpick">${IDS.filter(id => !G[id].solo).map(id => `<button class="gp" data-gpick="${id}">${cover(id)}<span>${esc(G[id].name)}</span></button>`).join('')}</div>`;
   } else if (!room) {
     h += `<p class="muted">Əvvəlcə oyunda <b>onlayn otaq yaradın</b> ("Otaq yarat", "Onlayn oyun yarat" və s.). Dostunuzu indi seçsəniz, otaq yaranan kimi dəvət avtomatik göndəriləcək.</p>`;
   } else {
@@ -648,7 +657,7 @@ async function openInviteModal(preselect) {
     || '<div class="empty">Hələ dostunuz yoxdur. <a href="#/dostlar">Dost tapın</a></div>'}</div>`;
   modal(h);
   if (preselect && !inPlayer) $('#mBox').dataset.pre = preselect;
-  if ($('#cpLink')) $('#cpLink').onclick = () => { navigator.clipboard.writeText($('#invLink').value); $('#cpLink').textContent = 'Kopyalandı ✓'; };
+  if ($('#cpLink')) $('#cpLink').onclick = () => { const ok = () => { $('#cpLink').textContent = 'Kopyalandı ✓'; }; navigator.clipboard.writeText($('#invLink').value).then(ok, () => { $('#invLink').select(); document.execCommand('copy'); ok(); }); };
 }
 async function sendInvite(to) {
   if (!room) { inviteQueue = to; toast('Otaq yaranan kimi dəvət göndəriləcək', 'Oyunda onlayn otaq yaradın.'); closeModal(); return; }
@@ -681,16 +690,32 @@ const turnReady = Promise.race([new Promise(r => setTimeout(r, 4000)), db.doc('c
 
 /* ---------- modal ---------- */
 function modal(html) { $('#mBox').classList.remove('xwide'); $('#mBox').innerHTML = `<button type="button" class="x" data-close aria-label="Bağla">×</button>` + html; delete $('#mBox').dataset.pre; $('#modal').classList.add('on'); }
-function closeModal() { $('#modal').classList.remove('on'); }
+function closeModal() { if ($('#mBox').dataset.pre) { inviteQueue = null; delete $('#mBox').dataset.pre; } $('#modal').classList.remove('on'); }   // oyun seçilməyibsə, dəvət növbədə qalmasın
 
 /* ---------- auth ---------- */
 let aMode = 'reg';
+/* Hesab yaranıb, amma profil yazılmayıb (qeydiyyat zamanı internet kəsilib): ad və nikneymi tamamlat */
+function askProfile() { openAuth('reg'); aMode = 'fin'; $('#aT').textContent = 'Profilinizi tamamlayın'; $('#aSub').textContent = 'Hesabınız var, yalnız ad və nikneym qalıb.'; $('#aGo').textContent = 'Yadda saxla'; $('#aSw').innerHTML = ''; finRow(true); }
+const finRow = h => { $('#aPassRow').hidden = h || aMode === 'forgot'; $('#aEmail').hidden = h; document.querySelector('label[for=aEmail]').hidden = h; };
+async function finish() {
+  const first = $('#aFirst').value.trim(), last = $('#aLast').value.trim(), nick = $('#aNick').value.trim(), nl = nick.toLowerCase();
+  if (first.length < 2 || last.length < 2) throw new Error('Ad və soyad ən azı 2 hərfdən ibarət olmalıdır.');
+  if (!/^[A-Za-z0-9_.]{3,20}$/.test(nick)) throw new Error('Nikneym 3–20 simvoldan ibarət olmalıdır: latın hərfləri, rəqəmlər, _ və .');
+  await db.runTransaction(async tx => {
+    const nr = db.doc('nicks/' + nl);
+    if ((await tx.get(db.doc('users/' + me.uid))).exists) return;   // profil əslində var, sadəcə yüklənməmişdi
+    if ((await tx.get(nr)).exists) throw new Error('Bu nikneym artıq tutulub. Başqasını seçin.');
+    tx.set(nr, { uid: me.uid });
+    tx.set(db.doc('users/' + me.uid), { first, last, nick, nickLower: nl, created: FV.serverTimestamp(), lastSeen: FV.serverTimestamp(), totalXp: 0, games: {}, favs: [], recent: [] });
+  });
+  await loadProfile(me); listen(); if (afterLogin) { const h = afterLogin; afterLogin = null; location.hash = h; } route(); return 'Xoş gəldiniz, ' + first + '!';
+}
 function openAuth(m) {
   aMode = m; const r = m === 'reg', f = m === 'forgot';
   $('#aT').innerHTML = r ? 'Qeydiyyat <span class="free">PULSUZ</span>' : f ? 'Şifrəni bərpa et' : 'Daxil ol';
   $('#aSub').textContent = r ? 'Oynamaq, reytinq və dostlar üçün hesab yaradın.' : f ? 'E-poçtunuza şifrəni bərpa etmək üçün link göndərəcəyik.' : 'Xoş gəldiniz! Hesabınıza daxil olun.';
   document.querySelectorAll('.regonly').forEach(x => x.hidden = !r);
-  $('#aPassRow').hidden = f;
+  finRow(false);
   $('#aGo').textContent = r ? 'Qeydiyyatdan keç' : f ? 'Link göndər' : 'Daxil ol';
   $('#aPass').autocomplete = r ? 'new-password' : 'current-password';
   $('#aSw').innerHTML = r ? 'Hesabınız var? <button type="button" data-auth="login">Daxil ol</button>'
@@ -754,7 +779,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
@@ -936,6 +961,7 @@ function route() {
   document.body.dataset.r = r || 'home';
   document.querySelectorAll('a[data-r]').forEach(a => { const on = a.dataset.r === (r || 'home'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (r === 'oyna' && G[parts[1]]) {
+    if (me && !prof) { afterLogin = location.hash; closePlayer(); renderView('home'); askProfile(); return; }
     if (!me) { afterLogin = location.hash; closePlayer(); renderView('home'); openAuth('reg'); toast('Oynamaq üçün daxil olun', 'Qeydiyyat pulsuzdur.'); return; }
     if (G[parts[1]].hidden && !isAdmin) { toast('Bu oyun müvəqqəti olaraq əlçatan deyil'); location.hash = '#/'; return; }
     if ($('#player') && $('#player').dataset.h === location.hash) return;
@@ -964,6 +990,7 @@ $('#aForm').onsubmit = async e => {
   try {
     let msg;
     if (aMode === 'reg') msg = await register();
+    else if (aMode === 'fin') msg = await finish();
     else if (aMode === 'forgot') { await auth.sendPasswordResetEmail($('#aEmail').value.trim()); toast('Link göndərildi', 'E-poçtunuzu yoxlayın.'); openAuth('login'); return; }
     else { const c = await auth.signInWithEmailAndPassword($('#aEmail').value.trim(), $('#aPass').value); await loadProfile(c.user); msg = 'Salam, ' + (prof ? prof.first : '') + '!'; }
     $('#auth').classList.remove('on'); $('#aPass').value = '';
@@ -975,7 +1002,7 @@ $('#auth').addEventListener('click', e => { if (e.target.id === 'auth' || e.targ
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-play],[data-fav],[data-auth],[data-tab],[data-user],[data-addf],[data-acc],[data-unf],[data-invite],[data-sendinv],[data-gpick],[data-join],[data-decl],[data-close],[data-cat],#dark,#avb,#out,#bell,#pInv,#pFs,#aEye');
+  const t = e.target.closest('[data-play],[data-fav],[data-auth],[data-tab],[data-user],[data-addf],[data-acc],[data-unf],[data-invite],[data-sendinv],[data-gpick],[data-join],[data-decl],[data-close],[data-cat],#dark,#avb,#out,#bell,#pInv,#pFs,#aEye,#pBack,#pLeave');
   if (!t) { $('#menu') && $('#menu').classList.remove('on'); return; }
   const ds = t.dataset;
   if (ds.close !== undefined) return closeModal();
@@ -987,7 +1014,7 @@ document.addEventListener('click', async e => {
     prof.favs = favs; db.doc('users/' + me.uid).update({ favs }).catch(() => {}); return route();
   }
   if (ds.tab) { rTab = ds.tab; return route(); }
-  if (ds.cat) { gCat = ds.cat; return route(); }
+  if (ds.cat) { location.replace('#/oyunlar' + (ds.cat === 'all' ? '' : '/' + ds.cat)); return; }
   if (t.id === 'aEye') { const p = $('#aPass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; t.textContent = show ? 'Gizlət' : 'Göstər'; t.setAttribute('aria-pressed', show); return; }
   if (t.id === 'pFs') { if (document.fullscreenElement) document.exitFullscreen(); else $('#player').requestFullscreen().catch(() => {}); return; }
   if (ds.user && !e.target.closest('button')) { closeModal(); location.hash = '#/u/' + ds.user; return; }
@@ -1006,9 +1033,15 @@ document.addEventListener('click', async e => {
     const i = invites.find(x => x.id === ds.join); closeModal(); t.closest('.toast') && t.closest('.toast').remove();
     if (!i) { const d = await db.doc('invites/' + ds.join).get().catch(() => null); if (!d || !d.exists) return toast('Dəvət artıq etibarsızdır'); Object.assign(t, { _i: d.data() }); }
     const inv = i || t._i; db.doc('invites/' + ds.join).delete().catch(() => {});
-    location.hash = '#/oyna/' + inv.game + '/' + encodeURIComponent(inv.suffix || ''); return;
+    const to = '#/oyna/' + inv.game + '/' + encodeURIComponent(inv.suffix || '');
+    if (location.hash === to) { closePlayer(); route(); } else location.hash = to; return;   // eyni otağa təkrar dəvət: oyunu yenidən aç
   }
   if (ds.decl) { db.doc('invites/' + ds.decl).delete().catch(() => {}); t.closest('.toast') && t.closest('.toast').remove(); if ($('#modal').classList.contains('on')) setTimeout(openBell, 300); return; }
+  if (t.id === 'pBack') {
+    const v = TNTVoice.core, n = room && v && !v.dead ? v.ps.size : 0; if (!n) return;   // otaqda başqa oyunçu yoxdursa, dərhal çıx
+    e.preventDefault(); return modal(`<h3>Onlayn oyundan çıxırsınız?</h3><p class="muted">Otaqda ${n === 1 ? 'dostunuz' : n + ' oyunçu'} var. Çıxsanız, oyun yarımçıq qalacaq və səsli söhbət bağlanacaq.</p><div class="linkrow"><button class="btn" data-close>Oyunda qal</button><button class="btn ghost" id="pLeave">Çıx</button></div>`);
+  }
+  if (t.id === 'pLeave') { closeModal(); location.hash = '#/'; return; }
   if (t.id === 'pInv') return openInviteModal();
   if (t.id === 'bell') return openBell();
   if (t.id === 'dark') { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('tnt.dark', d ? '1' : ''); darkUi(); return; }
@@ -1017,7 +1050,8 @@ document.addEventListener('click', async e => {
 });
 $('#q').addEventListener('input', () => { const r = location.hash.replace(/^#\/?/, '').split('/')[0]; if (r !== 'oyunlar' && r !== '') location.hash = '#/'; else route(); });
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tile,td[tabindex]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') { $('#auth').classList.remove('on'); closeModal(); } });
-addEventListener('hashchange', () => { scrollTo(0, 0); route(); });
+let lastHash = location.hash;
+addEventListener('hashchange', () => { const g = h => /^#\/oyunlar/.test(h); if (!(g(lastHash) && g(location.hash))) scrollTo(0, 0); lastHash = location.hash; route(); });
 const darkUi = () => { const d = document.documentElement.classList.contains('dark'); $('#dark').setAttribute('aria-pressed', d); $('#dark').title = d ? 'İşıqlı rejim' : 'Qaranlıq rejim'; };
 if (localStorage.getItem('tnt.dark')) document.documentElement.classList.add('dark');
 darkUi();
@@ -1025,9 +1059,14 @@ darkUi();
 auth.onAuthStateChanged(async u => {
   me = u; prof = null; isAdmin = false;
   if (u && registering) return;
-  await cfgReady;
-  if (u) { try { await loadProfile(u); } catch (e) { console.error(e); } }
+  await cfgReady; let noProf = false;
+  if (u) { try { await loadProfile(u); noProf = !prof; } catch (e) { console.error(e); } }
   listen(); $('#boot').hidden = true;
   if (u && afterLogin) { const h = afterLogin; afterLogin = null; if (location.hash !== h) { location.hash = h; return; } }
+  if (noProf) { if (/^#\/oyna\//.test(location.hash)) { afterLogin = location.hash; location.hash = '#/'; } renderView('home'); askProfile(); return; }
   route();
 });
+/* İnternet kəsiləndə oyunçu səbəbini bilsin */
+addEventListener('tnt-left', e => { if ($('#player')) toast('@' + e.detail + ' oyundan çıxdı', 'Yenidən oynamaq üçün “Dəvət et” düyməsinə basın.'); });
+addEventListener('offline', () => toast('İnternet bağlantısı kəsildi', 'Bağlantı qayıdanda davam edəcək.'));
+addEventListener('online', () => toast('İnternet qayıtdı'));
