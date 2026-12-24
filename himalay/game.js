@@ -5,8 +5,11 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
   /* camp: tapılan düşərgə (0–3), best: ən yüksək metr, won: zirvə sayı, rec: ən yaxşı vaxt (s), run: cari ekspedisiya */
   const SV = 'himalay-1', num = v => Number.isFinite(+v) && +v > 0 ? +v : 0;
-  function load() { let o = {}; try { o = JSON.parse(store.get(SV)) || {}; } catch (e) { /* new */ } const r = o.run || {}; return { camp: clamp(num(o.camp) | 0, 0, 3), best: num(o.best), won: num(o.won) | 0, rec: num(o.rec), at: num(o.at), run: { time: num(r.time), falls: num(r.falls) | 0, lost: num(r.lost) } }; }
-  let sv = load(); const save = () => store.set(SV, JSON.stringify(sv));
+  function load() { let o = {}; try { o = JSON.parse(store.get(SV)) || {}; } catch (e) { /* new */ } const r = o.run || {}; return { camp: clamp(num(o.camp) | 0, 0, 3), best: num(o.best), won: num(o.won) | 0, rec: num(o.rec), at: num(o.at), run: { id: num(r.id), time: num(r.time), falls: num(r.falls) | 0, lost: num(r.lost) } }; }
+  /* Taymer tez-tez yalnız bu cihaza yazılır (RT), hesaba isə düşərgədə, yıxılanda və çıxanda (SV) */
+  const RT = 'himalay-run', live = () => store.set(RT, JSON.stringify(sv.run)), run0 = () => ({ id: Date.now(), time: 0, falls: 0, lost: 0 });
+  function resume() { const o = load(); if (!o.run.id) o.run.id = Date.now(); try { const r = JSON.parse(store.get(RT)) || {}; if (r.id === o.run.id && num(r.time) > o.run.time) o.run = { id: r.id, time: num(r.time), falls: num(r.falls) | 0, lost: num(r.lost) }; } catch (e) { /* none */ } return o; }
+  let sv = resume(); const save = () => { store.set(SV, JSON.stringify(sv)); live(); };
   const touch = matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('touch'); document.body.classList.toggle('touch', touch);
   const W = E.build(), V = window.HScene.create($('cv'), W, touch), me = E.player(W.start.x, W.start.y, W.start.z), env = { cr: {}, others: [] }, hero = V.climber(PCOL[0]); V.S.add(hero.root);
   let t = 0, acc = 0, last = performance.now(), playing = false, menuOpen = true, yaw = 0.35, pitch = 0.32, dist = 7, look = 0, shake = 0, prev = { x: me.x, y: me.y, z: me.z }, peak = 0, falling = 0, zone = -1, done = false, color = 0, bestLive = sv.best;
@@ -28,13 +31,14 @@
   function toast(s) { const d = document.createElement('div'); d.textContent = s; $('toasts').append(d); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => { d.className = 'out'; setTimeout(() => d.remove(), 450); }, 3400); }
   let bigT = 0; function big(a, b, ms) { const el = $('big'); el.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; el.append(s); } el.className = 'on'; clearTimeout(bigT); bigT = setTimeout(() => { el.className = ''; }, ms || 2600); }
   const hms = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+  const hms1 = s => { const t = Math.floor(s * 10 + 1e-6); return hms(Math.floor(t / 10)) + ',' + t % 10; };
   const OUCH = ['Dağ yerindədir. Siz də yerinizdəsiniz, sadəcə aşağıda.', 'Yolu artıq tanıyırsınız.', 'Şerpalar bunu görmədi. Yəqin ki.', 'Dərindən nəfəs alın. Yenidən.', 'Cazibə qüvvəsi bu gün də işləyir.', 'Yaxşı xəbər: ora qalxmağı bacarırsınız.'];
 
   /* ---------- idarə ---------- */
   const keys = {}, inp = { x: 0, z: 0, jump: false, hit: false }, stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 }; let drag = null, jb = false;
   const typing = () => /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
   addEventListener('keydown', e => {
-    if (typing()) return; if (e.code === 'Escape' && !document.pointerLockElement) { if ($('win').hidden) menuOpen ? playing && start() : openMenu(); return; }
+    if (typing()) return; if (e.code === 'Escape' && !document.pointerLockElement) { if (!$('wins').hidden) { $('wBack').click(); return; } if ($('win').hidden) menuOpen ? playing && start() : openMenu(); return; }
     if (menuOpen) return; if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (e.code === 'Space') inp.hit = true; if (e.code === 'KeyF') push(); if (e.code === 'KeyE') rope();
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -111,10 +115,10 @@
   function label() { $('go').textContent = playing ? 'Oyuna qayıt' : sv.camp ? `${TNT_ord(sv.camp)} düşərgədən davam et` : 'Dırmanışa başla'; $('fresh').hidden = !playing && !sv.camp; $('snd').textContent = mute ? 'Səsi aç' : 'Səsi bağla'; }
   const TNT_ord = n => window.TNT && TNT.ord ? TNT.ord(n) : n + '-ci';
   function openMenu() { menuOpen = true; letGo(); if (document.pointerLockElement) document.exitPointerLock(); $('menu').hidden = false; $('hud').hidden = true; label(); }
-  function start() { audio(); if (!playing) { playing = true; spawn(sv.camp); big('8848 m', sv.camp ? 'Düşərgədən davam edirsiniz' : 'Zirvə yuxarıdadır. Yol da ordadır.'); } menuOpen = false; $('menu').hidden = true; $('hud').hidden = false; last = performance.now(); if (document.activeElement) document.activeElement.blur(); if (!touch) try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* click later */ } }
+  function start() { audio(); if (!playing) { playing = true; if (!sv.at) sv.at = Date.now(); save(); spawn(sv.camp); big('8848 m', sv.camp ? 'Düşərgədən davam edirsiniz' : 'Zirvə yuxarıdadır. Yol da ordadır.'); } menuOpen = false; $('menu').hidden = true; $('hud').hidden = false; last = performance.now(); if (document.activeElement) document.activeElement.blur(); if (!touch) try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* click later */ } }
   $('go').onclick = () => { if (!playing && !N.on && $('code').value.length === 5 && location.hash) $('bJoin').click(); else start(); }; $('bMenu').onclick = openMenu; $('bRoom').onclick = openMenu;
   let sure = 0; $('fresh').onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; $('fresh').textContent = 'Aşağıdan yenidən başla'; }, 3500); $('fresh').textContent = 'Düşərgələr silinəcək. Əminsiniz? Yenə basın.'; return; } clearTimeout(sure); sure = 0; $('fresh').textContent = 'Aşağıdan yenidən başla'; fresh(); };
-  function fresh() { sv.camp = 0; sv.at = Date.now(); sv.run = { time: 0, falls: 0, lost: 0 }; save(); done = false; playing = false; start(); }
+  function fresh() { sv.camp = 0; sv.at = Date.now(); sv.run = run0(); save(); done = false; playing = false; start(); }
   $('bCamp').onclick = () => { if (sv.camp) { spawn(sv.camp); $('bCamp').blur(); toast('Düşərgəyə qayıtdınız'); } };
   $('snd').onclick = () => { mute = !mute; store.set('himalay-mute', mute ? '1' : '0'); label(); };
   $('nm').value = store.get('himalay-name') || ''; $('nm').onchange = () => store.set('himalay-name', $('nm').value.trim());
@@ -122,11 +126,20 @@
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').click(); });
   $('copyL').onclick = async () => { const u = new URL('#' + N.code, location.href.split('?')[0].split('#')[0]).href; let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) { const i = document.createElement('input'); i.value = u; document.body.append(i); i.select(); try { ok = document.execCommand('copy'); } catch (x) { /* no */ } i.remove(); } toast(ok ? 'Link kopyalandı' : 'Link kopyalanmadı. Dostunuza kodu deyin: ' + N.code); };
   $('wStay').onclick = () => { $('win').hidden = true; menuOpen = false; start(); }; $('wNew').onclick = () => { $('win').hidden = true; fresh(); };
+  /* Qaliblər: siyahını platforma hesablardan oxuyur */
+  const getWins = () => { const f = window.parent !== window && window.parent.TNTWinners; return f ? f('himalay') : Promise.reject(new Error('platform')); };
+  async function place(s) { const el = $('wR'); el.textContent = ''; try { const L = await getWins(), i = L.findIndex(x => x.me); if (i >= 0) el.textContent = L[i].sec < s - 0.05 ? `Ən yaxşı vaxtınız ${hms1(L[i].sec)}, qaliblər arasında ${TNT_ord(i + 1)} yer.` : `Bu, ən yaxşı vaxtınızdır. Qaliblər arasında ${TNT_ord(i + 1)} yer.`; } catch (e) { /* the list button shows the error */ } }
+  let winsN = 0; async function showWins() {
+    const n = ++winsN, ol = $('wL2'), st = $('wS'); $('wins').hidden = false; ol.textContent = ''; st.textContent = 'Yüklənir…'; $('wBack').focus();
+    try { const L = await getWins(); if (n !== winsN) return; st.textContent = L.length ? '' : 'Zirvəyə hələ heç kim çatmayıb. Birinci siz olun.'; L.forEach((x, i) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'), c = document.createElement('b'); a.textContent = i + 1 + '.'; b.textContent = x.name + (x.me ? ' (siz)' : ''); c.textContent = hms1(x.sec); if (x.me) li.className = 'me'; li.append(a, b, c); ol.append(li); }); }
+    catch (e) { if (n === winsN) st.textContent = 'Siyahı yüklənmədi. İnterneti yoxlayıb yenidən açın.'; }
+  }
+  $('bWins').onclick = $('wWins').onclick = showWins; $('wBack').onclick = () => { winsN++; $('wins').hidden = true; };
   function summit() {
-    done = true; sv.won++; const s = sv.run.time; sv.rec = sv.rec ? Math.min(sv.rec, s) : s; sv.best = 8848; $('wT').textContent = hms(s); $('wF').textContent = sv.run.falls; $('wL').textContent = Math.round(sv.run.lost) + ' m';
+    done = true; sv.won++; const s = sv.run.time; sv.rec = sv.rec ? Math.min(sv.rec, s) : s; sv.best = 8848; $('wT').textContent = hms1(s); $('wF').textContent = sv.run.falls; $('wL').textContent = Math.round(sv.run.lost) + ' m';
     try { if (window.TNT) TNT.report('himalay', { result: 'win', mode: N.on && alive().length ? 'online' : 'bot', level: 2 }); } catch (e) { /* standalone */ }
     if (N.on) N.event({ k: 'win' }); sfx.win(); for (let i = 0; i < 5; i++) setTimeout(() => V.puff(me.x, me.y + 2, me.z, 16, 5, ['#2f6fc4', '#ffffff', '#cf3a2f', '#3f9a55', '#eec23a'][i]), i * 260);
-    sv.camp = 0; sv.at = Date.now(); sv.run = { time: 0, falls: 0, lost: 0 }; save(); big('Zirvə!', '8848 metr', 2600);
+    sv.camp = 0; sv.at = Date.now(); sv.run = run0(); save(); $('tim').textContent = hms1(s); place(s); big('Zirvə!', '8848 metr', 2600);
     setTimeout(() => { letGo(); $('win').hidden = false; menuOpen = true; $('hud').hidden = true; if (document.pointerLockElement) document.exitPointerLock(); }, 2700);
   }
 
@@ -152,7 +165,7 @@
     }
     if (armed > 0) { armed -= DT; fire(); } pushCd -= DT; ropeCd -= DT; pushA -= DT;
   }
-  let sendT = 0, hudT = 0, slow = 0, frames = 0, fsum = 0; const v3 = { x: 0, y: 0, z: 0 }, cq = { x: 0, y: 0, z: 0 };
+  let sendT = 0, hudT = 0, liveT = 0, slow = 0, frames = 0, fsum = 0; const v3 = { x: 0, y: 0, z: 0 }, cq = { x: 0, y: 0, z: 0 };
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(0.1, Math.max(0.001, (now - last) / 1000)); last = now; const run = playing && (!menuOpen || N.on);
     if (N.on && N.clock) { const d = N.clock() - t - acc; if (Math.abs(d) > 0.3) t += d; else t += d * Math.min(1, dt * 1.5) * 0.5; }
@@ -168,7 +181,7 @@
     if (!document.hidden && playing) { frames++; fsum += dt; if (frames >= 90) { if (fsum / frames > 0.026) { if (++slow > 1) { V.lower(); slow = 0; } } else slow = 0; frames = fsum = 0; } }
   }
   function hud() {
-    hudT = 0.1; $('altN').textContent = m15(me.y); $('altB').textContent = 'Rekord ' + Math.round(Math.max(bestLive, sv.best)) + ' m'; $('barF').style.height = clamp(me.y / TOP, 0, 1) * 100 + '%'; alive().forEach(o => { o.dot.style.bottom = clamp(o.y / TOP, 0, 1) * 100 + '%'; });
+    hudT = 0.1; if (!done) { $('tim').textContent = hms(Math.floor(sv.run.time)); if (sv.run.time - liveT > 2 || sv.run.time < liveT) { liveT = sv.run.time; live(); } } $('altN').textContent = m15(me.y); $('altB').textContent = 'Rekord ' + Math.round(Math.max(bestLive, sv.best)) + ' m'; $('barF').style.height = clamp(me.y / TOP, 0, 1) * 100 + '%'; alive().forEach(o => { o.dot.style.bottom = clamp(o.y / TOP, 0, 1) * 100 + '%'; });
     const c = sv.camp && W.camps[sv.camp - 1]; $('bCamp').hidden = !(c && me.on && me.y < c.y - 6 && !done); if (c) $('bCamp').textContent = `Düşərgəyə qayıt (${c.m} m)`; $('aPush').classList.toggle('cd', pushCd > 0); $('aRope').classList.toggle('cd', ropeCd > 0); $('aRope').classList.toggle('arm', armed > 0);
     if (menuOpen) N.seats.forEach((s, i) => { const el = $('sm' + i), o = at(i); if (s && el && o) el.textContent = m15(o.y) + ' m'; });
   }
@@ -183,7 +196,7 @@
   addEventListener('resize', V.size); addEventListener('orientationchange', () => setTimeout(V.size, 250));
   addEventListener('pagehide', () => { if (playing) { sv.best = Math.round(Math.max(sv.best, bestLive)); save(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (playing) { sv.best = Math.round(Math.max(sv.best, bestLive)); save(); } if (AC) AC.suspend(); } else { last = performance.now(); if (AC) AC.resume(); } });
-  addEventListener('storage', e => { if (e.key === SV && !playing) { sv = load(); label(); } });
+  addEventListener('storage', e => { if (e.key === SV && !playing) { sv = resume(); label(); } });
   const code = (location.hash.match(/^#([A-Za-z0-9]{5})$/) || [])[1]; if (code) { $('code').value = code.toUpperCase(); $('lead').textContent = `Dostunuz sizi ${code.toUpperCase()} otağına çağırır.`; }
   label(); if (code) $('go').textContent = 'Dostunuza qoşul'; $('menu').hidden = false; $('load').hidden = true; requestAnimationFrame(frame);
   if (location.hostname === 'localhost') window.__H = { E, W, V, me, env, others, inp, keys, spawn, start, get t() { return t; }, get sv() { return sv; }, get playing() { return playing; }, setYaw(y, p) { yaw = y; pitch = p; look = 9; } };

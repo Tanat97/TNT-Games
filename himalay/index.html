@@ -6,13 +6,13 @@
 <title>Himalaya dırmanış</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
 <div id="gust" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div id="alt"><b id="altN">0</b><span>m</span><small id="altB"></small></div>
+  <div id="alt"><b id="altN">0</b><span>m</span><small id="altB"></small><time id="tim" aria-label="Vaxt">0:00</time></div>
   <div id="bar" aria-hidden="true"><i id="barF"></i></div>
   <div id="top"><button id="bRoom" hidden></button><button id="bMenu">Menyu</button></div>
   <button id="bCamp" hidden></button>
@@ -30,6 +30,7 @@
   <h1>Himalaya <br>dırmanış</h1>
   <p class="lead" id="lead">8848 metr. Ölmək yoxdur, amma yıxılmaq var: düşdüyünüz yerdən yenidən qalxırsınız.</p>
   <button id="go" class="pri"></button>
+  <button id="bWins">Qaliblər</button>
   <button id="fresh" class="lnk" hidden>Aşağıdan yenidən başla</button>
   <div id="roomBox" hidden><p>Otaq kodu <b id="codeBig"></b></p><ol id="seats"></ol><div class="row"><button id="copyL">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
   <div id="setup">
@@ -44,6 +45,7 @@
     <li class="t">Sol barmaqla hərəkət edin, sağ barmaqla ətrafa baxın.</li>
     <li>Tullanış düyməsini nə qədər çox saxlasanız, o qədər hündürə qalxırsınız.</li>
     <li>Ayağınızın altındakı tünd dairə hara düşəcəyinizi göstərir.</li>
+    <li>Taymer ilk addımdan zirvəyə qədər sayır, yıxılmalar da daxildir. Oyunu bağlayıb qayıdanda vaxt qaldığı yerdən davam edir. Tək oyunda menyu taymeri dayandırır.</li>
     <li>Dağda üç gizli düşərgə var. Yoldan kənardadır, işarəsi daş qalağıdır. Düşərgəyə çatanda hündürlük saxlanılır.</li>
     <li><b>İp:</b> möhkəm yerdə dayanıb aşağıdakı və ya düşən dostunuzu yanınıza çəkin. Dostun başına çıxıb daha hündürə tullanmaq da olar.</li>
     <li><b>İtələmək:</b> yaxındakı dostu qayadan yıxır. Dostluq sınağıdır.</li>
@@ -54,15 +56,21 @@
 <div class="ov" id="win" hidden><div class="card">
   <h1>Zirvə!</h1><p class="lead">8848 metr. Dünyanın damındasınız.</p>
   <dl><dt>Vaxt</dt><dd id="wT"></dd><dt>Yıxılmalar</dt><dd id="wF"></dd><dt>İtirilən hündürlük</dt><dd id="wL"></dd></dl>
-  <button id="wStay" class="pri">Zirvədə qal</button><button id="wNew">Yeni ekspedisiya</button>
+  <p id="wR" class="lead" role="status"></p>
+  <button id="wWins">Qaliblər</button><button id="wStay" class="pri">Zirvədə qal</button><button id="wNew">Yeni ekspedisiya</button>
+</div></div>
+<div class="ov top" id="wins" hidden><div class="card">
+  <h1>Qaliblər</h1><p class="lead">Zirvəyə ən tez çatan birincidir.</p>
+  <ol id="wL2"></ol><p id="wS" role="status"></p>
+  <button id="wBack" class="pri">Bağla</button>
 </div></div>
 <div id="load">Dağ qurulur…</div>
 <script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../tnt.js?v=26"></script>
+<script src="../tnt.js?v=27"></script>
 <script src="engine.js?v=1"></script>
 <script src="net.js?v=1"></script>
 <script src="scene.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

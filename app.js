@@ -371,6 +371,18 @@ function board(rows, game) {
       <td><span class="badge">★ ${lvl}</span> <span class="muted small hide-sm">${TNT.rankOf(lvl)}</span></td>
       <td>${s.rating}</td><td class="hide-sm">${s.played}</td><td class="hide-sm">${pct(s.wins, s.played)}%</td><td class="hide-xs">${s.xp}</td></tr>`; }).join('')}</tbody></table>`;
 }
+/* Himalaya dırmanış: zirvəyə çatanlar, ən yaxşı vaxta görə (ən tez bitirən birinci) */
+const RACE = { himalay: 'himalay-1' };
+async function winners(game) {
+  await pushSaves(); const at = new firebase.firestore.FieldPath('saves', RACE[game], 'rec');
+  const snap = await db.collection('users').where(at, '>', 0).orderBy(at).limit(100).get();
+  return snap.docs.map(d => { const u = Object.assign({ uid: d.id }, d.data()), s = u.saves[RACE[game]]; return { u, sec: +s.rec, won: Math.max(1, s.won | 0), me: !!me && me.uid === d.id }; });
+}
+const clock = s => { const t = Math.floor(s * 10 + 1e-6), h = Math.floor(t / 36000), m = Math.floor(t % 36000 / 600), p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(Math.floor(t % 600 / 10)) + ',' + t % 10; };
+const raceBoard = rows => `<table><thead><tr><th>#</th><th>Oyunçu</th><th>Ən yaxşı vaxt</th><th class="hide-xs">Zirvə sayı</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.me ? 'me' : ''}" data-user="${r.u.uid}"><td class="pos p${i + 1}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
+  <td tabindex="0"><div class="pl">${avatar(r.u, 'sm')}<div>${esc(fullName(r.u))}<div class="muted small">@${esc(r.u.nick)}</div></div></div></td><td><b>${clock(r.sec)}</b></td><td class="hide-xs">${r.won}</td></tr>`).join('')}</tbody></table>`;
+/* Oyunun içindəki "Qaliblər" siyahısı buradan oxuyur */
+window.TNTWinners = async game => { if (!me || !RACE[game]) throw new Error('login'); return (await winners(game)).map(r => ({ name: fullName(r.u) || '@' + r.u.nick, sec: r.sec, won: r.won, me: r.me })); };
 const needLogin = what => `<div class="panel empty">${ico.lock}<h2>${what} üçün daxil olun</h2><p>Qeydiyyat pulsuzdur və bir dəqiqə çəkir.</p>
   <button class="btn" data-auth="reg">Pulsuz qeydiyyat</button> <button class="btn ghost" data-auth="login">Daxil ol</button></div>`;
 
@@ -433,6 +445,7 @@ async function vRating(el) {
     <div class="tabs">${[['all', 'Ümumi'], ...IDS.map(id => [id, G[id].name])].map(([k, n]) => `<button data-tab="${k}" class="${rTab === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
     <div class="panel" id="rP"><div class="empty">Yüklənir…</div></div>`;
   keepTab(el);
+  if (RACE[rTab]) { const g = rTab, w = await winners(g); if (rTab === g && $('#rP')) $('#rP').innerHTML = w.length ? raceBoard(w) : '<div class="empty">Zirvəyə hələ heç kim çatmayıb. Birinci siz olun.</div>'; return; }
   const qy = rTab === 'all' ? db.collection('users').orderBy('totalXp', 'desc') : db.collection('users').orderBy(`games.${rTab}.rating`, 'desc');
   const snap = await qy.limit(100).get();
   const rows = snap.docs.map(d => Object.assign({ uid: d.id }, d.data())).filter(u => rTab === 'all' ? u.totalXp > 0 : stat(u, rTab).played);
@@ -775,7 +788,7 @@ const SAVES = {
   /* Türmədən Qaçış: eyni qaçışdırsa ən irəli getmişi, yoxsa ən son başlanan; neçə dəfə qaçıldığı itmir */
   'qacis-1': { json: true, merge: (a, b) => Object.assign({}, !a.seed ? b : !b.seed ? a : a.seed === b.seed ? ((a.n | 0) >= (b.n | 0) ? a : b) : (a.at || 0) >= (b.at || 0) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
   /* Himalaya dırmanış: ən son yazılan ekspedisiyanın düşərgəsi, ən böyük rekord, zirvə sayı və ən yaxşı vaxt */
-  'himalay-1': { json: true, merge: (a, b) => { const x = +a.at || 0, y = +b.at || 0; return Object.assign({}, x > y || x === y && (a.camp | 0) >= (b.camp | 0) ? a : b, { best: Math.max(+a.best || 0, +b.best || 0), won: Math.max(a.won | 0, b.won | 0), rec: minT(+a.rec || 0, +b.rec || 0) }); } },
+  'himalay-1': { json: true, merge: (a, b) => { const x = +a.at || 0, y = +b.at || 0, p = a.run || {}, q = b.run || {}, same = p.id && p.id === q.id; return Object.assign({}, x > y || x === y && (a.camp | 0) >= (b.camp | 0) ? a : b, same ? { camp: Math.max(a.camp | 0, b.camp | 0), run: (+p.time || 0) >= (+q.time || 0) ? p : q } : {}, { best: Math.max(+a.best || 0, +b.best || 0), won: Math.max(a.won | 0, b.won | 0), rec: minT(+a.rec || 0, +b.rec || 0) }); } },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };
