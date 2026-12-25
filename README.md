@@ -41,6 +41,7 @@ Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script 
 - Oyunçuya həmişə "siz" ilə müraciət olunur. Dəyişən rəqəmə şəkilçi `TNT.ord(n)` (3-cü, 6-cı) və `TNT.dat(n)` (20-yə, 40-a) ilə yazılır.
 - Fayl dəyişəndə `?v=N` nömrəsini artırın.
 - Oyun öz levelini və ya rekordunu `localStorage`-də saxlayırsa, açarını `app.js`-də `SAVES` siyahısına yazın. Platforma onu hesabda (`users.saves`) saxlayır və bütün cihazlarda birləşdirir.
+- Oyunçunun nikneymi və profil şəkli oyunun içində `parent.TNTMe()` ilə alınır: `{nick, avatar}` və ya `null` (nümunə: `butulka/game.js`).
 - Səsli söhbət: `voice.js` (platforma) və `tnt.js` (oyunun PeerJS otağını özü tanıyır). Yeni onlayn oyunda otağı yaradan `new Peer('<sabit ad>-<kod>')`, qoşulan isə `peer.connect(<həmin ad>)` işlədirsə, səs əlavə kod yazmadan qoşulur. Səs birbaşa oyunçular arasında gedir, serverdə saxlanılmır.
 - Onlayn əlaqə: PeerJS-in standart TURN serverləri artıq işləmir. Fərqli şəbəkələrdəki oyunçular üçün TURN məlumatı admin paneldə "Onlayn əlaqə" bölməsindən yazılır (Firestore `config/turn`) və `tnt.js` onu bütün oyunlara, `voice.js` isə səsli söhbətə qoşur.
 - Ehtiyat yol: birbaşa əlaqə ~3 saniyəyə alınmasa (məs. mobil internet), oyunun mesajları Firebase Realtime Database üzərindən gedir (`relay.js`, qaydalar `database.rules.json`). Oyunların kodunda əlavə iş lazım deyil. Səsli söhbət də eyni qaydada: birbaşa səs yolu alınmasa, sıxılmış səs (12 kHz ADPCM, danışan zaman ~8 KB/s) bu yolla ötürülür. TURN yazılsa, səs keyfiyyəti daha yaxşı olur və Firebase trafiki az işlənir.

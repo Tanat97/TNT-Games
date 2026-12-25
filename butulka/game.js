@@ -1,7 +1,7 @@
 /* BUTULKA — ekran: masa, butulka, oyunçular, panel, səs. */
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), N = window.Net, { near, mod, MAX } = window.Butulka;
+  const $ = id => document.getElementById(id), N = window.Net, { near, mod, MAX } = window.Butulka, Scene = window.Scene;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
   const COL = ['#1f8fc0', '#d9662b', '#3f9a4d', '#b04fc4', '#c99a12', '#d84373', '#2a9d92', '#7a63e0', '#a3672f', '#5f8f1f', '#e05a4a', '#4a6fd0'], EMO = ['😂', '👏', '😮', '🔥', '❤️', '🙈'];
@@ -19,6 +19,19 @@
   let toastT = 0; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); }
   const nm = id => names[id] || 'Oyunçu', me = id => !!id && id === N.me, col = id => cols[id] || COL[0];
 
+  /* ---------- profil: nikneym və şəkil platformadan gəlir ---------- */
+  let prof = null, picSrc = null;
+  const face = (id, name) => N.pics[id] ? `<img src="${esc(N.pics[id])}" alt="">` : esc(([...String(name || '?')][0] || '?').toLocaleUpperCase('az'));
+  function profile() {
+    try { const f = window.parent !== window && window.parent.TNTMe; prof = f ? f() : null; } catch (e) { prof = null; }
+    $('nmL').hidden = !!prof; $('who').hidden = !prof; if (!prof) return; $('who').querySelector('b').textContent = '@' + prof.nick;
+    const w = $('who').querySelector('.face'); if (picSrc === prof.avatar) return; const src = picSrc = prof.avatar; w.textContent = ([...prof.nick][0] || '?').toLocaleUpperCase('az'); if (!src) { N.face(''); return; }
+    const im = new Image(); im.onload = () => {
+      if (src !== picSrc) return; w.textContent = ''; w.append(im);
+      try { const c = document.createElement('canvas'), z = c.width = c.height = 112, k = Math.max(z / im.naturalWidth, z / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k; c.getContext('2d').drawImage(im, (z - iw) / 2, (z - ih) / 2, iw, ih); let q = .85, v; do v = c.toDataURL('image/jpeg', q); while (v.length > 11000 && (q -= .15) > .1); N.face(v); } catch (e) { /* başqa saytdakı şəkil oxunmur: baş hərf qalır */ }
+    }; im.src = src;
+  }
+
   /* ---------- masa ---------- */
   const seatAng = k => k * 360 / S.order.length + view;
   function seats() {
@@ -29,12 +42,14 @@
     S.order.forEach((id, k) => {
       let e = box.querySelector(`[data-id="${CSS.escape(id)}"]`); const p = P[id] || [id, '', 0, 0, 1];
       if (!e) { e = document.createElement('div'); e.className = 'seat'; e.dataset.id = id; e.innerHTML = '<div class="cu"></div><b></b><i></i>'; box.append(e); }
-      e.style.setProperty('--k', col(id)); e.children[0].textContent = [...p[1]][0] ? [...p[1]][0].toLocaleUpperCase('az') : '?'; e.children[1].textContent = me(id) ? 'Siz' : p[1]; e.children[2].textContent = p[2]; e.children[2].hidden = S.ph === 'lobby';
+      e.style.setProperty('--k', col(id)); const fc = face(id, p[1]); if (e.fc !== fc) { e.fc = fc; e.children[0].innerHTML = fc; } e.children[1].textContent = me(id) ? 'Siz' : p[1]; e.children[2].textContent = p[2]; e.children[2].hidden = S.ph === 'lobby';
       e.className = 'seat' + (me(id) ? ' me' : '') + (p[4] ? ' off' : '') + (S.ph === 'idle' && id === S.spinner ? ' turn' : '') + (id === S.asker ? ' ask' : '') + (id === S.ans ? ' ans' : '');
-      const a = (k * 360 / n + viewTo) * Math.PI / 180; e.style.left = 50 + R * Math.sin(a) + '%'; e.style.top = 50 - R * Math.cos(a) + '%';
+      const at = Scene.place(k * 360 / n + viewTo); e.style.left = at.x + '%'; e.style.top = at.y + '%';
     });
   }
+  let sec3 = null;
   function wedges() {
+    if (Scene.on) { const n = S.order.length, i = S.order.indexOf(S.asker), j = S.order.indexOf(S.ans); sec3 = i < 0 || j < 0 ? null : [seatAng(i), seatAng(j), Math.min(30, 180 / n)]; return; }
     const n = S.order.length, sec = (id, c) => { const k = S.order.indexOf(id); if (k < 0) return ''; const h = Math.min(30, 180 / n), p = d => { const a = (seatAng(k) + d) * Math.PI / 180; return (28.5 * Math.sin(a)).toFixed(2) + ' ' + (-28.5 * Math.cos(a)).toFixed(2); }; return `<path class="wd" d="M0 0L${p(-h)}A28.500 28.500 0 0 1 ${p(h)}z" fill="${c}"/>`; };
     $('wedges').innerHTML = S.asker && S.ans ? sec(S.asker, '#1487c4') + sec(S.ans, '#e8402c') : '';
   }
@@ -45,7 +60,7 @@
   function frame() {
     requestAnimationFrame(frame); if (!S) return; const now = performance.now(), dt = Math.min(1000, now - was); was = now; let dv = mod(viewTo - view + 180, 360) - 180; if (Math.abs(dv) > .05) { view += dv * (1 - Math.exp(-dt / 130)); wedges(); } else if (dv) { view = viewTo; wedges(); }
     if (!held) drag = S.ph === 'idle' || S.spin ? drag * Math.exp(-dt / 230) : 0; let a = angle(now); if (S.ph === 'idle' && S.spinner && !held) a += Math.sin(now / 260) * 2.2;
-    const t = `rotate(${(a + view + drag).toFixed(2)})`; $('bottle').setAttribute('transform', t); $('shade').setAttribute('transform', t);
+    const t = `rotate(${(a + view + drag).toFixed(2)})`; $('bottle').setAttribute('transform', t); $('shade').setAttribute('transform', t); Scene.draw(a + view + drag, sec3);
     if (S.spin && S.order.length) { const k = near(a, S.order.length), p = (S.spin.el + now - at) / S.spin.dur; if (k !== lastSeat) { lastSeat = k; if (p < 1) tick(1 - p); } if (p >= 1 && told !== S.no * 1e4 + S.round) { told = S.no * 1e4 + S.round; clink(); } }
     const b = $('bar'); if (b) { const f = S.all ? Math.max(0, S.left - now + at) / S.all : 0; b.firstChild.style.transform = `scaleX(${f.toFixed(3)})`; b.className = f < .2 ? 'low' : ''; }
   }
@@ -98,14 +113,14 @@
 
   /* ---------- otaq pəncərəsi: gözləmə, menyu, nəticə ---------- */
   let open = false;
-  const li = (p, x) => `<li><s style="--k:${col(p[0])}"></s><span>${esc(p[1])}${me(p[0]) ? ' (siz)' : ''}</span>${x || ''}</li>`, kickB = p => N.host && !me(p[0]) ? `<button data-kick="${esc(p[0])}" aria-label="Masadan çıxar: ${esc(p[1])}">✕</button>` : '';
+  const li = (p, x) => `<li${me(p[0]) ? ' class="mine"' : ''}><s class="face" style="--k:${col(p[0])}">${face(p[0], p[1])}</s><span>${esc(p[1])}</span>${x || ''}</li>`, kickB = p => N.host && !me(p[0]) ? `<button data-kick="${esc(p[0])}" aria-label="Masadan çıxar: ${esc(p[1])}">✕</button>` : '';
   const sel = (id, L, v) => `<select id="${id}">${L.map(x => `<option value="${x[0]}"${x[0] === v ? ' selected' : ''}>${x[1]}</option>`).join('')}</select>`;
   function room() {
     const end = S && S.ph === 'end', lob = S && S.ph === 'lobby', show = N.on && S && (end || lob || open); $('room').hidden = !show; if (!show) return;
     const f = document.activeElement, fid = f && $('roomC').contains(f) ? f.id : '', code = `<div class="big">${esc(N.code)}</div><button data-b="copy">Dəvət linkini kopyala</button>`, out = '<button data-b="leave">Otaqdan çıx</button>', n = S.P.length;
     if (end) {
       const L = S.P.slice().sort((a, b) => b[2] - a[2]), top = L.length ? L[0][2] : 0;
-      $('roomC').innerHTML = `<h2>Oyun bitdi</h2><p>${S.round} tur oynanıldı.</p><ol class="one">${L.map(p => li(p, `<em>${p[2]} xal</em>`).replace('<li>', p[2] === top && top ? '<li class="win">' : '<li>')).join('')}</ol>${N.host ? '<div class="row"><button class="pri" data-b="start"' + (n < 2 ? ' disabled' : '') + '>Yenidən oyna</button><button data-b="lobby">Ayarlar</button></div>' : '<p>Yeni oyunu otağı quran başladır.</p>'}${out}`;
+      $('roomC').innerHTML = `<h2>Oyun bitdi</h2><p>${S.round} tur oynanıldı.</p><ol class="one">${L.map(p => li(p, `<em>${p[2]} xal</em>`).replace(/^<li( class="mine")?>/, x => p[2] === top && top ? '<li class="win">' : x)).join('')}</ol>${N.host ? '<div class="row"><button class="pri" data-b="start"' + (n < 2 ? ' disabled' : '') + '>Yenidən oyna</button><button data-b="lobby">Ayarlar</button></div>' : '<p>Yeni oyunu otağı quran başladır.</p>'}${out}`;
     } else if (lob) $('roomC').innerHTML = `<h2>Otaq kodu</h2>${code}<p>Masada ${n} / ${MAX} nəfər</p><ol>${S.P.map(p => li(p, kickB(p))).join('')}</ol>`
       + (N.host ? `<div class="row"><label>Tur sayı${sel('sMax', [[10, '10 tur'], [20, '20 tur'], [30, '30 tur'], [0, 'Limitsiz']], S.max)}</label><label>Yerlər dəyişsin${sel('sMix', [[1, 'Hər turda'], [3, '3 turdan bir'], [0, 'Dəyişməsin']], S.mix)}</label></div><button class="pri" data-b="start"${n < 2 ? ' disabled' : ''}>${n < 2 ? 'Ən azı 2 oyunçu lazımdır' : 'Oyuna başla'}</button>` : '<p>Oyunu otağı quran başladacaq.</p>') + out;
     else $('roomC').innerHTML = `<h2>Menyu</h2>${code}<ol>${S.P.map(p => li(p, `<em>${p[2]} xal</em>`)).join('')}</ol>${N.host && n > 1 ? `<details${kickOpen ? ' open' : ''}><summary>Oyunçu çıxar</summary><ol style="margin-bottom:12px">${S.P.filter(p => !me(p[0])).map(p => li(p, kickB(p))).join('')}</ol></details>` : ''}<button class="pri" data-b="back">Oyuna qayıt</button>${N.host ? '<button data-b="stop">Oyunu bitir</button>' : ''}${out}`;
@@ -128,13 +143,14 @@
 
   /* ---------- giriş ---------- */
   const TX = { wait: 'Qoşulur…', nolib: 'İnternet əlaqəsini yoxlayın və yenidən cəhd edin.', badcode: 'Otaq kodu 5 işarədən ibarətdir.', error: 'Serverə qoşulmaq alınmadı. Bir az sonra yenidən cəhd edin.', again: 'Əlaqə kəsildi, yenidən qoşulur…', nohost: 'Bu kodla açıq otaq tapılmadı.', full: 'Masa doludur: 12 nəfər oynayır.', closed: 'Otağı quran oyunu bağladı.', gone: 'Otaqla əlaqə kəsildi.', kick: 'Otağı quran sizi masadan çıxardı.' };
-  const who = () => { const n = $('nm').value.trim().slice(0, 14); store.set('butulka-name', n); return n || 'Oyunçu'; };
+  const who = () => { profile(); if (prof) return prof.nick; const n = $('nm').value.trim().slice(0, 20); store.set('butulka-name', n); return n || 'Oyunçu'; };
   const lock = v => ['bNew', 'bJoin', 'bBack'].forEach(i => { $(i).disabled = v; });
-  function home(t) { S = null; open = false; dockKey = ''; $('dock').innerHTML = ''; $('seats').innerHTML = ''; $('wedges').innerHTML = ''; $('rnd').textContent = ''; $('room').hidden = true; $('menu').hidden = false; $('stat').textContent = t; lock(false); const l = N.last(); $('bBack').hidden = !l; if (l) $('bBack').textContent = 'Otağa qayıt: ' + l.code; }
+  function home(t) { profile(); S = null; sec3 = null; open = false; dockKey = ''; $('dock').innerHTML = ''; $('seats').innerHTML = ''; $('wedges').innerHTML = ''; $('rnd').textContent = ''; $('room').hidden = true; $('menu').hidden = false; $('stat').textContent = t; lock(false); const l = N.last(); $('bBack').hidden = !l; if (l) $('bBack').textContent = 'Otağa qayıt: ' + l.code; }
   N.hooks = {
     status(s) { if (N.on) { if (s === 'again') toast(TX.again); else if (!s) $('toast').classList.remove('on'); return; } $('stat').textContent = TX[s] || ''; lock(s === 'wait'); },
     end(why) { home(TX[why] || ''); },
     room() { $('menu').hidden = true; lock(false); $('stat').textContent = ''; if (window.TNT) TNT.room('#' + N.code); },
+    pic() { if (S) { seats(); room(); } },
     react(id, r) { const e = S && $('seats').querySelector(`[data-id="${CSS.escape(id)}"]`); if (!e || !EMO[r]) return; const p = document.createElement('span'); p.className = 'pop'; p.textContent = EMO[r]; e.append(p); setTimeout(() => p.remove(), 1600); },
     state(s) {
       const first = !S; S = s; at = performance.now(); names = {}; s.P.forEach(p => { names[p[0]] = p[1]; cols[p[0]] = COL[(parseInt(String(p[0]).slice(1), 10) || 0) % COL.length]; });
@@ -147,9 +163,10 @@
       }
     }
   };
-  new ResizeObserver(() => { if (S) seats(); }).observe($('arena'));
+  if (Scene.init($('gl'))) document.body.classList.add('gl');
+  new ResizeObserver(() => { Scene.resize($('arena').clientWidth); if (S) seats(); else Scene.draw(35, null); }).observe($('arena'));
   $('nm').value = store.get('butulka-name') || '';
   $('bNew').onclick = () => N.create(who()); $('bJoin').onclick = () => N.join($('code').value, who()); $('bBack').onclick = () => N.resume();
   $('code').onkeydown = e => { if (e.key === 'Enter') $('bJoin').click(); };
-  home(''); const h = decodeURIComponent(location.hash.slice(1)), l = N.last(); if (/^[A-Za-z0-9]{5}$/.test(h)) { $('code').value = h.toUpperCase(); if (l && l.host && l.code === h.toUpperCase()) N.resume(); else N.join(h, who()); }
+  addEventListener('focus', profile); home(''); const h = decodeURIComponent(location.hash.slice(1)), l = N.last(); if (/^[A-Za-z0-9]{5}$/.test(h)) { $('code').value = h.toUpperCase(); if (l && l.host && l.code === h.toUpperCase()) N.resume(); else N.join(h, who()); }
 })();

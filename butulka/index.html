@@ -2,16 +2,17 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
-<script src="../tnt.js?v=31"></script>
+<script src="../tnt.js?v=32"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Butulka</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@500;700;800;900&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="app">
   <div id="arena">
+    <canvas id="gl" aria-hidden="true"></canvas>
     <svg id="table" viewBox="-50 -50 100 100" aria-hidden="true">
       <defs>
         <radialGradient id="gW" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#e2a05c"/><stop offset=".6" stop-color="#c37a3c"/><stop offset="1" stop-color="#9a5524"/></radialGradient>
@@ -49,7 +50,8 @@
   <h1>Butulka</h1>
   <p>Butulkanın ağzı kimə baxırsa, o cavab verir. Dibi kimə baxırsa, o soruşur. Doğruluq, yoxsa cəsarət?</p>
   <button id="bBack" class="pri" hidden>Otağa qayıt</button>
-  <label>Adınız<input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+  <div id="who" hidden><span class="face"></span><div><b></b><small>TNT Games profiliniz</small></div></div>
+  <label id="nmL">Adınız<input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
   <button id="bNew" class="pri">Otaq yarat</button>
   <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
   <p id="stat" role="status"></p>
@@ -65,9 +67,12 @@
 </div></div>
 <div class="ov" id="room" hidden><div class="card" id="roomC"></div></div>
 <div id="toast" role="status"></div>
-<script src="cards.js?v=1"></script>
-<script src="engine.js?v=1"></script>
-<script src="net.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://unpkg.com/three@0.147.0/build/three.min.js"><\/script>')</script>
+<script src="cards.js?v=2"></script>
+<script src="engine.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

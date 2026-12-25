@@ -21,7 +21,7 @@
     busy() { return ['spin', 'pick', 'ask', 'ans', 'judge', 'res'].includes(this.ph); }
     add(id, name) {
       if (this.live().length >= MAX) return null;
-      const b = text(name, 14) || 'Oyunçu'; let nm = b, q = 2; while (this.live().some(p => p.name === nm)) nm = b.slice(0, 11) + ' ' + q++;
+      const b = text(name, 20) || 'Oyunçu'; let nm = b, q = 2; while (this.live().some(p => p.name === nm)) nm = b.slice(0, 17) + ' ' + q++;
       const p = { id, name: nm, score: 0, did: 0, away: false, gone: false }; this.P.push(p); if (!this.busy()) this.sync(); if (this.ph === 'wait') this.next(); return p;
     }
     /* Tur gedə-gedə yerlər tərpənmir: çıxan və yeni gələn oyunçular növbəti turda nəzərə alınır */
