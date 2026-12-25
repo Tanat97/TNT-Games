@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=31"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Butulka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="app">
+  <div id="arena">
+    <svg id="table" viewBox="-50 -50 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="gW" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#e2a05c"/><stop offset=".6" stop-color="#c37a3c"/><stop offset="1" stop-color="#9a5524"/></radialGradient>
+        <linearGradient id="gG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0c5a3c"/><stop offset=".28" stop-color="#2fb877"/><stop offset=".6" stop-color="#138a57"/><stop offset="1" stop-color="#06432c"/></linearGradient>
+        <clipPath id="cT"><circle r="28.500"/></clipPath>
+      </defs>
+      <circle cx="1.200" cy="2" r="32" fill="#2b0710" opacity=".5"/>
+      <circle r="31.500" fill="#6d3514"/><circle r="30.600" fill="#8f4d21"/><circle r="28.500" fill="url(#gW)"/>
+      <g clip-path="url(#cT)" fill="none" stroke="#8a4a1e" stroke-width=".35" opacity=".55">
+        <path d="M-30-20H30M-30-10H30M-30 0H30M-30 10H30M-30 20H30" stroke-width=".5"/>
+        <path d="M-30-15q14-3 26 0t34-1M-30-5q20 3 34 0t26 1M-30 5q12-2 30 0t30-1M-30 15q18 3 32 0t28 1M-30 25q20-3 60 0M-30-25q20 2 60 0"/>
+        <ellipse cx="-13" cy="-15" rx="3" ry="1.300"/><ellipse cx="14" cy="5" rx="3.500" ry="1.400"/><ellipse cx="-9" cy="15" rx="2.600" ry="1.100"/>
+      </g>
+      <circle r="28.500" fill="none" stroke="#f3c48a" stroke-width=".5" opacity=".6"/>
+      <g id="wedges"></g>
+      <g transform="translate(1.100 1.700)" opacity=".38"><g id="shade"><path d="M-1.900-18.500h3.800v7.500q0 2.600 2.300 5.200Q5.600-4 5.600-1.500V15.500Q5.600 18 3 18H-3Q-5.600 18-5.600 15.500V-1.500Q-5.600-4-4.200-5.800-1.900-8.400-1.900-11z" fill="#2b0710"/></g></g>
+      <g id="bottle">
+        <path d="M-1.900-18.500h3.800v7.500q0 2.600 2.300 5.200Q5.600-4 5.600-1.500V15.500Q5.600 18 3 18H-3Q-5.600 18-5.600 15.500V-1.500Q-5.600-4-4.200-5.800-1.900-8.400-1.900-11z" fill="url(#gG)" stroke="#04331f" stroke-width=".45"/>
+        <path d="M-2.500-18.700h5v2.200h-5z" fill="#ffd23f" stroke="#04331f" stroke-width=".4"/>
+        <path d="M-5.500 1.500h11v10.500h-11z" fill="#fff4dc"/><path d="M-5.500 2.300h11v1h-11zM-5.500 10.200h11v1h-11z" fill="#e8402c"/>
+        <path d="M0 4.200l2.600 2.600L0 9.400-2.600 6.800z" fill="#e8402c"/><path d="M0 5.600l1.200 1.200L0 8-1.200 6.800z" fill="#ffd23f"/>
+        <path d="M-3.800-.8V15.500" stroke="#c9ffe2" stroke-width=".9" stroke-linecap="round" opacity=".75"/><path d="M-.9-15V-10.500" stroke="#c9ffe2" stroke-width=".7" stroke-linecap="round" opacity=".75"/>
+      </g>
+      <circle id="hit" r="22" fill="transparent"/>
+    </svg>
+    <div id="seats"></div>
+  </div>
+  <div id="side">
+    <header><span id="rnd"></span><button id="bSnd" aria-pressed="true"></button><button id="bMenu">Menyu</button></header>
+    <section id="dock" aria-live="polite"></section>
+    <div id="emo" role="group" aria-label="Reaksiyalar"></div>
+  </div>
+</main>
+<div class="ov" id="menu"><div class="card">
+  <h1>Butulka</h1>
+  <p>Butulkanın ağzı kimə baxırsa, o cavab verir. Dibi kimə baxırsa, o soruşur. Doğruluq, yoxsa cəsarət?</p>
+  <button id="bBack" class="pri" hidden>Otağa qayıt</button>
+  <label>Adınız<input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+  <button id="bNew" class="pri">Otaq yarat</button>
+  <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
+  <p id="stat" role="status"></p>
+  <details><summary>Qaydalar</summary><ul>
+    <li>Oyun yalnız onlayndır: bir masada 2–12 nəfər.</li>
+    <li>Növbəsi olan oyunçu butulkanı barmağı ilə fırladır və ya düyməni basır.</li>
+    <li>Cavab verən doğruluq və ya cəsarət seçir, soruşan sualı və ya tapşırığı özü yazır, ya da hazır kartdan götürür.</li>
+    <li>Səsli söhbət açıqdırsa, sualı da, cavabı da səslə demək olar.</li>
+    <li>Soruşan cavabı qəbul edirsə: doğruluq 1 xal, cəsarət 2 xal. İmtina 0 xaldır.</li>
+    <li>Növbəti dəfə butulkanı cavab verən fırladır.</li>
+    <li>Tapşırıq xoşunuza gəlmirsə, imtina edin. Heç kim məcbur deyil.</li>
+  </ul></details>
+</div></div>
+<div class="ov" id="room" hidden><div class="card" id="roomC"></div></div>
+<div id="toast" role="status"></div>
+<script src="cards.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

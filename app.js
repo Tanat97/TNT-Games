@@ -302,6 +302,16 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'butulka') {
+    /* Taxta masada fırlanan butulka, ətrafında oyunçuların yastıqları */
+    const I = '#350712', K = ['#1f8fc0', '#ff8a3c', '#3f9a4d', '#ffd23f', '#d84373', '#2a9d92', '#7a63e0', '#e05a4a'], P = 'M-13-104h26v40q0 14 13 28 11 12 11 27v90q0 15-15 15h-44q-15 0-15-15V-9q0-15 11-27 13-14 13-28z';
+    const pad = K.map((c, i) => { const z = i * Math.PI / 4 + .39; return `<g transform="translate(${(200 + 172 * Math.sin(z)).toFixed(1)} ${(140 - 122 * Math.cos(z)).toFixed(1)})"><rect x="-27" y="-21" width="54" height="54" rx="17" fill="${I}" opacity=".5"/><rect x="-27" y="-27" width="54" height="54" rx="17" fill="${c}" stroke="${I}" stroke-width="5"/><circle cy="-5" r="8" fill="#fff4e6"/><path d="M-14 15q0-14 14-14t14 14z" fill="#fff4e6"/></g>`; }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0c5a3c"/><stop offset=".3" stop-color="#2fb877"/><stop offset="1" stop-color="#0a5236"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#8a1f32"/>
+      <g fill="none" stroke="#c4553f" stroke-width="5"><path d="M0-50L70 20 0 90-70 20zM400-50l70 70-70 70-70-70zM0 185l70 70-70 70-70-70zM400 185l70 70-70 70-70-70z" fill="#74182a"/></g><g fill="#d98a3d"><path d="M0-10l30 30L0 50zM400-10l-30 30 30 30zM0 225l30 30-30 30zM400 225l-30 30 30 30z"/></g>
+      <circle cx="206" cy="150" r="112" fill="${I}" opacity=".5"/><circle cx="200" cy="140" r="110" fill="#6d3514" stroke="${I}" stroke-width="5"/><circle cx="200" cy="140" r="98" fill="#cd8443"/><path d="M107 110h186M102 140h196M107 170h186M125 78h150M125 202h150" stroke="#9a5524" stroke-width="3"/>${pad}
+      <path d="M200 140L262 64A98 98 0 0 1 294 112z" fill="#e8402c" opacity=".6"/><path d="M200 140L138 216A98 98 0 0 1 106 168z" fill="#1487c4" opacity=".6"/>
+      <g transform="translate(207 150) rotate(56) scale(.86)"><path d="${P}" fill="${I}" opacity=".4"/></g><g transform="translate(200 140) rotate(56) scale(.86)"><path d="${P}" fill="url(#${u})" stroke="${I}" stroke-width="6" stroke-linejoin="round"/><path d="M-17-108h34v16h-34z" fill="#ffd23f" stroke="${I}" stroke-width="5"/><path d="M-34 6h68v58h-68z" fill="#fff4dc"/><path d="M-34 10h68v7h-68zM-34 53h68v7h-68z" fill="#e8402c"/><path d="M0 22l13 13L0 48-13 35z" fill="#e8402c"/><path d="M-24-6V86" stroke="#c9ffe2" stroke-width="6" stroke-linecap="round" opacity=".8"/></g></svg>`;
+  }
   if (id === 'krab') {
     /* Dəniz dibində koloniyasının qarşısında qısqaclarını qaldıran krab */
     const I = '#04202b', leg = s => [[52, 196, 74, 236], [60, 208, 92, 246], [66, 218, 108, 254]].map(p => `<path d="M${200 + s * 40} ${p[1] - 6}Q${200 + s * (p[2] + 14)} ${p[1] - 16} ${200 + s * p[2]} ${p[3]}"/>`).join('');
@@ -414,7 +424,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -792,7 +802,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();

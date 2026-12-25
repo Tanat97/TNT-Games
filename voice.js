@@ -4,7 +4,7 @@
    qalan yerlərdəki hər kəsə qoşulur; ona görə ayrıca siyahı və ya server lazım deyil. */
 'use strict';
 (function () {
-  const LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SLOTS = 10;
+  const LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SLOTS = 12;
   let libP = null;
   const lib = () => window.Peer ? Promise.resolve() : libP || (libP = new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = LIB; s.onload = ok;
