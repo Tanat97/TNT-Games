@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=30"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Krab Koloniyası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="vit">
+    <button id="lv" aria-label="Krab"><b id="lvN">1</b></button>
+    <div id="bars"><div class="b hp"><i id="hpF"></i><span id="hpT"></span></div><div class="b hg"><i id="hgF"></i></div><div class="b xp"><i id="xpF"></i></div></div>
+  </div>
+  <div id="res"></div>
+  <button id="trk" aria-label="Tapşırıqlar"></button>
+  <div id="clock"><canvas id="dial" width="72" height="72" aria-hidden="true"></canvas><div><b id="ckT"></b><span id="ckS"></span></div></div>
+  <div id="bossB" hidden><b></b><div><i></i></div></div>
+  <div id="mm"><canvas id="mini" width="220" height="220" role="button" tabindex="0" aria-label="Xəritə"></canvas><span id="dep"></span></div>
+  <div id="nav">
+    <button id="bMenu" aria-label="Menyu"></button><button data-p="build"></button><button data-p="col"></button><button data-p="crab"></button><button data-p="quest"></button>
+  </div>
+  <button id="ctx" hidden></button>
+  <div id="warn" hidden></div>
+  <div id="acts">
+    <button id="aEat"></button><button id="aShield"></button><button id="aWave"></button><button id="aDash"></button><button id="aAtk"></button>
+  </div>
+  <div id="bar2" hidden><span id="bInfo"></span><button id="bRot">Çevir</button><button id="bPut" class="pri">Qoy</button><button id="bEnd">Bitir</button></div>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="mk" aria-hidden="true"></div>
+<div id="big" role="status" aria-live="polite"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<section id="pan" hidden><header><div id="tabs" role="tablist"></div><button id="pX" aria-label="Bağla">✕</button></header><div id="pBody"></div></section>
+<div class="ov" id="dlg" hidden><div class="card" id="dBody"></div></div>
+<div class="ov" id="menu" hidden><div class="card">
+  <h1>Krab<br>Koloniyası</h1>
+  <p class="lead" id="lead"></p>
+  <button id="go" class="pri"></button>
+  <div id="roomBox" hidden><p>Otaq kodu <b id="codeBig"></b></p><ol id="seats"></ol><div class="row"><button id="copyL">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
+  <div id="setup">
+    <h2>Dostlarla, 4 nəfərədək</h2>
+    <label class="fld"><span>Adınız</span><input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+    <button id="bNew">Dostları öz koloniyama çağır</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
+  </div>
+  <p id="stat" role="status"></p>
+  <div class="row sm"><button id="snd"></button><button id="qual"></button><button id="help">Necə oynanılır</button></div>
+</div></div>
+<div id="load"><b>Krab Koloniyası</b><span>Okeanın dibi qurulur…</span></div>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.lastElementChild.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js?v=1"></script>
+<script src="world.js?v=1"></script>
+<script src="gfx.js?v=1"></script>
+<script src="models.js?v=1"></script>
+<script src="sfx.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+</body>
+</html>

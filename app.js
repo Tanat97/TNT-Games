@@ -302,6 +302,19 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'krab') {
+    /* Dəniz dibində koloniyasının qarşısında qısqaclarını qaldıran krab */
+    const I = '#04202b', leg = s => [[52, 196, 74, 236], [60, 208, 92, 246], [66, 218, 108, 254]].map(p => `<path d="M${200 + s * 40} ${p[1] - 6}Q${200 + s * (p[2] + 14)} ${p[1] - 16} ${200 + s * p[2]} ${p[3]}"/>`).join('');
+    const claw = s => `<g transform="translate(${200 + s * 92} 128) scale(${s} 1) rotate(14)"><path d="M-34 52Q-6 44-4 14" fill="none" stroke="${I}" stroke-width="22" stroke-linecap="round"/><path d="M-34 52Q-6 44-4 14" fill="none" stroke="#ff6a3d" stroke-width="13" stroke-linecap="round"/><path d="M-22 14Q-38-26-6-52-10-26 2-14 10-34 30-46 40-8 20 14 0 32-22 14z" fill="#ff6a3d" stroke="${I}" stroke-width="5" stroke-linejoin="round"/><path d="M-18-8Q-18-26-10-36" fill="none" stroke="#ffc39a" stroke-width="5" stroke-linecap="round"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45c4d6"/><stop offset=".55" stop-color="#0f7ba6"/><stop offset="1" stop-color="#084a6b"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <g fill="#fff" opacity=".13"><path d="M60 0h50L40 230H-30z"/><path d="M190 0h34l-30 230h-60z"/><path d="M300 0h56l30 230h-80z"/></g>
+      <path d="M0 210Q90 180 200 196T400 186V275H0z" fill="#d9b06a"/><path d="M0 238Q120 214 230 232T400 226V275H0z" fill="#c2934f"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M262 206Q258 160 320 158T378 206z" fill="#f0c99a"/><path d="M274 166Q276 124 320 122T366 166Q320 180 274 166z" fill="#f7dcb4"/><path d="M288 128Q292 92 320 90T352 128Q320 140 288 128z" fill="#f0c99a"/><path d="M302 96Q304 66 320 64T338 96Q320 104 302 96z" fill="#f7dcb4"/><path d="M304 206q0-28 18-28t18 28z" fill="#3a2030"/><circle cx="320" cy="54" r="9" fill="#e8fbff"/></g>
+      <g fill="none" stroke-linecap="round" stroke-width="11"><path d="M46 222V150M46 190L22 160M46 178L70 142" stroke="#ff5f8e"/><path d="M92 214V172M92 196L112 168" stroke="#ffc861"/></g><g fill="#8a5bff"><rect x="372" y="150" width="15" height="66" rx="7"/><rect x="390" y="172" width="13" height="46" rx="6"/></g>
+      <g fill="none" stroke="${I}" stroke-width="15" stroke-linecap="round">${leg(1)}${leg(-1)}</g><g fill="none" stroke="#e24f27" stroke-width="7" stroke-linecap="round">${leg(1)}${leg(-1)}</g>${claw(1)}${claw(-1)}
+      <g stroke="${I}" stroke-width="5"><path d="M182 160V124M218 160V124" stroke-width="13"/><path d="M182 160V126M218 160V126" stroke="#ff6a3d" stroke-width="6"/><path d="M130 200Q134 148 200 148T270 200Q256 244 200 244T130 200z" fill="#ff6a3d"/><path d="M146 216Q200 240 254 216 240 241 200 241T146 216z" fill="#ffd2a6" stroke="none"/><circle cx="180" cy="116" r="16" fill="#fff"/><circle cx="220" cy="116" r="16" fill="#fff"/></g><circle cx="184" cy="118" r="7" fill="${I}"/><circle cx="216" cy="118" r="7" fill="${I}"/><path d="M182 202q18 16 36 0" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#ffc39a"><circle cx="156" cy="180" r="6"/><circle cx="174" cy="166" r="4"/><circle cx="244" cy="180" r="6"/><circle cx="228" cy="166" r="4"/></g><g fill="none" stroke="#fff" stroke-width="3" opacity=".8"><circle cx="120" cy="60" r="9"/><circle cx="140" cy="34" r="6"/><circle cx="264" cy="40" r="7"/></g></svg>`;
+  }
   if (id === 'himalay') {
     /* Günəşli zirvə, dua bayraqları və dostunu iplə çəkən alpinist */
     const I = '#14213a', F = ['#2f6fc4', '#f7f3e8', '#cf3a2f', '#3f9a55', '#eec23a'], fl = Array.from({ length: 13 }, (_, i) => { const x = 10 + i * 30, y = 26 + Math.sin(i / 12 * Math.PI) * 26; return `<path d="M${x} ${y}h22l-2 24h-20z" fill="${F[i % 5]}"/>`; }).join('');
@@ -401,7 +414,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -779,7 +792,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
@@ -814,6 +827,8 @@ const SAVES = {
   'qacis-1': { json: true, merge: (a, b) => Object.assign({}, !a.seed ? b : !b.seed ? a : a.seed === b.seed ? ((a.n | 0) >= (b.n | 0) ? a : b) : (a.at || 0) >= (b.at || 0) ? a : b, { won: Math.max(a.won | 0, b.won | 0) }) },
   /* Himalaya dırmanış: ən son yazılan ekspedisiyanın düşərgəsi, ən böyük rekord, zirvə sayı və ən yaxşı vaxt */
   'himalay-1': { json: true, merge: (a, b) => { const x = +a.at || 0, y = +b.at || 0, p = a.run || {}, q = b.run || {}, same = p.id && p.id === q.id; return Object.assign({}, x > y || x === y && (a.camp | 0) >= (b.camp | 0) ? a : b, same ? { camp: Math.max(a.camp | 0, b.camp | 0), run: (+p.time || 0) >= (+q.time || 0) ? p : q } : {}, { best: Math.max(+a.best || 0, +b.best || 0), won: Math.max(a.won | 0, b.won | 0), rec: minT(+a.rec || 0, +b.rec || 0) }); } },
+  /* Krab Koloniyası: ən çox oynanılmış (saniyə ilə) koloniya bütöv qalır */
+  'krab-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };
