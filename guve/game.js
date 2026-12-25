@@ -98,10 +98,14 @@ function setTool(t) { tool = t; $('tools').querySelectorAll('[data-t]').forEach(
 $('tools').querySelectorAll('[data-t]').forEach(b => { b.onclick = () => setTool(tool === b.dataset.t ? 'brush' : b.dataset.t); });
 const pushUndo = () => { undo.push(me().skin.slice()); if (undo.length > 25) undo.shift(); }, touched = () => { dirty = true; drawSkin(V[ME()].d, me().skin); };
 const setCell = (s, q, c) => { for (let k = 0; k < 3; k++) s[q * 3 + k] = c[k]; };
-$('tSize').onclick = () => { size = (size + 1) % 4; $('tSize').textContent = 'Ölçü ' + (size + 1); };
+$('tSize').onclick = () => { size = (size + 1) % 4; $('tSizeN').textContent = 'Ölçü ' + (size + 1); $('dot').setAttribute('r', 2.5 + size * 2.3); };
 $('tFill').onclick = () => { if (!canPaint()) return; pushUndo(); for (let q = 0; q < CELLS; q++) setCell(me().skin, q, colA.map(v => clamp(v + (noise(q, 1) - .5) * 8, 0, 255))); touched(); };
 $('tPat').onclick = () => { if (!canPaint()) return; pushUndo(); pat = (pat + 1) % 5; const f = [(i, j) => j % 4 < 2, i => i % 8 < 4, (i, j) => (i % 8 < 4) !== (j % 8 < 4), (i, j) => (Math.abs(i % 16 - 7.5) + Math.abs(j % 10 - 4.5) * 1.5) % 8 < 4, (i, j) => j % 4 === 0 || (i + (j >> 2 & 1) * 4) % 8 === 0][pat]; for (let q = 0; q < CELLS; q++) setCell(me().skin, q, f(q % COLS, (q / COLS) | 0) ? colA : colB); touched(); };
 $('tUndo').onclick = () => { const u = undo.pop(); if (u && canPaint()) { me().skin = u; touched(); } };
+/* telefonda boya paneli yalnız "Boya" düyməsi ilə açılır ki, oyun sahəsi açıq qalsın */
+let pOpen = false, zoomWas = 0;
+function openPaint(v) { if (v === pOpen) return; pOpen = v; if (v) { zoomWas = zoom; zoom = Math.min(zoom, 2.2); stick = [0, 0]; } else { zoom = zoomWas; setTool('brush'); } hudT = 0; }
+$('aPaint').onclick = () => openPaint(true); $('pClose').onclick = () => openPaint(false);
 const canPaint = () => live() && me() && !me().role;
 
 /* ---------- siçan və toxunma ---------- */
@@ -127,7 +131,7 @@ cv.addEventListener('pointerdown', e => {
   if (!live() || menuOpen) return; e.preventDefault(); window.focus(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ }
   const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), k: 'look', touch: e.pointerType !== 'mouse' };
   if (me().role) { if (e.button === 0 && !p.touch) { if (locked) { bite(innerWidth / 2, innerHeight / 2); return; } try { const q = cv.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (x) { /* look by dragging */ } } }
-  else if (e.button === 2) { pickAt(p.x, p.y); return; } else if (tool === 'pick') { pickAt(p.x, p.y); return; } else if (ptr.size === 0 && bodyCell(p.x, p.y)) { p.k = 'paint'; stroke = { done: new Set() }; pushUndo(); strokeAt(p.x, p.y); }
+  else if (e.button === 2) { pickAt(p.x, p.y); return; } else if (tool === 'pick') { pickAt(p.x, p.y); return; } else if (ptr.size === 0 && (!TOUCH || pOpen) && bodyCell(p.x, p.y)) { p.k = 'paint'; stroke = { done: new Set() }; pushUndo(); strokeAt(p.x, p.y); }
   ptr.set(e.pointerId, p); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); ptr.forEach(q => { q.k = 'pinch'; }); }
 });
 cv.addEventListener('pointermove', e => {
@@ -142,7 +146,7 @@ const up = e => { const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.p
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom = clamp(zoom * (1 + Math.sign(e.deltaY) * .1), 1.5, 5); }, { passive: false });
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === cv; ptr.clear(); }); const unlock = () => { if (document.pointerLockElement) document.exitPointerLock(); };
-{ const s = $('stick'), k = s.firstElementChild; let id = null; const mv = e => { if (e.pointerId !== id) return; const r = s.getBoundingClientRect(), R = r.width / 2; if (!R) return; let x = (e.clientX - r.left - R) / (R * .8), y = (e.clientY - r.top - R) / (R * .8); const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l; stick = Math.hypot(x, y) < .15 ? [0, 0] : [x, y]; k.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; }, end = e => { if (e.pointerId !== id) return; id = null; stick = [0, 0]; k.style.transform = ''; }; s.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { s.setPointerCapture(id); } catch (x) { /* synthetic */ } mv(e); }); s.addEventListener('pointermove', mv); s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end); }
+{ const s = $('stick'), k = s.firstElementChild; let id = null; const mv = e => { if (e.pointerId !== id) return; const r = s.getBoundingClientRect(), R = r.width / 2; if (!R) return; let x = (e.clientX - r.left - R) / (R * .8), y = (e.clientY - r.top - R) / (R * .8); const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l; stick = Math.hypot(x, y) < .15 ? [0, 0] : [x, y]; k.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; }, end = e => { if (e.pointerId !== id) return; id = null; stick = [0, 0]; k.style.transform = ''; }; s.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { s.setPointerCapture(id); } catch (x) { /* synthetic */ } mv(e); }); s.addEventListener('pointermove', mv); s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end); s.addEventListener('lostpointercapture', end); }
 addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !live()) return; const k = e.code; if (/^(Arrow|Space)/.test(k)) e.preventDefault(); if (e.repeat) return; keys[k] = 1; if (menuOpen) return;
   if (k === 'Space') jumpQ = true; if (/^[1-4]$/.test(e.key)) setPose(+e.key - 1); if (k === 'KeyC') setPose((me().pose + 1) % 4); if (k === 'KeyQ' && !me().role) setTool(tool === 'pick' ? 'brush' : 'pick'); if (k === 'KeyF') act('w'); if (k === 'KeyE') act('g'); if (k === 'KeyZ') $('tUndo').click(); if (k === 'KeyP') openMenu(true);
@@ -189,7 +193,7 @@ function frame(now) {
     } else { m.g.position.set(v.x, v.y + .1 + Math.sin(T * 3 + v.wob) * .05, v.z); m.g.rotation.y = v.ry; const fl = p.stun > 0 ? .1 : p.mv ? Math.sin(T * 26 + v.wob) * .7 : Math.sin(T * 5 + v.wob) * .25; m.wings[0].rotation.y = fl; m.wings[1].rotation.y = -fl; m.g.rotation.z = p.stun > 0 && G.phase === 'seek' ? Math.sin(T * 22) * .12 : 0; m.head.rotation.x = Math.sin(T * 2 + v.wob) * .08; }
   });
   bits.forEach(b => { if (b.t <= 0) return; b.t -= dt; b.v[1] -= 4 * dt; b.m.position.x += b.v[0] * dt; b.m.position.y = Math.max(.03, b.m.position.y + b.v[1] * dt); b.m.position.z += b.v[2] * dt; b.m.rotation.x += dt * 4; if (b.t <= 0) b.m.visible = false; });
-  if (my) { const up = !my.role && live() ? (innerWidth < innerHeight ? (TOUCH ? .15 : .1) : innerHeight < 480 ? .13 : .06) : 0; shift += (up - shift) * Math.min(1, dt * 8); if (shift > .002) cam.setViewOffset(innerWidth, innerHeight, 0, Math.round(innerHeight * shift), innerWidth, innerHeight); else if (cam.view) cam.clearViewOffset(); placeCam(my, dt); } hud(now); RDR.render(scene, cam);
+  if (my) { const up = !my.role && live() ? (TOUCH ? (pOpen ? .07 : .04) : innerWidth < innerHeight ? .1 : innerHeight < 480 ? .13 : .06) : 0; shift += (up - shift) * Math.min(1, dt * 8); if (shift > .002) cam.setViewOffset(innerWidth, innerHeight, 0, Math.round(innerHeight * shift), innerWidth, innerHeight); else if (cam.view) cam.clearViewOffset(); placeCam(my, dt); } hud(now); RDR.render(scene, cam);
 }
 let camD = 3, camY = 1, shift = 0;
 function placeCam(m, dt) {
@@ -209,10 +213,10 @@ function hud(now) {
   txt('tm', fmt(G.t)); txt('ph', hide ? 'Gizlənin' : G.phase === 'seek' ? 'Güvələr ovda' : 'Raund bitdi'); $('clock').classList.toggle('hot', on && G.t < 10); const sec = Math.ceil(G.t); if (on && sec !== lastTick && sec <= 5 && sec > 0) SFX.tick(); lastTick = sec;
   txt('left', `Raund ${G.round}/${G.rounds} · Gizlənən: ${left}`); show('ping', Net.on && !Net.host); txt('ping', Net.ping + ' ms');
   const L = G.P.map((p, i) => `<li class="${p.role ? 'moth' : ''}${i === ME() ? ' me' : ''}"><span>${esc(p.name)}</span><b>${Math.floor(p.score)}</b></li>`).join(''); if ($('list')._h !== L) { $('list')._h = L; $('list').innerHTML = L; }
-  show('paint', on && !moth); show('aPose', on && !moth); show('aReady', on && !moth && hide); show('aSing', on && !moth && !hide); show('aBite', on && moth && !hide); show('aGust', on && moth && !hide); show('cross', on && moth && !hide); show('meter', on && !moth); show('stick', TOUCH && on && !(moth && hide)); show('aJump', TOUCH && on && !(moth && hide));
+  if (pOpen && (!on || moth)) openPaint(false); const act = !moth && !pOpen; show('paint', on && !moth && (!TOUCH || pOpen)); show('aPaint', TOUCH && on && act); show('aPose', on && act); show('aReady', on && act && hide); show('aSing', on && act && !hide); show('aBite', on && moth && !hide); show('aGust', on && moth && !hide); show('cross', on && moth && !hide); show('meter', on && !moth); show('stick', TOUCH && on && !pOpen && !(moth && hide)); show('aJump', TOUCH && on && !pOpen && !(moth && hide));
   txt('ndl', String(needle)); $('aReady').setAttribute('aria-pressed', m.ready); $('aSing').disabled = m.sing > 0; $('aGust').disabled = m.gust > 0 || m.stun > 0; txt('aGust', m.gust > 0 ? 'Qanad ' + Math.ceil(m.gust) : 'Qanad'); $('aBite').disabled = m.stun > 0; txt('aPose', 'Poza: ' + POSES[m.pose]);
   show('cocoon', moth && hide && !menuOpen); txt('cT', String(Math.max(0, Math.ceil(G.t))));
-  txt('tip', !on ? '' : moth ? (hide ? '' : m.stun > 0 ? 'Dişinizə yun ilişdi…' : !TOUCH && !locked ? 'Klikləyin: siçanla baxış açılsın' : '') : hide ? (G.t > G.opt.hide - 12 ? 'Yer tapın, pipetlə rəng götürün və kuklanı boyayın' : G.t < 8 ? 'Tez olun, güvə oyanır!' : '') : G.opt.seek - G.t < 5 ? 'Tərpənməyin!' : '');
+  txt('tip', !on ? '' : moth ? (hide ? '' : m.stun > 0 ? 'Dişinizə yun ilişdi…' : !TOUCH && !locked ? 'Klikləyin: siçanla baxış açılsın' : '') : hide ? (G.t > G.opt.hide - 12 ? (TOUCH ? (pOpen ? '' : 'Yer tapın, sonra “Boya” düyməsini açın') : 'Yer tapın, pipetlə rəng götürün və kuklanı boyayın') : G.t < 8 ? 'Tez olun, güvə oyanır!' : '') : G.opt.seek - G.t < 5 ? 'Tərpənməyin!' : '');
   if (on && !moth && now - meterT > 450) { meterT = now; const s = Math.round(stealth(m) * 100); txt('stN', s + '%'); $('stB').style.width = s + '%'; $('stB').style.background = s > 75 ? '#7fce8a' : s > 50 ? '#e8b13c' : '#e8654f'; }
 }
 function results(last) {
@@ -284,7 +288,7 @@ const myName = () => { const v = $('nm').value.replace(/\s+/g, ' ').trim().slice
 function openMenu(v) { menuOpen = v; $('menu').hidden = !v; $('resume').hidden = !mode; $('setup').hidden = !!mode && Net.on; if (v) { unlock(); keys = {}; } $('stat').textContent = v && Net.on ? 'Onlayn oyun davam edir.' : ''; if (mode && Net.on) { $('resume').textContent = 'Oyuna qayıt'; } leaveB.hidden = !(mode && Net.on); }
 const leaveB = document.createElement('button'); leaveB.textContent = 'Otaqdan çıx'; leaveB.hidden = true; leaveB.style.width = '100%'; $('resume').after(leaveB); leaveB.onclick = () => { Net.leave(); toMenu(); };
 $('menuB').onclick = () => openMenu(true); $('resume').onclick = () => openMenu(false);
-$('sndB').onclick = () => { muted = !muted; store.set('guve-mute', muted ? '1' : ''); sndUi(); }; const sndUi = () => { $('sndB').textContent = 'Səs: ' + (muted ? 'bağlı' : 'açıq'); $('sndB').setAttribute('aria-pressed', !muted); }; sndUi();
+$('sndB').onclick = () => { muted = !muted; store.set('guve-mute', muted ? '1' : ''); sndUi(); }; const sndUi = () => { $('sndB').firstElementChild.textContent = 'Səs: ' + (muted ? 'bağlı' : 'açıq'); $('sndB').setAttribute('aria-pressed', !muted); }; sndUi();
 function toMenu(why) { cam.clearViewOffset(); shift = 0; mode = ''; G.on = false; G.phase = 'off'; V.forEach(v => { scene.remove(v.d.g, v.m.g); }); V = []; G.P = []; ['hud', 'res', 'room', 'cocoon'].forEach(i => { $(i).hidden = true; }); unlock(); menuOpen = false; openMenu(true); menuOpen = false; $('stat').textContent = why || ''; drawOpts(); }
 $('bBot').onclick = () => { if (Net.on) Net.leave(); mode = 'bot'; startMatch([myName()], OPT); }; $('bNew').onclick = () => Net.create(myName()); $('bJoin').onclick = () => Net.join($('code').value, myName()); $('code').onkeydown = e => { if (e.key === 'Enter') $('bJoin').click(); };
 $('toMenu').onclick = () => { if (Net.on) Net.leave(); toMenu(); }; $('again').onclick = () => { if (Net.on) hostStart(); else startMatch([myName()], OPT); };
