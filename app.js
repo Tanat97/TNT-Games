@@ -302,6 +302,15 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'mafia') {
+    /* Lampanın altında papaqlı adam, masada açılmamış kartlar */
+    const I = '#0f0b08', card = (x, r, f) => `<g transform="translate(${x} 262) rotate(${r})"><rect x="-23" y="-34" width="46" height="66" rx="5" fill="${f ? '#eadfc6' : '#6d1c20'}" stroke="${I}" stroke-width="4"/>${f ? '<path d="M-13 1q13-5 26 0 1 2-1 3-12-4-24 0-2-1-1-3zM-7 0q0-11 4-11 3 2 6 0 4 0 4 11-7-2-14 0z" fill="#b3262c"/>' : '<path d="M0-20l13 19L0 18-13-1z" fill="none" stroke="#e3a94f" stroke-width="3"/>'}</g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".85"/><stop offset="1" stop-color="#e39a3c" stop-opacity=".15"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#2b1b10"/>
+      <g fill="#4a2f18">${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M-10 ${40 + i * 40}L410 ${i * 40 - 22}v17L-10 ${57 + i * 40}z"/>`).join('')}</g><path d="M180 34h40l130 250H50z" fill="url(#${u})"/><path d="M198-4h4v16h-4z" fill="${I}"/><path d="M164 38q4-28 36-28t36 28z" fill="${I}"/><ellipse cx="200" cy="38" rx="25" ry="6" fill="#fff0c4"/>
+      <path d="M92 250q6-52 62-64l46-14 46 14q56 12 62 64z" fill="${I}"/><path d="M180 178l20 48 20-48-20-9z" fill="#eadfc6"/><path d="M194 184h12l6 42-12 20-12-20z" fill="#b3262c"/><path d="M168 118h64v28q0 34-32 40-32-6-32-40z" fill="#c9b48e"/><path d="M168 118h64v26q-32 13-64 0z" fill="${I}"/><path d="M200 146v38q26-8 31-34z" fill="${I}" opacity=".4"/>
+      <path d="M122 124q78-26 156 0 5 7-6 10-72-20-144 0-11-3-6-10z" fill="${I}"/><path d="M158 116q2-50 24-52 18 8 36 0 22 2 24 52-42-12-84 0z" fill="${I}"/><path d="M157 116q43-13 86 0v-12q-43-13-86 0z" fill="#b3262c"/>
+      <ellipse cx="200" cy="290" rx="230" ry="52" fill="#5b3a20" stroke="${I}" stroke-width="5"/>${card(120, -14)}${card(168, -5)}${card(226, 6, 1)}${card(280, 15)}</svg>`;
+  }
   if (id === 'butulka') {
     /* Taxta masada fırlanan butulka, ətrafında oyunçuların yastıqları */
     const I = '#04141a', K = ['#1f8fc0', '#ff8a3c', '#3f9a4d', '#ffd23f', '#d84373', '#2a9d92', '#7a63e0', '#e05a4a'], P = 'M-13-104h26v40q0 14 13 28 11 12 11 27v90q0 15-15 15h-44q-15 0-15-15V-9q0-15 11-27 13-14 13-28z';
@@ -426,7 +435,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -804,7 +813,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();

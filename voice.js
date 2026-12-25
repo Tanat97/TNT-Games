@@ -60,8 +60,13 @@
   class Voice {
     constructor(name, opt) {
       this.name = name; this.opt = opt; this.peer = null; this.slot = -1; this.ps = new Map(); this.pref = new Map(); this.dead = true; this.gen = 0;
-      this.mic = false; this.ear = true; this.track = null; this.stream = null; this.err = ''; this.blocked = false; this.level = 0; this.links = new Set(); this.host = null;
+      this.mic = false; this.ear = true; this.track = null; this.stream = null; this.err = ''; this.blocked = false; this.level = 0; this.links = new Set(); this.host = null; this.gate = null;
     }
+    /* Oyunun qoyduğu hədd (məs. Mafiya): {say: [mənim səsimi kim alır], hear: [kimi eşidirəm]}, null = hamı hamını.
+       Hər iki tərəfdə yoxlanılır; bağlı olanda qarşı tərəf mikrofonu sadəcə "bağlı" görür. */
+    out(x) { return x.send && (!this.gate || this.gate.say.includes(x.name)); }
+    in(x) { return x.hear && (!this.gate || this.gate.hear.includes(x.name)); }
+    setGate(g) { const k = JSON.stringify(g || null); if (k === JSON.stringify(this.gate)) return; this.gate = g || null; this.sync(); }
     ch() { this.opt.onchange && this.opt.onchange(this); }
     async join(room) {
       this.leave(); this.dead = false; this.room = room; const gen = this.gen; this.err = ''; this.ch();
@@ -72,13 +77,16 @@
       // Səssiz trek: mikrofon bağlı olanda da əlaqə qurulur, sonra yalnız trek dəyişdirilir
       this.quiet = this.quiet || this.ac.createMediaStreamDestination().stream;
       this.iv = setInterval(() => this.meter(), 200);
-      this.claim(0, gen);
+      this.claim(this.any(), gen);
     }
     later(f, ms) { const g = this.gen; setTimeout(() => { if (g === this.gen) f(); }, ms); }
+    any() { return Math.floor(Math.random() * SLOTS); }
     id(i) { return 'tntv-' + this.room + '-' + i; }
-    claim(i, gen) {
+    /* Boş yer təsadüfi nöqtədən axtarılır: 0-dan sıra ilə axtaranda 12 nəfər serverə ~78 dəfə qoşulurdu və server eyni
+       internetdən gələnləri müvəqqəti bloklayırdı (HTTP 429) */
+    claim(i, gen, n = 0) {
       if (gen !== this.gen) return;
-      if (i >= SLOTS) { this.err = 'Səsli söhbətdə yer yoxdur.'; this.later(() => this.claim(0, gen), 15000); this.ch(); return; }
+      if (n >= SLOTS) { this.err = 'Səsli söhbətdə yer yoxdur.'; this.later(() => this.claim(this.any(), gen), 15000); this.ch(); return; }
       const p = new window.Peer(this.id(i), window.TNT && TNT.ice ? { config: TNT.ice() } : undefined); let open = false; this.peer = p; this.solo = false;
       const alone = () => { const R = window.TNTRelay; if (gen !== this.gen || open || this.peer !== p || !R || !R.ready()) return false; this.peer = null; try { p.destroy(); } catch (e) {} this.solo = true; this.seat(0, gen); return true; };
       this.later(alone, 8000);
@@ -88,8 +96,8 @@
       p.on('disconnected', () => { if (gen === this.gen && open && !p.destroyed) this.later(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 2000); });
       p.on('error', e => {
         if (gen !== this.gen || e.type === 'peer-unavailable') return;
-        if (!open) { p.destroy(); if (e.type === 'unavailable-id') this.claim(i + 1, gen); else if (!alone() && this.peer === p) this.later(() => this.claim(0, gen), 5000); }
-        else if (p.destroyed) { this.drop(); this.later(() => this.claim(0, gen), 3000); }
+        if (!open) { p.destroy(); if (e.type === 'unavailable-id') this.claim((i + 1) % SLOTS, gen, n + 1); else if (!alone() && this.peer === p) this.later(() => this.claim(this.any(), gen), 5000); }
+        else if (p.destroyed) { this.drop(); this.later(() => this.claim(this.any(), gen), 3000); }
       });
     }
     /* PeerJS serveri əlçatmazdırsa, yer də Firebase ilə tutulur: cavab verən varsa, həmin yer doludur */
@@ -152,7 +160,7 @@
     cut(x) { this.ps.delete(x.j); try { x.call && x.call.close(); } catch (e) {} try { x.c.close(); } catch (e) {} if (x.au) { x.au.srcObject = null; x.au.remove(); } if (x.src) x.src.disconnect(); if (x.lp) x.lp.disconnect(); }
     /* ---- ehtiyat yol: göndərmə ---- */
     direct(x) { const pc = x.call && x.call.peerConnection; return !!pc && /^(connected|completed)$/.test(pc.connectionState || pc.iceConnectionState); }
-    spare(x) { return this.mic && x.name && x.send && x.ear && (x.force || Date.now() - x.at > 4000 && !this.direct(x)); }
+    spare(x) { return this.mic && x.name && this.out(x) && x.ear && (x.force || Date.now() - x.at > 4000 && !this.direct(x)); }
     feed(f) {
       const to = [...this.ps.values()].filter(x => this.spare(x)); if (!to.length) { this.pn = 0; return; }
       // Tezliyi 12 kHz-ə endir (hər nümunə öz aralığının ortalamasıdır)
@@ -169,7 +177,7 @@
     }
     /* ---- ehtiyat yol: qəbul ---- */
     hearPack(x, m) {
-      if (!(this.ear && x.hear) || typeof m.d !== 'string' || m.d.length > 8000) return;
+      if (!(this.ear && this.in(x)) || typeof m.d !== 'string' || m.d.length > 8000) return;
       const ac = this.ac; if (ac.state !== 'running') { ac.resume().catch(() => {}); if (!this.blocked) { this.blocked = true; this.ch(); } return; }
       let f; try { f = unpack(m); } catch (e) { return; } if (!f.length) return;
       if (!x.lp) { x.lp = ac.createBiquadFilter(); x.lp.type = 'lowpass'; x.lp.frequency.value = 5400; x.lp.connect(ac.destination); }
@@ -181,7 +189,7 @@
     }
     /* Qarşı tərəf danışır, yol da "açıq" görünür, amma səs gəlmirsə, ehtiyat yolu istə */
     async check(x) {
-      const pc = x.call && x.call.peerConnection; if (x.need || !pc || !this.direct(x) || !(this.ear && x.hear)) { x.quiet = 0; return; }
+      const pc = x.call && x.call.peerConnection; if (x.need || !pc || !this.direct(x) || !(this.ear && this.in(x))) { x.quiet = 0; return; }
       let en = null; try { (await pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && (r.kind || r.mediaType) === 'audio' && r.totalAudioEnergy !== undefined) en = r.totalAudioEnergy; }); } catch (e) {}
       if (en === null) return; const was = x.en; x.en = en; if (was === undefined) return;
       x.quiet = en - was > 1e-6 ? 0 : x.quiet + 1;
@@ -198,14 +206,14 @@
     }
     play(x) { const p = x.au.play(); if (p) p.then(() => { if (this.blocked) { this.blocked = false; this.ch(); } }, e => { if (e.name === 'NotAllowedError') { this.blocked = true; this.ch(); } }); }
     unlock() { if (this.ac) this.ac.resume().then(() => { if (this.blocked) { this.blocked = false; this.ch(); } }, () => {}); this.ps.forEach(x => x.au && this.play(x)); }
-    vol(x) { if (x.au) x.au.muted = !(this.ear && x.hear) || !!x.need; }
+    vol(x) { if (x.au) x.au.muted = !(this.ear && this.in(x)) || !!x.need; }
     /* Bu oyunçuya nə göndərilir: mikrofon, yoxsa səssizlik */
     apply(x) {
       const pc = x.call && x.call.peerConnection; if (!pc) return;
-      const t = this.mic && x.name && x.send && this.track || this.quiet.getAudioTracks()[0];
+      const t = this.mic && x.name && this.out(x) && this.track || this.quiet.getAudioTracks()[0];
       pc.getSenders().forEach(s => s.replaceTrack(t).catch(() => {}));   // sıra ilə icra olunur, ona görə müqayisəsiz
     }
-    tell(x) { try { x.c.send({ t: 'st', n: this.name, mic: this.mic && x.send, ear: this.ear && x.hear }); } catch (e) {} }
+    tell(x) { try { x.c.send({ t: 'st', n: this.name, mic: this.mic && this.out(x), ear: this.ear && x.hear }); } catch (e) {} }
     sync() { this.ps.forEach(x => { this.apply(x); this.vol(x); this.tell(x); }); this.ch(); }
     async setMic(on) {
       this.unlock(); this.err = '';
@@ -232,13 +240,13 @@
       this.level = this.mic ? lv(this.an) : 0; const now = Date.now(); this.n = (this.n | 0) + 1;
       if (this.level > .08) this.spoke = true; const tk = this.n % 5 === 0 && this.spoke; if (tk) this.spoke = false;
       this.ps.forEach(x => { x.lvl = !x.mic ? 0 : now - (x.plT || 0) < 400 ? x.pl : lv(x.an); if (now - x.told > 4900) { x.told = now; this.tell(x); }
-        if (tk && x.send && !this.spare(x)) try { x.c.send({ t: 'tk' }); } catch (e) {}
+        if (tk && this.out(x) && !this.spare(x)) try { x.c.send({ t: 'tk' }); } catch (e) {}
         if (!x.live && x.c.relay && now - x.at > 5000) { x.live = true; this.ch(); } if (now - x.seen > 20000) this.gone(x); });
       this.opt.onlevel && this.opt.onlevel(this);
     }
     drop() { [...this.ps.values()].forEach(x => this.cut(x)); this.ps.clear(); this.slot = -1; }
     leave() {
-      this.gen++; clearInterval(this.iv); this.dead = true;
+      this.gen++; clearInterval(this.iv); this.dead = true; this.gate = null;
       this.ps.forEach(x => { try { x.c.send({ t: 'bye' }); } catch (e) {} });
       if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = this.track = null; this.mic = false; this.level = 0; this.blocked = false; this.err = '';
       this.uncap(); if (this.host) { this.host.close(); this.host = null; } this.links.forEach(h => h.close()); this.links.clear();
@@ -309,6 +317,8 @@
       try { listen(document.querySelector('#player iframe').contentDocument); } catch (e) {}
       session('playback'); v.name = name; v.join(room);
     },
-    leave() { if (v && !v.dead) v.leave(); }
+    leave() { if (v && !v.dead) v.leave(); },
+    /* Oyun kimin kimi eşitdiyini idarə edir; otaqdan çıxanda hədd özü silinir */
+    gate(g) { if (v && !v.dead) v.setGate(g); }
   };
 })();

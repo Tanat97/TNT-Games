@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=33"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mafiya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;800&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-ph="menu">
+<div id="scene" aria-hidden="true"><i class="blinds"></i><i class="rain"></i></div>
+<main id="app">
+  <header><b id="day"></b><span id="air" role="status"></span><button id="bMus" class="ic"></button><button id="bSnd" class="ic"></button><button id="bMenu">Menyu</button></header>
+  <div id="arena">
+    <svg id="ov" aria-hidden="true"><defs><radialGradient id="lamp" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd58a" stop-opacity=".75"/><stop offset="1" stop-color="#ffbe5c" stop-opacity=".12"/></radialGradient></defs><ellipse id="tbl"/><ellipse id="tbl2"/><path id="beam"/><g id="strings"></g></svg>
+    <div id="hub"><h1 id="hT"></h1><div id="clock" role="timer"></div><p id="hS"></p></div>
+    <div id="seats"></div>
+  </div>
+  <section id="dock"><button id="mini" aria-label="Kartıma bax" hidden></button><div id="say" aria-live="polite"></div></section>
+</main>
+<div class="ov" id="menu"><div class="card">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 120 62"><path d="M4 44q56-20 112 0 3 6-5 8-51-15-102 0-8-2-5-8z"/><path d="M30 38q1-34 17-36 13 6 26 0 16 2 17 36-30-9-60 0z"/><path class="rb" d="M30 38q30-10 60 0v-9q-30-10-60 0z"/></svg></div>
+  <h1>Mafiya</h1>
+  <p>Şəhər yatır, mafiya oyaqdır. Danışın, dinləyin və yalançını səsindən tanıyın.</p>
+  <button id="bBack" class="pri" hidden>Otağa qayıt</button>
+  <div id="who" hidden><span class="face"></span><div><b></b><small>TNT Games profiliniz</small></div></div>
+  <label id="nmL">Adınız<input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+  <button id="bNew" class="pri">Otaq yarat</button>
+  <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
+  <p id="stat" role="status"></p>
+  <details><summary>Qaydalar</summary><ul>
+    <li>Oyun yalnız onlayndır, 4–12 nəfər oynayır. Mikrofon məcburidir.</li>
+    <li>Hər kəs gizli kartını alır. Mafiya bir-birini tanıyır, qalanlar heç kimi tanımır.</li>
+    <li>Gündüz: 1 dəqiqə hamı sərbəst danışır, sonra hərəyə sıra ilə 30 saniyə söz verilir. Bu vaxt yalnız danışan eşidilir.</li>
+    <li>Səsvermə 15 saniyədir. Ən çox səs yığan oyundan çıxır. Bərabərlikdə bir dəfə təkrar səs verilir.</li>
+    <li>Gecə: mafiya qurban seçir və yalnız öz aralarında eşidilir. Komissar bir nəfəri yoxlayır, həkim bir nəfəri qoruyur.</li>
+    <li>Çıxan oyunçular dinləyir, amma sağ qalanlar onları eşitmir.</li>
+    <li>Bütün mafiya tapılsa, şəhər qazanır. Mafiyanın sayı qalanlara çatsa, mafiya qazanır.</li>
+    <li>4–6 nəfərdə 1, 7–9 nəfərdə 2, 10–12 nəfərdə Don ilə birlikdə 3 mafiya olur. Həkim 5 nəfərdən başlayaraq oynayır.</li>
+  </ul></details>
+</div></div>
+<div class="ov" id="room" hidden><div class="card" id="roomC"></div></div>
+<div class="ov" id="deal" hidden><div id="dealB"><p id="dT"></p><button id="flip" aria-label="Kartı çevir"><span class="in"><span class="bk"></span><span class="fr"></span></span></button><p id="dM"></p><button id="dOk" class="pri"></button></div></div>
+<div class="ov" id="mic" hidden><div class="card"><h2>Mikrofonunuz bağlıdır</h2><p>Mafiya səslə oynanılır. Davam etmək üçün mikrofonu açın.</p><p id="mErr" class="bad"></p><button id="mOn" class="pri">Mikrofonu aç</button></div></div>
+<div id="toast" role="status"></div>
+<script src="engine.js?v=1"></script>
+<script src="cards.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

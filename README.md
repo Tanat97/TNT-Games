@@ -1,6 +1,6 @@
 # TNT Games
 
-Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker, Gizlən qaç, Türmədən Qaçış, Himalaya dırmanış, Krab Koloniyası və Butulka.
+Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker, Gizlən qaç, Türmədən Qaçış, Himalaya dırmanış, Krab Koloniyası, Butulka və Mafiya.
 
 **Oyna:** https://tanat97.github.io/TNT-Games/
 
@@ -30,7 +30,7 @@ Oyun platformada açıq və tab görünən olduqca vaxt sayılır (hər dəqiqə
 | `tnt.js` | Oyunlarla platforma arasında körpü (nəticə və otaq xəbərləri) |
 | `firebase-config.js` | Firebase layihəsinin veb açarı (gizli deyil) |
 | `firestore.rules` | Verilənlər bazasının təhlükəsizlik qaydaları (Firebase konsolunda dərc olunub) |
-| `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/`, `eseb/`, `futbol/`, `durna/`, `koz/`, `toplan/`, `xaker/`, `guve/`, `qacis/`, `himalay/`, `krab/`, `butulka/` | Oyunlar |
+| `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/`, `eseb/`, `futbol/`, `durna/`, `koz/`, `toplan/`, `xaker/`, `guve/`, `qacis/`, `himalay/`, `krab/`, `butulka/`, `mafia/` | Oyunlar |
 
 Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script src="../tnt.js"></script>` əlavə edin, oyun bitəndə `TNT.report('id', {result, mode, level})`, onlayn otaq yarananda `TNT.room('#KOD')` çağırın, sonra `tnt.js`-dəki `GAMES` siyahısına və `app.js`-dəki `cover()` funksiyasına əlavə edin.
 
@@ -43,5 +43,6 @@ Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script 
 - Oyun öz levelini və ya rekordunu `localStorage`-də saxlayırsa, açarını `app.js`-də `SAVES` siyahısına yazın. Platforma onu hesabda (`users.saves`) saxlayır və bütün cihazlarda birləşdirir.
 - Oyunçunun nikneymi və profil şəkli oyunun içində `parent.TNTMe()` ilə alınır: `{nick, avatar}` və ya `null` (nümunə: `butulka/game.js`).
 - Səsli söhbət: `voice.js` (platforma) və `tnt.js` (oyunun PeerJS otağını özü tanıyır). Yeni onlayn oyunda otağı yaradan `new Peer('<sabit ad>-<kod>')`, qoşulan isə `peer.connect(<həmin ad>)` işlədirsə, səs əlavə kod yazmadan qoşulur. Səs birbaşa oyunçular arasında gedir, serverdə saxlanılmır.
+- Oyun kimin kimi eşitdiyini məhdudlaşdıra bilər: `parent.TNTVoice.gate({say: [nikneymlər], hear: [nikneymlər]})`, hamı üçün açmaq `gate(null)` (nümunə: `mafia/game.js`).
 - Onlayn əlaqə: PeerJS-in standart TURN serverləri artıq işləmir. Fərqli şəbəkələrdəki oyunçular üçün TURN məlumatı admin paneldə "Onlayn əlaqə" bölməsindən yazılır (Firestore `config/turn`) və `tnt.js` onu bütün oyunlara, `voice.js` isə səsli söhbətə qoşur.
 - Ehtiyat yol: birbaşa əlaqə ~3 saniyəyə alınmasa (məs. mobil internet), oyunun mesajları Firebase Realtime Database üzərindən gedir (`relay.js`, qaydalar `database.rules.json`). Oyunların kodunda əlavə iş lazım deyil. Səsli söhbət də eyni qaydada: birbaşa səs yolu alınmasa, sıxılmış səs (12 kHz ADPCM, danışan zaman ~8 KB/s) bu yolla ötürülür. TURN yazılsa, səs keyfiyyəti daha yaxşı olur və Firebase trafiki az işlənir.
