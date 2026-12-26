@@ -150,7 +150,8 @@
       if (!solid(o, q) || !hit(p.x, p.y, PW, PH, q.x, q.y, o.pw, o.ph)) continue;
       if (!q.seen) { q.seen = true; s.ev.push('bonk'); }
       p.x = p.x + PW / 2 < q.x + o.pw / 2 ? q.x - PW : q.x + o.pw;
-      p.vx = 0;
+      // Wind may be what pressed the player here: keep speed that leads away from the wall, or they could never leave it.
+      if (!s.wind || p.vx * (q.x + o.pw / 2 - p.x - PW / 2) > 0) p.vx = 0;
       if (m.run) p.face = p.x + PW / 2 < q.x + o.pw / 2 ? -1 : 1;
     }
     p.y += p.vy;
@@ -187,7 +188,7 @@
       if (o.k === 'd' && !q.sp && s.keys >= (L.need || 0)) { s.win = true; s.ev.push('win'); return s; }
     }
 
-    if (p.y > H * T + 30 || p.y < -60) return die(s, 'fall');
+    if (p.y > H * T || p.y < -60) return die(s, 'fall');
     if (m.nostop) {
       s.still = Math.abs(p.vx) < 0.6 ? s.still + 1 : 0;
       if (s.t > 60 && s.still > 30) return die(s, 'still');

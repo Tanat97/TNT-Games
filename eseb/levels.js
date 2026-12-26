@@ -12,7 +12,7 @@
   const D = (x, y = F, more) => ({ k: 'd', x, y: y - 1.8, w: 1.3, h: 1.8, id: 'd', ...more });
   const K = (x, y) => ({ k: 'k', x, y, w: 0.8, h: 0.8, id: 'k' });
   const Z = (x, w = 1) => [x, -2, w, 22];
-  const drop = (id, sp = 14) => ['mv', id, 0, 6, sp];
+  const drop = (id, sp = 14) => ['mv', id, 0, 14, sp];         // far below the screen, so nobody can ride it and survive
   const room = [B(0, 0, 32, 3), B(0, 0, 1, 18), B(31, 0, 1, 18)];
   const L = (name, say, o, tr = [], more = {}) => ({ name, say, s: [2, 12], o: [...room, ...o], tr, ...more });
 
