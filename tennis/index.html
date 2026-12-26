@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=34"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Stolüstü tennis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Stolüstü tennis masası"></canvas>
+<div id="hud" hidden>
+  <div id="sb" aria-label="Hesab">
+    <div class="r"><i></i><span></span><em></em><b></b></div>
+    <div class="r"><i></i><span></span><em></em><b></b></div>
+    <p id="tag" hidden></p>
+  </div>
+  <div id="top"><span id="ping" hidden></span><button id="bMenu">Menyu</button></div>
+  <div id="spd" aria-hidden="true"></div>
+  <div id="hint" role="status"></div>
+</div>
+<div id="big" role="status" aria-live="polite"><b></b><small></small></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="ov" id="menu" hidden><div class="card">
+  <h1>Stolüstü tennis</h1>
+  <p class="lead" id="lead">Raket sizin əlinizdədir. 11 xala birinci çatın.</p>
+  <div id="setup">
+    <fieldset><legend>Matç</legend><div class="seg" id="best"><button data-v="1">1 oyun</button><button data-v="3">3 oyundan 2</button><button data-v="5">5 oyundan 3</button></div></fieldset>
+    <fieldset><legend>Bota qarşı</legend><div class="lv" id="lv"><button data-v="0"><b>Asan</b><span>Yavaş toplar</span></button><button data-v="1"><b>Orta</b><span>Künclərə vurur</span></button><button data-v="2"><b>Çətin</b><span>Güclü topspin</span></button></div></fieldset>
+    <fieldset><legend>Dostunuzla onlayn</legend><div class="row"><button id="bNew" class="pri">Otaq yarat</button><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div></fieldset>
+  </div>
+  <div id="room" hidden><p>Otaq kodu</p><strong id="codeBig"></strong><p>Dostunuz qoşulan kimi matç başlayır.</p><div class="row"><button id="copyL" class="pri">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
+  <p id="stat" role="status"></p>
+  <details><summary>Necə oynanılır</summary><ul>
+    <li class="d">Siçanı hərəkət etdirin: raket onunla birlikdə gedir. Klaviatura ilə: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> və <kbd>Boşluq</kbd>.</li>
+    <li class="t">Barmağınızı ekranda sürüşdürün: raket onunla birlikdə gedir.</li>
+    <li>Raketi topun gəldiyi yerə, sarı halqaya aparın. Toxunmaq kifayətdir, top qayıdacaq.</li>
+    <li><b>Yuxarı</b> çəkin: topspin. Nə qədər sürətli, o qədər güclü.</li>
+    <li><b>Aşağı</b> çəkin: kəsmə. Top yavaş uçur, raketdən aşağı düşür.</li>
+    <li><b>Sağa və ya sola</b> çəkin: topu künclərə göndərin.</li>
+    <li>Kəsilmiş topu yuxarı çəkərək qaldırın, yoxsa tora gedir. Alçaq topa həddən artıq güc verməyin.</li>
+    <li>Servis: <span class="d">klikləyin</span><span class="t">ekrana toxunun</span>, top havaya qalxır. Düşəndə raketi yuxarı, aşağı və ya yana çəkin.</li>
+  </ul></details>
+  <details><summary>Qaydalar</summary><ul>
+    <li>Oyun 11 xala qədərdir. 10:10 olanda 2 xal fərq lazımdır.</li>
+    <li>Hər 2 xaldan sonra servis dəyişir, 10:10-dan sonra isə hər xaldan sonra.</li>
+    <li>Servisdə top ən azı 16 sm yuxarı atılır, əvvəl öz tərəfinizə, sonra rəqibin tərəfinə dəyir.</li>
+    <li>Servis tora toxunub düzgün düşərsə, təkrarlanır.</li>
+    <li>Top masada bir dəfə sıçrayandan sonra vurulur. İkinci sıçrayış, tor və ya kənar xal itirir.</li>
+    <li>Hər oyundan sonra tərəflər dəyişir. Son oyunda 5 xalda da dəyişir.</li>
+    <li>Oyun 10 dəqiqədən çox çəkərsə (hesab cəmi 18-dən azdırsa), sürətləndirmə başlayır: servis hər xalda dəyişir, 13 düzgün qaytarış qəbul edənə xal verir.</li>
+  </ul></details>
+  <div class="row foot"><button id="snd" class="lnk"></button><button id="ring" class="lnk"></button></div>
+</div></div>
+
+<div class="ov" id="pause" hidden><div class="card sm">
+  <h1>Fasilə</h1><p class="lead" id="pLead"></p>
+  <button id="pGo" class="pri">Davam et</button><button id="pSnd"></button><button id="pOut">Matçdan çıx</button>
+</div></div>
+
+<div class="ov" id="end" hidden><div class="card sm">
+  <h1 id="eT"></h1><p class="lead" id="eL"></p>
+  <table id="eS"></table>
+  <dl><dt>Ən uzun ralli</dt><dd id="eR"></dd><dt>Ən sürətli zərbəniz</dt><dd id="eV"></dd></dl>
+  <button id="eGo" class="pri"></button><button id="eOut">Menyu</button>
+</div></div>
+<div id="load">Zal hazırlanır…</div>
+<script>addEventListener('error',function(){var l=document.getElementById('load');if(l&&!l.hidden)l.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="engine.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="scene.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

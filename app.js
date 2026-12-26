@@ -302,6 +302,16 @@ function cover(id) {
       <g fill="#fff"><ellipse cx="181" cy="114" rx="11" ry="14"/><ellipse cx="219" cy="114" rx="11" ry="14"/></g><g fill="${I}"><ellipse cx="183" cy="116" rx="7" ry="10"/><ellipse cx="217" cy="116" rx="7" ry="10"/></g><g fill="#fff"><circle cx="186" cy="111" r="3"/><circle cx="220" cy="111" r="3"/></g><path d="M191 137q10 8 20-1" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M132 156h136l8 68H124z" fill="#1f5a5e"/><path d="M108 222h184v12H108z" fill="#fff3dc"/></g><path d="M184 178l14 12-14 12M206 203h18" fill="none" stroke="#ffc545" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
+  if (id === 'tennis') {
+    /* Oyunçunun gözü ilə: mavi masa, tor, qarşıda rəqib, öndə qırmızı raket və top */
+    const I = '#0b1626';
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5fa3"/><stop offset="1" stop-color="#3f86d6"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#a52a24"/><path d="M0 0H400V62H0z" fill="#0c2342"/><path d="M0 62H400" stroke="#f4f4ef" stroke-width="3"/>
+      <g stroke="${I}" stroke-width="4" stroke-linejoin="round"><path d="M176 104l4-52q20-12 40 0l4 52z" fill="#f2b63c"/><path d="M182 56l-22 26-6 2" fill="none" stroke-width="15" stroke-linecap="round"/><path d="M182 56l-22 26-6 2" fill="none" stroke="#d9a07c" stroke-width="8" stroke-linecap="round"/><circle cx="200" cy="30" r="15" fill="#d9a07c"/><path d="M184 29q0-19 17-18 16 0 15 17-15-8-32 1z" fill="#2b1c13"/><ellipse cx="146" cy="72" rx="13" ry="14" fill="#d23a30"/></g>
+      <path d="M126 100H274L372 250H28z" fill="url(#${u})" stroke="#f4f4ef" stroke-width="6" stroke-linejoin="round"/><path d="M28 250H372V264H28z" fill="#12335c"/><path d="M200 102V248" stroke="#f4f4ef" stroke-width="3"/>
+      <path d="M84 116H316V146H84z" fill="#0b1626" opacity=".55"/><path d="M84 116H316" stroke="#fff" stroke-width="6"/><path d="M84 112V150M316 112V150" stroke="${I}" stroke-width="6"/>
+      <ellipse cx="150" cy="212" rx="15" ry="5" fill="#0b1626" opacity=".45"/><path d="M106 120Q128 130 142 160" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><circle cx="149" cy="176" r="14" fill="#fffdf6" stroke="${I}" stroke-width="3"/>
+      <g stroke="${I}" stroke-width="4" stroke-linejoin="round"><g transform="translate(262 158) rotate(-24)"><path d="M-10 44h20l5 60h-30z" fill="#b67a45"/><path d="M-22 40L-12 58H12L22 40z" fill="#e8c48e"/><ellipse rx="46" ry="49" fill="#d23a30"/></g><path d="M286 214q22-12 40 8l84 62H322l-40-48q-6-14 4-22z" fill="#d9a07c"/><path d="M284 226q14 4 26-6M290 238q14 4 26-6" fill="none"/></g></svg>`;
+  }
   if (id === 'mafia') {
     /* Lampanın altında papaqlı adam, masada açılmamış kartlar */
     const I = '#0f0b08', card = (x, r, f) => `<g transform="translate(${x} 262) rotate(${r})"><rect x="-23" y="-34" width="46" height="66" rx="5" fill="${f ? '#eadfc6' : '#6d1c20'}" stroke="${I}" stroke-width="4"/>${f ? '<path d="M-13 1q13-5 26 0 1 2-1 3-12-4-24 0-2-1-1-3zM-7 0q0-11 4-11 3 2 6 0 4 0 4 11-7-2-14 0z" fill="#b3262c"/>' : '<path d="M0-20l13 19L0 18-13-1z" fill="none" stroke="#e3a94f" stroke-width="3"/>'}</g>`;
@@ -435,7 +445,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -813,7 +823,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
