@@ -312,6 +312,17 @@ function cover(id) {
       <ellipse cx="150" cy="212" rx="15" ry="5" fill="#0b1626" opacity=".45"/><path d="M106 120Q128 130 142 160" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><circle cx="149" cy="176" r="14" fill="#fffdf6" stroke="${I}" stroke-width="3"/>
       <g stroke="${I}" stroke-width="4" stroke-linejoin="round"><g transform="translate(262 158) rotate(-24)"><path d="M-10 44h20l5 60h-30z" fill="#b67a45"/><path d="M-22 40L-12 58H12L22 40z" fill="#e8c48e"/><ellipse rx="46" ry="49" fill="#d23a30"/></g><path d="M286 214q22-12 40 8l84 62H322l-40-48q-6-14 4-22z" fill="#d9a07c"/><path d="M284 226q14 4 26-6M290 238q14 4 26-6" fill="none"/></g></svg>`;
   }
+  if (id === 'kelle') {
+    /* Alov Qüllələri fonunda iki böyük başlı oyunçu, aralarında odlu top */
+    const I = '#120f1c', leg = (x, c) => `<path d="M${x} 236v22" stroke="${c}" stroke-width="15" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14294d"/><stop offset=".75" stop-color="#e58a63"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <g fill="#6d3a56"><path d="M128 190Q112 96 158 30q30 70 22 160z"/><path d="M186 190Q174 70 204 4q42 90 26 186z"/><path d="M240 190Q236 110 250 46q42 66 30 144z"/></g><path d="M-5 172h410v34H-5z" fill="#1b2040"/><g fill="#f2b63c">${[8, 60, 112, 164, 216, 268, 320, 372].map((x, i) => `<circle cx="${x}" cy="${180 + i % 2 * 6}" r="6"/><circle cx="${x + 26}" cy="${186 - i % 2 * 6}" r="6" fill="${i % 2 ? '#e23b3b' : '#f6e3c8'}"/>`).join('')}</g>
+      <path d="M-5 200h410v110H-5z" fill="#3a9a45"/><path d="M-5 200h410v8H-5z" fill="#226b31"/><path d="M60 208h70l-30 100H10zM200 208h70l30 100h-90z" fill="#fff" opacity=".1"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><g>${leg(82, '#8f1622')}${leg(106, '#e23b3b')}<path d="M66 192h54l5 48H61z" fill="#e23b3b"/><circle cx="96" cy="136" r="66" fill="#e0a479"/><path d="M34 122q-4-62 62-62 48 0 58 38-34-10-62 2-34 14-40 44z" fill="#2a1a14"/><ellipse cx="112" cy="132" rx="13" ry="14" fill="#fff"/><ellipse cx="143" cy="132" rx="10" ry="13" fill="#fff"/><path d="M96 108l26 8M134 116l20-8" fill="none"/><path d="M104 162q24-8 46-2-6 26-26 25-18-1-20-23z" fill="#5a1218"/></g>
+      <g>${leg(298, '#2f7fe8')}${leg(322, '#123f8f')}<path d="M284 192h54l5 48h-64z" fill="#2f7fe8"/><circle cx="308" cy="136" r="66" fill="#f0c39c"/><path d="M238 100q14-58 78-54 58 4 62 54-20-10-60-8-20-2-50 14-22 6-30-6z" fill="#6a5a4a"/><ellipse cx="292" cy="132" rx="13" ry="14" fill="#fff"/><ellipse cx="261" cy="132" rx="10" ry="13" fill="#fff"/><path d="M308 108l-26 8M270 116l-20-8" fill="none"/><path d="M302 172q-14-22-32-14-18-8-28 14 14-4 28-2 14 6 32 2z" fill="#1d1512"/></g></g>
+      <g fill="${I}"><circle cx="116" cy="134" r="6"/><circle cx="146" cy="134" r="5"/><circle cx="288" cy="134" r="6"/><circle cx="258" cy="134" r="5"/></g>
+      <path d="M200 92q-52-34-34-84 16 22 26 18-4-18 14-32 0 24 18 36 8-4 8-16 22 40-32 78z" fill="#ff8a1f"/><path d="M200 88q-24-22-14-50 12 14 18 12 2-10 6-16 18 32-10 54z" fill="#ffd34d"/><circle cx="200" cy="96" r="29" fill="#fffdf6" stroke="${I}" stroke-width="5"/><path d="M200 84l12 9-5 14h-14l-5-14z" fill="${I}"/><path d="M200 84V69M212 93l14-5M207 107l9 12M193 107l-9 12M188 93l-14-5" stroke="${I}" stroke-width="3.5"/></svg>`;
+  }
   if (id === 'patrul') {
     /* Axşam yolunda sayrışan polis maşını, qabaqda qaldırılmış jezl */
     const I = '#0b1322', tree = (x, y, s) => `<path d="M${x} ${y}l${-26 * s} ${44 * s}h${12 * s}l${-20 * s} ${36 * s}h${68 * s}l${-20 * s} ${-36 * s}h${12 * s}z"/>`;
@@ -466,7 +477,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -844,7 +855,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();

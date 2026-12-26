@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=37"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kəllə Topu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;0,900;1,900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Kəllə Topu meydançası"></canvas>
+<div id="hud" hidden>
+  <div id="sb" aria-label="Hesab"><span id="n0"></span><b id="s0">0</b><time id="clk">1:30</time><b id="s1">0</b><span id="n1"></span></div>
+  <span id="ping" hidden></span>
+  <button id="bMenu" aria-label="Fasilə"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="pw"></div>
+  <div id="padL"><button data-b="1" aria-label="Sola"><svg viewBox="0 0 24 24"><path d="M15.5 4.5L7 12l8.5 7.5z"/></svg></button><button data-b="2" aria-label="Sağa"><svg viewBox="0 0 24 24"><path d="M8.5 4.5L17 12l-8.5 7.5z"/></svg></button></div>
+  <div id="padR"><button data-b="8" class="low"><svg viewBox="0 0 24 24"><path d="M3 17h13M12 12l5 5-5 5" fill="none"/><circle cx="6" cy="9" r="4"/></svg><span>Alçaq</span></button><button data-b="16" class="high"><svg viewBox="0 0 24 24"><path d="M5 19Q8 7 19 6M12 4l8 2-4 7" fill="none"/><circle cx="5" cy="17" r="4"/></svg><span>Hündür</span></button><button data-b="4" class="jump"><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><span>Tullan</span></button></div>
+</div>
+<div id="big" role="status" aria-live="polite"><b></b><small></small></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="ov" id="menu" hidden>
+  <h1>Kəllə Topu</h1>
+  <section id="who" aria-label="Oyunçunuz">
+    <div class="stage"><button id="cPrev" aria-label="Əvvəlki oyunçu">‹</button><canvas id="hero" aria-hidden="true"></canvas><button id="cNext" aria-label="Növbəti oyunçu">›</button></div>
+    <h2 id="cName"></h2>
+    <dl id="cStat"><dt>Sürət</dt><dd><i></i></dd><dt>Tullanma</dt><dd><i></i></dd><dt>Zərbə</dt><dd><i></i></dd></dl>
+  </section>
+  <section id="play">
+    <div id="setup">
+      <h3 id="lbDur">Matçın vaxtı</h3>
+      <div class="seg" id="dur" role="group" aria-labelledby="lbDur"><button data-v="60">60 san</button><button data-v="90">90 san</button><button data-v="180">3 dəq</button></div>
+      <h3 id="lbBot">Bota qarşı</h3>
+      <div class="three" id="lv" role="group" aria-labelledby="lbBot"><button data-v="0">Asan</button><button data-v="1">Orta</button><button data-v="2">Çətin</button></div>
+      <h3>Dostunuzla onlayn</h3>
+      <div class="row"><button id="bNew" class="pri">Otaq yarat</button><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
+    </div>
+    <div id="room" hidden><h3>Otaq kodu</h3><strong id="codeBig"></strong><p id="rText"></p><p class="dim">İstəsəniz, yuxarıdakı mikrofon düyməsi ilə səsli danışın. Məcburi deyil.</p><div class="row"><button id="copyL" class="pri">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
+    <p id="stat" role="status"></p>
+  </section>
+  <section id="pows">
+    <h3>Supergüclər <span id="pCnt"></span></h3>
+    <div id="pGrid"></div>
+    <p id="pInfo" class="dim"></p>
+  </section>
+  <section id="help">
+    <details><summary>Necə oynanılır</summary><ul>
+      <li class="d"><kbd>←</kbd> <kbd>→</kbd> və ya <kbd>A</kbd> <kbd>D</kbd>: qaçmaq. <kbd>↑</kbd>, <kbd>W</kbd> və ya <kbd>Boşluq</kbd>: tullanmaq.</li>
+      <li class="d"><kbd>X</kbd> və ya <kbd>J</kbd>: alçaq zərbə. <kbd>C</kbd> və ya <kbd>K</kbd>: hündür zərbə. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>: supergüclər.</li>
+      <li class="t">Sol tərəfdəki oxlarla qaçın, sağdakı düymələrlə tullanın və zərbə vurun. Supergüclər ortadadır.</li>
+      <li>Siz həmişə soldasınız, qolu sağdakı qapıya vurursunuz.</li>
+      <li>Tullananda topa başla vurun: zərbə güclənir.</li>
+      <li>Ayağınız rəqibə dəysə, o bir anlıq dayanır.</li>
+      <li>Enerji özü dolur. Dolan supergücün düyməsi parlayır.</li>
+      <li>Heç-heçə olsa, 45 saniyəlik qızıl qol vaxtı başlayır: ilk qol matçı bitirir.</li>
+    </ul></details>
+    <button id="snd" class="lnk"></button>
+  </section>
+</div>
+
+<div class="ov mid" id="pause" hidden><div class="card"><h2>Fasilə</h2><p id="pLead" class="dim"></p><button id="pGo" class="pri">Davam et</button><button id="pSnd"></button><button id="pOut">Matçdan çıx</button></div></div>
+<div class="ov mid" id="end" hidden><div class="card"><h2 id="eT"></h2><div id="eS"></div><p id="eL" class="dim"></p><button id="eGo" class="pri"></button><button id="eOut">Menyu</button></div></div>
+<script src="engine.js?v=1"></script>
+<script src="faces.js?v=1"></script>
+<script src="scene.js?v=1"></script>
+<script src="sfx.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

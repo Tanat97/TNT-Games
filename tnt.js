@@ -39,7 +39,8 @@
     mafia:   { id: 'mafia',   name: 'Mafiya',            cx: 3, min: 30, pl: '4 - 12', desc: 'Şəhər yatır, mafiya oyaqdır. Gizli kartınızı alın, sərbəst dəqiqədə danışın, 30 saniyəlik sözünüzü deyin və 15 saniyəyə səs verin. Komissar, həkim və Don ilə səsli dedektiv oyunu. Yalnız onlayn, mikrofon məcburidir, 12 nəfərədək.', added: 32 },
     tennis:  { id: 'tennis',  name: 'Stolüstü tennis',   cx: 3, min: 10, pl: '2',     desc: 'Birinci şəxsin gözü ilə 3D stolüstü tennis: raket sizin əlinizdədir. Real top fizikası, topspin, kəsmə və smeş, rəsmi 11 xallıq qaydalar. Dostunuzla onlayn və ya 3 səviyyəli bota qarşı.', added: 33 },
     dino:    { id: 'dino',    name: 'Dino Laboratoriyası', cx: 3, min: 45, pl: '1 - 8', desc: 'Realistik 3D laboratoriya: nəhəng yumurtanı açın, çıxan dinozavrı yemləyin, müalicə edin və böyüdün. DNT-ni oxuyub klonlayın, cütləşdirib yeni nəsillər yetişdirin. Alim və ya laborant olun, tək və ya 8 nəfərədək onlayn, səsli söhbətlə.', added: 35 },
-    patrul:  { id: 'patrul',  name: 'Yol Patrulu', cx: 3, min: 30, pl: '1 - 4', desc: '3D polis postu: maşınları saxlayın, sənədləri tutuşdurun, gizlədilmiş yükü tapın, qaçanı təqib edib tutun. Hər növbənin norması artır, qazancla itinizi, radarı və patrul maşınını gücləndirirsiniz. Tək və ya 4 nəfərədək birlikdə, səsli söhbətlə.', added: 36 }
+    patrul:  { id: 'patrul',  name: 'Yol Patrulu', cx: 3, min: 30, pl: '1 - 4', desc: '3D polis postu: maşınları saxlayın, sənədləri tutuşdurun, gizlədilmiş yükü tapın, qaçanı təqib edib tutun. Hər növbənin norması artır, qazancla itinizi, radarı və patrul maşınını gücləndirirsiniz. Tək və ya 4 nəfərədək birlikdə, səsli söhbətlə.', added: 36 },
+    kelle:   { id: 'kelle',   name: 'Kəllə Topu', cx: 2, min: 3, pl: '2', desc: 'Böyük başlı futbolçular, 1 × 1: topa başla və ayaqla vurun, qol atın. 8 oyunçu, 8 supergüc: rəqibi dondurun, divar qaldırın, odlu zərbə vurun. Dostunuzla onlayn, istəsəniz səsli söhbətlə, və ya 3 səviyyəli bota qarşı.', added: 37 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -76,7 +77,7 @@
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay|krab|butulka|mafia|tennis|dino|patrul)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay|krab|butulka|mafia|tennis|dino|patrul|kelle)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */
