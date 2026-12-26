@@ -175,11 +175,11 @@
   const look = { x: 0, y: 1, z: 0 };
   function draw(dt) {
     const menu = G.mode === 'menu', s = G.me;
-    [0, 1].forEach(i => { const p = P[i], r = S.rigs[i], b = G.b; r.update(dt, { x: p.x + p.ox, y: p.y + p.oy, z: p.z + p.oz, tilt: p.tilt, hold: p.hold, hx: r.bx + 0.02, hy: TH + 0.2, hz: HL + 0.2, look: b ? { x: b.x * sgn(i), y: b.y, z: b.z * sgn(i) } : { x: 0, y: 1.4, z: -2 } }); });
+    [0, 1].forEach(i => { const p = P[i], r = S.rigs[i], b = G.b; r.update(dt, { x: p.x + p.ox, y: p.y + p.oy, z: p.z + p.oz, tilt: p.tilt, hold: p.hold, hx: p.x - 0.31, hy: TH + 0.2, hz: HL + 0.2, look: b ? { x: b.x * sgn(i), y: b.y, z: b.z * sgn(i) } : { x: 0, y: 1.4, z: -2 } }); });
     let b = G.b; if (!b && (G.phase === 'ready') && G.M) { const p = palm(G.sv); b = { x: p[0], y: p[1], z: p[2], vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, held: true }; }
     if (b && G.blend) { const q = G.blend, k = Math.exp(-dt * 22); q[0] *= k; q[1] *= k; q[2] *= k; if (Math.hypot(...q) < 0.004) G.blend = null; else b = Object.assign({}, b, { x: b.x + q[0], y: b.y + q[1], z: b.z + q[2] }); }
     S.ball(b || {}, dt, !!b && !menu); const pl = G.plan && G.R && !G.R.done && other(G.R.hit) === s && G.ring && !(G.mode === 'bot' && G.level === 2) ? G.plan : null; S.mark(pl, pl ? (pl.n - G.k) * DT : 0);
-    const lk = b ? { x: b.x * sgn(s), y: b.y, z: b.z * sgn(s) } : { x: 0, y: 1, z: 0 }; look.x = lk.x; look.y = lk.y; look.z = lk.z; S.render(dt, { menu, look, serve: G.phase === 'ready' && G.sv === s });
+    const lk = b ? { x: b.x * sgn(s), y: b.y, z: b.z * sgn(s) } : { x: 0, y: 1, z: 0 }; look.x = lk.x; look.y = lk.y; look.z = lk.z; S.render(dt, { menu, look, rx: P[s].x, serve: G.phase === 'ready' && G.sv === s });
   }
   let lastT = 0, slow = 0, fr = 0, sendT = 0, pingT = 0;
   function tick(dt) { if (mine()) frame(dt); net(dt); }
@@ -269,5 +269,5 @@
   }
   window.TTGame = { G, P, inp, tick, draw, press, startBot };
   const fonts = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('italic 800 40px "Barlow Condensed"'), new Promise(r => setTimeout(r, 1800))]).catch(() => {}) : Promise.resolve();
-  fonts.then(() => setTimeout(boot, 30));
+  Promise.all([fonts, S.load()]).then(() => setTimeout(boot, 30));
 })();

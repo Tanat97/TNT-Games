@@ -87,13 +87,13 @@
     M.cloth = std({ vertexColors: true, normalMap: tex(normal(weave, 128, 2.2), 4), normalScale: new T.Vector2(0.28, 0.28), roughness: 0.86, envMapIntensity: 0.5 });
     M.shoe = std({ vertexColors: true, normalMap: tex(normal(weave, 128, 2), 3), normalScale: new T.Vector2(0.4, 0.4), roughness: 0.55 });
     M.hair = std({ vertexColors: true, roughness: 0.6, normalMap: tex(normal(n2, 256, 4), 2, 1) });
-    M.eye = std({ color: 0xf4f1ea, roughness: 0.15 }); M.iris = std({ color: 0x2a1a10, roughness: 0.1 });
+    M.eye = std({ color: 0xcfc4b8, roughness: 0.25 }); M.iris = std({ color: 0x2a1a10, roughness: 0.1 });
     /* taxta */
     const wood = paint(n3, 512, (h, x, y) => { const g = 0.5 + 0.5 * Math.sin((x + h * 90) * 0.35), f = n3[(y >> 4) * 512 + x], k = 0.8 + 0.14 * g + 0.2 * (f - 0.5); return [214 * k, 168 * k, 112 * k]; });
     M.wood = std({ map: tex(wood, 5, 5, true), roughness: 0.5 }); M.woodDark = std({ map: tex(wood, 8, 8, true), color: 0x9a6a45, roughness: 0.45 });
     /* rezin: xırda nahamarlıq, istifadə izləri */
     const wear = noise(256, 6, 4), rub = (r, g, b) => tex(paint(wear, 256, (h, x, y) => { const k = 0.86 + h * 0.26 + (n2[y * 256 + x] - 0.5) * 0.06; return [r * k, g * k, b * k]; }), 7, 7, true), rough = tex(paint(wear, 256, h => { const k = 95 + h * 90; return [k, k, k]; }), 7, 7);
-    M.red = std({ map: rub(196, 26, 30), roughnessMap: rough, roughness: 1, normalMap: tex(normal(n2, 256, 1.2), 14) }); M.black = std({ map: rub(26, 26, 29), roughnessMap: rough, roughness: 1, normalMap: tex(normal(n2, 256, 1.2), 14) });
+    const rn = new T.Vector2(0.3, 0.3); M.red = std({ normalScale: rn, map: rub(196, 26, 30), roughnessMap: rough, roughness: 1, normalMap: tex(normal(n2, 256, 1.2), 14) }); M.black = std({ normalScale: rn, map: rub(44, 44, 48), roughnessMap: rough, roughness: 1, normalMap: tex(normal(n2, 256, 1.2), 14) });
     M.sponge = std({ color: 0xe0a63a, roughness: 0.95 }); M.tape = std({ color: 0x14233f, roughness: 0.6 });
     M.steel = std({ color: 0x9aa3ad, metalness: 0.85, roughness: 0.35 }); M.dark = std({ color: 0x15181d, metalness: 0.3, roughness: 0.6 }); M.tyre = std({ color: 0x121212, roughness: 0.9 });
     M.grain = normal(noise(1024, 512, 1), 1024, 1.2); M.n1 = n1; M.n2 = n2; M.n3 = n3;
@@ -164,6 +164,49 @@
     [1, -1].forEach(s => { const st = new T.Mesh(new T.BoxGeometry(0.006, 0.1, 0.0015), M.tape); st.position.set(0, -0.132, s * 0.0118); st.rotation.x = -s * 0.012; g.add(st); }); return g;
   }
 
+  /* ---------- əl ----------
+     Əsas forma: WebXR generic-hand (W3C Immersive Web, MIT lisenziyası). Skelet pozaya salınır, sonra adi toxunmaz tora çevrilir.
+     Model fəzası (sağ əl): barmaqlar −y, ovuc −x, baş barmaq −z. Model yüklənməsə, sadə əl işlənir. */
+  const HAND_URL = 'https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0.20/dist/profiles/generic-hand/right.glb';
+  let HAND = null; const WR = v3(0.0385, 0.07, 0.009), FN = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'];
+  function parseHand(buf) {
+    const dv = new DataView(buf), n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))), bin = 28 + n;
+    const acc = i => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], C = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], A = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType], st = v.byteStride || C * A.BYTES_PER_ELEMENT, off = bin + (v.byteOffset || 0) + (a.byteOffset || 0), out = new Float32Array(a.count * C); for (let q = 0; q < a.count; q++) { const t = new A(buf.slice(off + q * st, off + q * st + C * A.BYTES_PER_ELEMENT)); for (let c = 0; c < C; c++) out[q * C + c] = t[c]; } return out; };
+    const pr = j.meshes[0].primitives[0], J = {}, order = j.skins[0].joints.map(i => { const d = j.nodes[i], t = d.translation, q = new T.Quaternion(...(d.rotation || [0, 0, 0, 1])); J[d.name] = { p: v3(...t), ax: v3(1, 0, 0).applyQuaternion(q), up: v3(0, 1, 0).applyQuaternion(q) }; return d.name; });
+    let pos = Array.from(acc(pr.attributes.POSITION)), idx = Array.from(acc(pr.indices)); const nor = Array.from(acc(pr.attributes.NORMAL)), si = acc(pr.attributes.JOINTS_0), sw = acc(pr.attributes.WEIGHTS_0), w = []; for (let i = 0; i < pos.length / 3; i++) { const m = {}; for (let c = 0; c < 4; c++) if (sw[i * 4 + c] > 0.001) m[order[si[i * 4 + c]]] = (m[order[si[i * 4 + c]]] || 0) + sw[i * 4 + c]; w.push(m); }
+    /* tikiş yerlərini birləşdir, sonra iki dəfə hamar böl: dırnaq və oynaqların rəngi üçün */
+    const key = {}, map = [], P = [], Nn = [], W = []; for (let i = 0; i < w.length; i++) { const k = [0, 1, 2].map(c => Math.round(pos[i * 3 + c] * 2e4)).join(); if (key[k] === undefined) { key[k] = P.length; P.push(v3().fromArray(pos, i * 3)); Nn.push(v3()); W.push(w[i]); } map[i] = key[k]; Nn[key[k]].add(v3().fromArray(nor, i * 3)); }
+    Nn.forEach(q => q.normalize()); idx = idx.map(i => map[i]);
+    for (let lv = 0; lv < 2; lv++) {
+      const mid = {}, out = [], half = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (mid[k] !== undefined) return mid[k]; const pa = P[a], pb = P[b], m = pa.clone().add(pb).multiplyScalar(0.5), q = m.clone(), a1 = Nn[a].dot(v3().subVectors(m, pa)), b1 = Nn[b].dot(v3().subVectors(m, pb)); q.addScaledVector(Nn[a], -a1 * 0.3).addScaledVector(Nn[b], -b1 * 0.3); const ww = {}; [W[a], W[b]].forEach(x => { for (const n2 in x) ww[n2] = (ww[n2] || 0) + x[n2] / 2; }); P.push(q); Nn.push(Nn[a].clone().add(Nn[b]).normalize()); W.push(ww); return (mid[k] = P.length - 1); };
+      for (let i = 0; i < idx.length; i += 3) { const [a, b, c] = [idx[i], idx[i + 1], idx[i + 2]]; if (a === b || b === c || a === c) continue; const d = half(a, b), e = half(b, c), f = half(c, a); out.push(a, d, f, d, b, e, f, e, c, d, e, f); } idx = out;
+    }
+    return { J, P, W, idx };
+  }
+  /* pose: {f: [[MCP, PIP, DIP, yana] × 4], t: [CMC, MCP, IP, içəri]}, dərəcə ilə */
+  function bakeHand(pose, sk, left, place) {
+    const { J, P, W, idx } = HAND, D = Math.PI / 180, A = { wrist: new T.Matrix4() }, rot = (par, n, list) => { const p = J[n].p, m = new T.Matrix4().makeTranslation(p.x, p.y, p.z); list.forEach(([ax, a]) => m.multiply(new T.Matrix4().makeRotationAxis(ax, a * D))); m.multiply(new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z)); return (A[n] = par.clone().multiply(m)); };
+    FN.forEach((f, i) => { const q = pose.f[i], h = f + '-phalanx-', a = n => J[n].ax; let m = A[f + '-metacarpal'] = A.wrist.clone(); m = rot(m, h + 'proximal', [[J[h + 'proximal'].up, q[3] || 0], [a(h + 'proximal'), -q[0]]]); m = rot(m, h + 'intermediate', [[a(h + 'intermediate'), -q[1]]]); m = rot(m, h + 'distal', [[a(h + 'distal'), -q[2]]]); A[f + '-tip'] = m; });
+    { const q = pose.t; let m = rot(A.wrist, 'thumb-metacarpal', [[v3(0, 1, 0), q[3]], [J['thumb-metacarpal'].ax, -q[0]]]); m = rot(m, 'thumb-phalanx-proximal', [[J['thumb-phalanx-proximal'].ax, -q[1]]]); m = rot(m, 'thumb-phalanx-distal', [[J['thumb-phalanx-distal'].ax, -q[2]]]); A['thumb-tip'] = m; }
+    const base = new T.Color(sk), pink = new T.Color('#b4553f'), pale = new T.Color('#f0c0a4'), nail = new T.Color('#eebfae'), dark = new T.Color('#8d5038'), pos = [], col = [], uv = [], out = v3(), q = v3(), t = v3(), C = new T.Color();
+    const joints = [], nails = []; FN.forEach(f => { joints.push([J[f + '-phalanx-proximal'], 0.011, 0.34], [J[f + '-phalanx-intermediate'], 0.0085, 0.42], [J[f + '-phalanx-distal'], 0.006, 0.3]); }); joints.push([J['thumb-phalanx-distal'], 0.0085, 0.35], [J['thumb-phalanx-proximal'], 0.01, 0.25]);
+    [...FN, 'thumb'].forEach(f => { const a = J[f + '-phalanx-distal'], b = J[f + '-tip'], d = v3().subVectors(b.p, a.p), th = f === 'thumb', u = a.up.clone().addScaledVector(d.clone().normalize(), -a.up.dot(d.clone().normalize())).normalize(); nails.push({ c: a.p.clone().addScaledVector(d, th ? 0.92 : 0.86).addScaledVector(u, th ? 0.0075 : 0.006), d: d.clone().normalize(), u, x: v3().crossVectors(u, d).normalize(), w: th ? 0.0066 : f[0] === 'p' ? 0.0042 : 0.0052, l: th ? 0.0082 : f[0] === 'p' ? 0.0052 : 0.0066, tip: b.p }); });
+    P.forEach((p, i) => {
+      out.set(0, 0, 0); let s0 = 0; for (const n in W[i]) { const w = W[i][n], m = A[n] || A.wrist; q.copy(p).applyMatrix4(m); out.addScaledVector(q, w); s0 += w; } out.multiplyScalar(1 / s0);
+      C.copy(base); const palm = clamp((0.031 - p.x) / 0.016, 0, 1) * clamp((0.045 - p.y) / 0.03, 0, 1); C.lerp(pale, palm * 0.3); joints.forEach(([j, r0, k]) => { t.copy(j.p).addScaledVector(j.up, 0.008); const d = t.distanceTo(p) / r0; if (d < 1.6) C.lerp(pink, k * Math.exp(-d * d * 1.6)); });
+      nails.forEach(n => { const d = p.distanceTo(n.tip); if (d < 0.014) C.lerp(pink, 0.22 * (1 - d / 0.014)); t.subVectors(p, n.c); if (Math.abs(t.dot(n.u)) < 0.0055) { const e = Math.hypot(t.dot(n.x) / n.w, t.dot(n.d) / n.l); if (e < 1) C.copy(nail); else if (e < 1.35) C.lerp(dark, 0.3); } });
+      if (left) out.x = -out.x + 2 * WR.x; place(out); pos.push(out.x, out.y, out.z); uv.push(p.z * 14, p.y * 14); C.convertSRGBToLinear(); col.push(C.r, C.g, C.b);
+    });
+    const g = new T.BufferGeometry(), ix = idx.slice(); if (left) for (let i = 0; i < ix.length; i += 3) { const k = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = k; } g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+  }
+  /* Raket əldə: sap ovucda çəpinə yatır, şəhadət barmağı qara rezinin altı boyunca, baş barmaq qırmızı tərəfdə */
+  const TIP = v3(0, -0.7, -0.714).normalize(), GRIP = v3(0.0095, -0.012, 0.004), CEN = GRIP.clone().addScaledVector(TIP, 0.13), KZ = v3(-1, 0, 0), KX = v3().crossVectors(TIP, KZ), KQ = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(KX, TIP, KZ)), KI = KQ.clone().invert();
+  const toRacket = v => v.sub(CEN).applyQuaternion(KI);
+  const realGrip = sk => bakeHand({ f: [[3, 12, 10, 24], [52, 72, 42, 0], [58, 76, 42, 0], [62, 74, 40, 0]], t: [16, 14, 22, 0] }, sk, false, toRacket);
+  /* Sərbəst sol əl: bilək başlanğıcda, barmaqlar −z, ovuc +y, baş barmaq −x */
+  const toFree = v => v.set(v.z - WR.z, v.x - WR.x, v.y - WR.y);
+  const freeHand = (sk, open) => bakeHand(open ? { f: [[4, 9, 6, -4], [5, 9, 6, 0], [7, 10, 6, 2], [9, 12, 7, 6]], t: [-4, 4, 6, 0] } : { f: [[24, 34, 18, -2], [31, 40, 22, 0], [37, 44, 24, 0], [42, 44, 24, 2]], t: [8, 14, 18, 0] }, sk, true, toFree);
+
   /* ---------- oyunçu ---------- */
   const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
   function gripHand(sk) {
@@ -184,7 +227,7 @@
     const g = new T.Group(), add = (geo, m, p) => { const q = new T.Mesh(geo, m); q.castShadow = true; q.receiveShadow = true; if (p) q.position.set(...p); g.add(q); return q; }, lip = '#b4695a', brow = o.hair;
     add(blob([{ a: [0, 0.065, 0.012], e: [0.0745, 0.092, 0.094] }, { a: [0, 0.0, -0.018], e: [0.058, 0.078, 0.07], k: 0.04 }, { a: [0, -0.062, -0.062], r: 0.0165, k: 0.03 }, { a: [-0.038, 0.052, -0.068], b: [0.038, 0.052, -0.068], r: 0.0125, k: 0.02 }, { a: [0, 0.04, -0.082], b: [0, 0.007, -0.102], r: 0.0068, r2: 0.0098, k: 0.012 }, { a: [-0.011, 0.004, -0.09], b: [0.011, 0.004, -0.09], r: 0.0068, k: 0.008 }, { a: [-0.04, 0.008, -0.055], r: 0.021, k: 0.03 }, { a: [0.04, 0.008, -0.055], r: 0.021, k: 0.03 }, { cut: 1, a: [-0.031, 0.034, -0.094], r: 0.0125, k: 0.012 }, { cut: 1, a: [0.031, 0.034, -0.094], r: 0.0125, k: 0.012 }, { a: [-0.017, -0.0265, -0.078], b: [0.017, -0.0265, -0.078], r: 0.0062, k: 0.006 }, { a: [-0.014, -0.035, -0.077], b: [0.014, -0.035, -0.077], r: 0.0066, k: 0.004 }, { a: [-0.076, 0.022, 0.012], e: [0.009, 0.03, 0.017], k: 0.008 }, { a: [0.076, 0.022, 0.012], e: [0.009, 0.03, 0.017], k: 0.008 }, { a: [0, -0.03, 0.03], b: [0, -0.17, 0.045], r: 0.05, r2: 0.058, k: 0.035 }], 0.0048, { k: 0.012, uv: 9, color: (x, y, z) => z < -0.07 && Math.abs(x) < 0.022 && y < -0.021 && y > -0.041 ? lip : z < -0.045 && y < 0.0 && y > -0.075 && o.beard ? shade(sk, 0.8) : Math.abs(x) < 0.05 && Math.abs(x) > 0.012 && Math.abs(y - 0.054 + Math.abs(x) * 0.06) < 0.0052 && z < -0.055 ? brow : sk }), M.skin);
     add(blob([{ a: [0, 0.075, 0.017], e: [0.082, 0.098, 0.1] }, { a: [-0.02, 0.15, -0.035], b: [0.035, 0.155, -0.03], r: 0.024, k: 0.03 }, { cut: 1, a: [0, 0.01, -0.11], e: [0.072, 0.088, 0.1], k: 0.012 }, { cut: 1, a: [0, -0.075, 0.0], e: [0.14, 0.085, 0.14], k: 0.012 }, { cut: 1, a: [-0.08, 0.02, -0.01], r: 0.032, k: 0.01 }, { cut: 1, a: [0.08, 0.02, -0.01], r: 0.032, k: 0.01 }], 0.0055, { k: 0.02, uv: 12, disp: (x, y, z) => Math.sin(x * 190 + z * 60) * Math.sin(z * 150 + y * 70) * 0.0022, color: (x, y, z) => shade(o.hair, 0.85 + 0.35 * Math.abs(Math.sin(x * 170 + z * 50))) }), M.hair);
-    [-1, 1].forEach(s => { add(new T.SphereGeometry(0.0122, 18, 14), M.eye, [s * 0.031, 0.034, -0.0785]); add(new T.SphereGeometry(0.0062, 14, 10), M.iris, [s * 0.031, 0.0335, -0.0862]); });
+    [-1, 1].forEach(s => { add(new T.SphereGeometry(0.0112, 18, 14), M.eye, [s * 0.031, 0.033, -0.0752]); add(new T.SphereGeometry(0.0064, 14, 10), M.iris, [s * 0.031, 0.033, -0.0808]); });
     return g;
   }
   const hidden = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -194,23 +237,24 @@
   function joint(A, B, l1, l2, pole, out) { _a.subVectors(B, A); const d = clamp(_a.length(), 0.05, 9), k = d > (l1 + l2) * 0.995 ? d / (l1 + l2) / 0.995 : 1, a = l1 * k, b = l2 * k; _a.multiplyScalar(1 / d); const p = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - p * p)); _b.copy(pole).addScaledVector(_a, -pole.dot(_a)).normalize(); return out.copy(A).addScaledVector(_a, p).addScaledVector(_b, h); }
 
   const GEO = {}, HEAD = {};
+  const POLE = v3(0.42, -0.86, 0.28).normalize();
   class Rig {
     constructor(side, o) {
       this.side = side; this.o = o; const g = this.g = new T.Group(); if (side) g.rotation.y = Math.PI; scene.add(g); const sk = o.skin, wr = (x, y, z) => Math.sin(y * 85 + x * 40 + Math.sin(z * 50)) * Math.sin(x * 55 - z * 65) * 0.0022;
       const geo = (k, f) => GEO[side + k] || (GEO[side + k] = f()), put = (geo, m, p) => { const q = new T.Mesh(geo, m); q.castShadow = q.receiveShadow = true; (p || g).add(q); return q; };
-      this.racket = racket(); g.add(this.racket); put(geo('grip', () => gripHand(sk)), M.skin, this.racket);
-      this.lh = new T.Group(); g.add(this.lh); put(geo('open', () => openHand(sk)), M.skin, this.lh);
+      this.racket = racket(); g.add(this.racket); put(geo('grip', () => HAND ? realGrip(sk) : gripHand(sk)), M.skin, this.racket);
+      this.lh = new T.Group(); g.add(this.lh); this.lhm = HAND ? [put(geo('open', () => freeHand(sk, true)), M.skin, this.lh), put(geo('free', () => freeHand(sk, false)), M.skin, this.lh)] : [put(geo('open', () => openHand(sk)), M.skin, this.lh)];
       const upG = geo('upG', () => blob([{ a: [0, 0, 0], b: [0, 0.29, 0], r: 0.047, r2: 0.036 }, { a: [0, 0.13, -0.012], e: [0.04, 0.085, 0.042] }], 0.0085, { k: 0.02, color: () => sk }));
       const slG = geo('slG', () => blob([{ a: [0, -0.02, 0], b: [0, 0.17, 0], r: 0.066, r2: 0.061 }, { cut: 1, a: [0, 0.21, 0], b: [0, 0.3, 0], r: 0.052 }], 0.009, { k: 0.012, disp: (x, y, z) => wr(x, y, z) * 0.7, color: (x, y) => y > 0.198 ? o.trim : y > 0.165 ? shade(o.shirt, 0.9) : o.shirt }));
       const slS = geo('slS', () => blob([{ a: [0, -0.02, 0], b: [0, 0.1, 0], r: 0.058, r2: 0.054 }, { cut: 1, a: [0, 0.14, 0], b: [0, 0.24, 0], r: 0.047 }], 0.007, { k: 0.01, disp: (x, y, z) => wr(x, y, z), color: (x, y) => y > 0.128 ? o.trim : o.shirt }));
-      const foG = geo('foG', () => blob([{ a: [0, 0, 0], b: [0, 0.25, 0], r: 0.038, r2: 0.0245 }, { a: [0, 0.075, 0], e: [0.044, 0.085, 0.04] }], 0.0075, { k: 0.02, color: () => sk }));
+const elb = shade(sk, 0.9), foG = geo('foG', () => blob([{ a: [0, 0, 0], b: [0, 0.16, 0], r: 0.0385, r2: 0.033 }, { a: [0.006, 0.075, -0.004], e: [0.041, 0.088, 0.044], k: 0.03 }, { a: [0, 0.14, -0.006], b: [0, 0.268, -0.0095], r: 0.029, r2: 0.0195, k: 0.03 }, { a: [0, 0.14, 0.006], b: [0, 0.268, 0.0095], r: 0.029, r2: 0.0195, k: 0.03 }, { a: [0, -0.012, 0.02], r: 0.026, k: 0.03 }], 0.0062, { k: 0.02, uv: 9, color: (x, y, z) => y < 0.012 && z > 0.015 ? elb : sk })), baG = geo('baG', () => blob([{ a: [0, 0.2, -0.007], b: [0, 0.243, -0.008], r: 0.0305 }, { a: [0, 0.2, 0.007], b: [0, 0.243, 0.008], r: 0.0305 }, { cut: 1, a: [0, 0.14, 0], b: [0, 0.176, 0], r: 0.036, k: 0.008 }, { cut: 1, a: [0, 0.267, 0], b: [0, 0.31, 0], r: 0.036, k: 0.008 }], 0.0048, { k: 0.015, uv: 16, disp: (x, y, z) => Math.sin(y * 700) * 0.0007, color: (x, y) => Math.abs(y - 0.221) < 0.006 ? o.band : '#f1f1ec' }));
       const thG = geo('thG', () => blob([{ a: [0, 0.14, 0], b: [0, 0.42, 0], r: 0.072, r2: 0.053 }], 0.013, { k: 0.02, color: () => sk }));
       const shG = geo('shG', () => blob([{ a: [0, 0.02, 0], b: [0, 0.27, 0], r: 0.098, r2: 0.094 }, { cut: 1, a: [0, 0.33, 0], b: [0, 0.5, 0], r: 0.08 }], 0.012, { k: 0.015, disp: (x, y, z) => wr(x, y, z) * 1.1, color: (x, y, z) => Math.abs(z) < 0.016 && Math.abs(x) > 0.05 ? o.trim : o.shorts }));
       const caG = geo('caG', () => blob([{ a: [0, 0, 0], b: [0, 0.41, 0], r: 0.05, r2: 0.033 }, { a: [0, 0.13, 0.022], e: [0.05, 0.12, 0.05] }, { a: [0, 0.0, -0.018], e: [0.038, 0.045, 0.038] }], 0.0095, { k: 0.03, color: () => sk }));
       const soG = geo('soG', () => blob([{ a: [0, 0.27, 0], b: [0, 0.41, 0], r: 0.044, r2: 0.04 }], 0.0085, { disp: (x, y) => Math.sin(y * 260) * 0.0011, color: (x, y) => y < 0.262 ? o.trim : '#eceeea' }));
       const foot = geo('foot', () => blob([{ a: [0, 0.052, 0.05], e: [0.037, 0.045, 0.046] }, { a: [0, 0.05, -0.02], e: [0.041, 0.042, 0.075], k: 0.03 }, { a: [0, 0.036, -0.115], e: [0.046, 0.032, 0.07], k: 0.03 }, { a: [0, 0.09, 0.03], b: [0, 0.075, 0.03], r: 0.043, k: 0.025 }, { a: [0, 0.014, 0.05], e: [0.042, 0.016, 0.052], k: 0.01 }, { a: [0, 0.014, -0.05], e: [0.045, 0.015, 0.13], k: 0.01 }, { cut: 1, a: [0, 0.16, 0.03], r: 0.036, k: 0.01 }], 0.0062, { k: 0.015, uv: 10, color: (x, y, z) => y < 0.02 ? (y < 0.007 ? '#a8713c' : '#f3f3ef') : y < 0.03 && z < -0.12 ? '#f3f3ef' : Math.abs(x) > 0.022 && Math.abs(z + 0.02 + (y - 0.05) * 0.9) < 0.011 ? o.trim : Math.abs(x) > 0.022 && Math.abs(z - 0.012 + (y - 0.05) * 0.9) < 0.007 ? o.trim : Math.abs(x) < 0.016 && z < -0.005 && z > -0.1 && y > 0.05 ? (Math.sin(z * 420) > 0.1 ? '#ffffff' : shade(o.shoe, 0.75)) : o.shoe }));
       const limb = (a, b) => [0, 1].map(() => { const p = new T.Group(); a.forEach(x => put(x[0], x[1], p)); g.add(p); const q = new T.Group(); b.forEach(x => put(x[0], x[1], q)); g.add(q); return [p, q]; });
-      this.arms = limb(o.self ? [[upG, M.skin], [slS, M.cloth]] : [[upG, M.skin], [slG, M.cloth]], [[foG, M.skin]]); this.legs = limb([[thG, M.skin], [shG, M.cloth]], [[caG, M.skin], [soG, M.cloth]]);
+      this.arms = limb(o.self ? [[upG, M.skin], [slS, M.cloth]] : [[upG, M.skin], [slG, M.cloth]], [[foG, M.skin]]); put(baG, M.cloth, this.arms[0][1]); this.legs = limb([[thG, M.skin], [shG, M.cloth]], [[caG, M.skin], [soG, M.cloth]]);
       this.feet = [0, 1].map(() => { const f = new T.Group(); put(foot, M.shoe, f); g.add(f); const s = S.ao(0.22, 0.42, 0.5, 0, 0, f); s.position.y = 0.007; return f; });
       const tg = this.torso = new T.Group(); g.add(tg);
       put(geo('torso', () => blob([{ a: [0, 0.03, 0], e: [0.158, 0.13, 0.118], k: 0.05 }, { a: [0, 0.18, 0], e: [0.138, 0.15, 0.1], k: 0.06 }, { a: [0, 0.36, 0], e: [0.168, 0.18, 0.118], k: 0.06 }, { a: [-0.145, 0.475, 0.01], b: [0.145, 0.475, 0.01], r: 0.056, k: 0.05 }, { a: [0, 0.53, 0.01], e: [0.075, 0.05, 0.062], k: 0.04 }], 0.0125, { k: 0.05, uv: 9, disp: (x, y, z) => wr(x, y, z) * 0.35 + Math.sin(y * 46 + x * 14 + Math.sin(x * 21) * 1.2) * 0.0022 * Math.max(0, 1 - Math.abs(y - 0.14) * 5), color: (x, y, z, a, b, c) => y < 0.035 ? o.shorts : y > 0.553 ? o.trim : (z < 0 && Math.abs(y - 0.34 - x * 0.35) < 0.03) ? o.trim : (Math.abs(a) > 0.86 ? shade(o.shirt, 0.72) : o.shirt) })), M.cloth, tg);
@@ -222,26 +266,31 @@
     /* st: {x,y,z} raketin yerli yeri, hold: 0..1 servis topu ovucda, tilt */
     update(dt, st) {
       const o = this.o, self = o.self; this.t += dt; const breathe = Math.sin(this.t * 2.1) * 0.006;
-      const bx = st.x * 0.72 - 0.13, bz = st.z + (self ? 0.6 : 0.62), k = 1 - Math.exp(-dt * 9); this.bx += (bx - this.bx) * k; this.bz += (Math.max(HL + 0.32, bz) - this.bz) * k;
-      this.fh += ((st.x - this.bx > (this.fh > 0.5 ? -0.05 : 0.05) ? 1 : 0) - this.fh) * (1 - Math.exp(-dt * 16)); this.tilt += ((st.tilt || 0) - this.tilt) * k; this.hold += ((st.hold || 0) - this.hold) * (1 - Math.exp(-dt * 10));
+      this.fw = st.x > (this.fw ? 0.02 : 0.2) ? 1 : 0; const bx = st.x - (this.fw ? lerp(0.5, 0.24, this.hold) : 0.04), bz = st.z + (self ? 0.42 : 0.52), k = 1 - Math.exp(-dt * 9); this.bx += (bx - this.bx) * (1 - Math.exp(-dt * 7)); this.bz += (Math.max(HL + 0.32, bz) - this.bz) * k;
+      this.fh += (this.fw - this.fh) * (1 - Math.exp(-dt * 14)); this.tilt += ((st.tilt || 0) - this.tilt) * k; this.hold += ((st.hold || 0) - this.hold) * (1 - Math.exp(-dt * 10));
       this.swv += (-this.sw * 190 - this.swv * 17) * dt; this.sw += this.swv * dt; const sw = this.sw;
       /* raket */
-      const f = this.fh, h = _a.set(lerp(0.62, -0.62, f), -0.42 - 0.12 * this.hold, 0.52), F = _b.set(lerp(0.12, -0.12, f) * 0.5, -this.tilt * 0.75 - sw * 1.2, -1).normalize(); h.addScaledVector(F, -h.dot(F)).normalize();
-      const Y = _y.copy(h).negate(), Z = _z.copy(F); if (f < 0.5) Z.negate(); const X = _x.crossVectors(Y, Z); _m.makeBasis(X, Y, Z); this.q.setFromRotationMatrix(_m); this.racket.quaternion.slerp(this.q, 1 - Math.exp(-dt * 22));
-      const rk = this.racket; rk.position.set(st.x - sw * lerp(-0.5, 0.5, f), st.y + sw * 0.75 * (this.swt < 0 ? -0.8 : 1), st.z - sw * 1.5); rk.updateMatrix();
-      const wrist = v3(0.012, -0.212, -0.022).applyMatrix4(rk.matrix);
       /* gövdə */
       const reach = Math.max(0, 1.02 - st.y) * 0.22, hipY = (self ? 0.88 : 0.82) - reach + breathe + this.happy * 0.05, lean = (self ? 0.24 : 0.36) + reach * 0.5, yaw = clamp((this.bx - st.x + 0.1) * 0.55, -0.5, 0.5) + sw * 1.2;
       const hip = v3(this.bx, hipY, this.bz); this.torso.position.copy(hip); this.torso.rotation.set(-lean, yaw, 0, 'YXZ'); this.torso.updateMatrix();
-      const sh = s => { const q = v3(s * (self ? 0.235 : 0.185), 0.485, 0).applyMatrix4(this.torso.matrix); if (self) { q.z = this.bz + 0.06; q.y -= 0.12; } return q; }, La = self ? 0.35 : 0.29, Lb = self ? 0.31 : 0.25;
+      const sh = s => { const q = v3(s * (self ? 0.235 : 0.185), 0.485, 0).applyMatrix4(this.torso.matrix); if (self) { q.z = this.bz + 0.17; q.y -= 0.09; } return q; }, La = self ? 0.31 : 0.29, Lb = self ? 0.272 : 0.262;
       const nk = v3(0, 0.655, -0.03).applyMatrix4(this.torso.matrix); this.head.position.set(nk.x, nk.y + 0.015, nk.z - 0.02); const lk = st.look; if (lk) { const dx = lk.x - nk.x, dy = lk.y - nk.y, dz = lk.z - nk.z; this.head.rotation.set(clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.35), clamp(Math.atan2(-dx, -dz), -0.7, 0.7), 0, 'YXZ'); }
-      /* sağ qol */
-      const el = v3(); let A = sh(1); joint(A, wrist, La, Lb, _z.set(0.55 - (1 - f) * 0.2, -0.75, 0.35).clone(), el); bone(this.arms[0][0], A, el, v3(0, 0, -1), 0.29); bone(this.arms[0][1], el, wrist, v3(1, 0, 0), 0.25);
+      /* sağ qol: dirsək, sonra bilək (ən çox 45° əyilir), raket isə biləyin davamıdır */
+      const rk = this.racket, f = this.fh, px = st.x - sw * lerp(-0.5, 0.5, f), py = st.y + sw * 0.75 * (this.swt < 0 ? -0.8 : 1), pz = st.z - sw * 1.5; rk.position.set(px, py, pz);
+      { const S0 = sh(1), F = v3(lerp(0.06, -0.06, f), -this.tilt * 0.6 - sw * 1.1, -1).normalize(), wl = toRacket(WR.clone()), E = v3(), W0 = v3(), d = v3(), e = v3(), ax = v3();
+        for (let i = 0; i < 3; i++) {
+          W0.copy(wl).applyQuaternion(i ? this.q : rk.quaternion).add(rk.position); joint(S0, W0, La, Lb, POLE, E); d.subVectors(W0, E).normalize();
+          e.copy(d); e.x += this.fw ? 0.45 : -0.45; e.addScaledVector(F, -e.dot(F)).normalize(); const an = Math.acos(clamp(e.dot(d), -1, 1)); const mx = this.fw ? lerp(0.78, 0.55, this.hold) : 0.6; if (an > mx) { ax.crossVectors(d, e).normalize(); e.copy(d).applyAxisAngle(ax, mx); }
+          const Np = F.clone().addScaledVector(e, -F.dot(e)).normalize(); if (this.fw) Np.negate(); /* X = −ovuc */ const Y = e.clone().negate(), Zz = v3().crossVectors(Np, Y); _m.makeBasis(Np, Y, Zz); this.q.setFromRotationMatrix(_m).multiply(KQ);
+        }
+        rk.quaternion.slerp(this.q, 1 - Math.exp(-dt * 20)); }
+      rk.updateMatrix(); const wrist = toRacket(WR.clone()).applyMatrix4(rk.matrix), thumb = v3(0, 0, -1).applyQuaternion(KI).applyQuaternion(rk.quaternion);
+      const el = v3(); let A = sh(1); joint(A, wrist, La, Lb, POLE, el); bone(this.arms[0][0], A, el, v3(0, 0, -1), 0.29); bone(this.arms[0][1], el, wrist, thumb.negate(), self ? 0.268 : 0.268);
       /* sol qol: sərbəst əl, servisdə topu tutur */
-      const H = this.hold, lx = lerp(this.bx - 0.27, st.hx || 0, H), ly = lerp(hipY + 0.2 + sw * 0.4 + breathe * 2 + this.happy * 0.35, st.hy || 1, H), lz = lerp(this.bz - 0.36, st.hz || 1.6, H);
-      this.lh.position.set(lx, ly, lz); this.lh.rotation.set(lerp(0.25, 0, H), lerp(-0.5, -0.25, H), lerp(-1.15, 0, H), 'YXZ'); this.lh.updateMatrix(); const lw = v3(0, 0, 0.022).applyMatrix4(this.lh.matrix); A = sh(-1); joint(A, lw, La, Lb, v3(-0.6, -0.8, 0.3), el); bone(this.arms[1][0], A, el, v3(0, 0, -1), 0.29); bone(this.arms[1][1], el, lw, v3(1, 0, 0), 0.25);
+      const H = this.hold, lx = lerp(this.bx - 0.17, st.hx || 0, H), ly = lerp(hipY + 0.2 + sw * 0.4 + breathe * 2 + this.happy * 0.35, st.hy || 1, H), lz = lerp(this.bz - (self ? 0.27 : 0.33), st.hz || 1.6, H);
+      this.lh.position.set(lx, ly, lz); this.lh.rotation.set(lerp(0.3, 0.05, H), lerp(-0.45, -0.25, H), lerp(-1.25, 0, H), 'YXZ'); this.lh.updateMatrix(); const lw = v3(0, 0, 0).applyMatrix4(this.lh.matrix); A = sh(-1); joint(A, lw, La, Lb, v3(-0.6, -0.8, 0.3), el); bone(this.arms[1][0], A, el, v3(0, 0, -1), 0.29); bone(this.arms[1][1], el, lw, v3(1, 0, 0).applyQuaternion(this.lh.quaternion), 0.268); if (this.lhm[1]) { this.lhm[0].visible = H > 0.35; this.lhm[1].visible = H <= 0.35; }
       /* ayaqlar: yer dəyişəndə addım atır */
-      const want = [[this.bx + 0.2, this.bz - (self ? 0.4 : 0.06)], [this.bx - 0.19, this.bz - (self ? 0.56 : 0.24)]]; if (!this.fp) this.fp = want.map(w => ({ x: w[0], z: w[1], fx: w[0], fz: w[1], t: 1, y: 0 }));
+      const want = [[this.bx + 0.2, this.bz - (self ? 0.38 : 0.06)], [this.bx - 0.19, this.bz - (self ? 0.56 : 0.24)]]; if (!this.fp) this.fp = want.map(w => ({ x: w[0], z: w[1], fx: w[0], fz: w[1], t: 1, y: 0 }));
       this.fp.forEach((p, i) => {
         const d = Math.hypot(want[i][0] - p.x, want[i][1] - p.z);
         if (p.t >= 1) { const o2 = this.fp[1 - i]; if (d > 0.07 && (o2.t >= 1 || d > 0.35)) { p.fx = p.x; p.fz = p.z; p.t = 0; p.d = d; } }
@@ -275,8 +324,8 @@
     S.view(me || 0); S.score(null); S.ready = true;
   };
   const LOOK = [
-    { skin: '#d9a07c', hair: '#2b1c13', shirt: '#1d4f91', trim: '#f2f2ec', shorts: '#14233f', shoe: '#e9ecef' },
-    { skin: '#c98e68', hair: '#17110d', shirt: '#b3262c', trim: '#f4e9d8', shorts: '#17191e', shoe: '#22262e', beard: true }
+    { skin: '#cf9270', hair: '#2b1c13', shirt: '#1d4f91', trim: '#f2f2ec', band: '#1d4f91', shorts: '#14233f', shoe: '#e9ecef' },
+    { skin: '#bf835f', hair: '#17110d', shirt: '#b3262c', trim: '#f4e9d8', band: '#b3262c', shorts: '#17191e', shoe: '#22262e', beard: true }
   ];
   /* me — hansı tərəfin gözü ilə baxırıq */
   S.view = function (me) {
@@ -314,11 +363,12 @@
     const me = S.rigs[S.me], s = S.me ? -1 : 1, port = asp < 0.8, k = 1 - Math.exp(-dt * 7), now = performance.now() / 1000;
     if (o.menu) { const a = now * 0.07 + 0.7; cam.position.set(Math.sin(a) * 3.6, 1.95 + Math.sin(a * 0.7) * 0.25, Math.cos(a) * 3.9); cam.lookAt(port ? 0 : 0.0, port ? 0.35 : 0.8, 0); cam.fov = port ? 72 : 48; C.k = 0; }
     else {
-      C.x += (me.bx + 0.04 - C.x) * k; C.z += (me.bz + (port ? 0.34 : 0.16) - C.z) * k; const lk = o.look || { x: 0, y: 1, z: 0 };
+      C.x += (me.bx + 0.05 + me.fh * 0.13 - C.x) * k; C.z += (me.bz + 0.17 - C.z) * k; const lk = o.look || { x: 0, y: 1, z: 0 };
       const up = clamp((lk.y - 1.45) * 0.35, 0, 0.35), far = clamp(-lk.z * 0.03, -0.05, 0.05); C.pitch += ((port ? -0.52 : -0.555) + up + far - (o.serve ? 0.05 : 0) - C.pitch) * k; C.yaw += (clamp(-(lk.x - C.x) * 0.035 + C.x * 0.1, -0.16, 0.16) - C.yaw) * k; C.k *= Math.exp(-dt * 9);
       const br = Math.sin(now * 1.9) * 0.004; cam.position.set(s * C.x, C.y + (port ? 0.1 : 0) + br - C.k * 0.02, s * C.z); cam.rotation.set(C.pitch - C.k * 0.012, C.yaw + (S.me ? Math.PI : 0), 0, 'YXZ'); cam.fov = port ? 82 : clamp(78 - (asp - 1.4) * 8, 66, 79);
     }
     cam.aspect = asp; cam.updateProjectionMatrix(); me.g.visible = !o.menu; cheer = Math.max(0, cheer - dt * 0.55); if (now - crowd.last > (cheer > 0 ? 0.03 : 0.12)) { crowd.last = now; seat(now); } shakeNet(dt); ren.render(scene, cam);
   };
+  S.load = () => Promise.race([fetch(HAND_URL).then(x => { if (!x.ok) throw new Error(x.status); return x.arrayBuffer(); }).then(b => { HAND = parseHand(b); }), new Promise(x => setTimeout(x, 7000))]).catch(e => { console.warn('hand', e); });
   root.Scene3 = S;
 })(window);
