@@ -37,7 +37,8 @@
     krab:    { id: 'krab',    name: 'Krab Koloniyası',   cx: 3, min: 40, pl: '1 - 4', desc: 'Okeanın dibində 3D həyatda qalma: krabınızla ehtiyat yığın, yuva və qüllələr tikin, koloniyanı böyüdün, gecə hücumlarını və nəhəngləri dəf edin. 6 dərinlik zonası, yoldaşlar, karakollar və sonu olmayan inkişaf. 4 nəfərədək onlayn, bir koloniyada.', added: 30 },
     butulka: { id: 'butulka', name: 'Butulka',           cx: 1, min: 20, pl: '2 - 12', desc: 'Doğruluq, yoxsa cəsarət? Butulkanı masada fırladın: ağzı kimə baxırsa, o cavab verir, dibi kimə baxırsa, o soruşur. Sualı özünüz yazın və ya 110 hazır kartdan seçin. Yalnız onlayn, bir masada 12 nəfərədək.', added: 31 },
     mafia:   { id: 'mafia',   name: 'Mafiya',            cx: 3, min: 30, pl: '4 - 12', desc: 'Şəhər yatır, mafiya oyaqdır. Gizli kartınızı alın, sərbəst dəqiqədə danışın, 30 saniyəlik sözünüzü deyin və 15 saniyəyə səs verin. Komissar, həkim və Don ilə səsli dedektiv oyunu. Yalnız onlayn, mikrofon məcburidir, 12 nəfərədək.', added: 32 },
-    tennis:  { id: 'tennis',  name: 'Stolüstü tennis',   cx: 3, min: 10, pl: '2',     desc: 'Birinci şəxsin gözü ilə 3D stolüstü tennis: raket sizin əlinizdədir. Real top fizikası, topspin, kəsmə və smeş, rəsmi 11 xallıq qaydalar. Dostunuzla onlayn və ya 3 səviyyəli bota qarşı.', added: 33 }
+    tennis:  { id: 'tennis',  name: 'Stolüstü tennis',   cx: 3, min: 10, pl: '2',     desc: 'Birinci şəxsin gözü ilə 3D stolüstü tennis: raket sizin əlinizdədir. Real top fizikası, topspin, kəsmə və smeş, rəsmi 11 xallıq qaydalar. Dostunuzla onlayn və ya 3 səviyyəli bota qarşı.', added: 33 },
+    dino:    { id: 'dino',    name: 'Dino Laboratoriyası', cx: 3, min: 45, pl: '1 - 8', desc: 'Realistik 3D laboratoriya: nəhəng yumurtanı açın, çıxan dinozavrı yemləyin, müalicə edin və böyüdün. DNT-ni oxuyub klonlayın, cütləşdirib yeni nəsillər yetişdirin. Alim və ya laborant olun, tək və ya 8 nəfərədək onlayn, səsli söhbətlə.', added: 35 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -74,7 +75,7 @@
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay|krab|butulka|mafia|tennis)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay|krab|butulka|mafia|tennis|dino)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */
