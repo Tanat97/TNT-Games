@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=36"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Yol Patrulu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+<link rel="preload" as="script" href="models.js?v=1">
+<link rel="preload" as="script" href="world.js?v=1">
+<link rel="preload" as="script" href="game.js?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="mk" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="cross" aria-hidden="true"></div>
+  <div id="way" aria-hidden="true" hidden><i></i><span id="wayT"></span></div>
+  <div id="info">
+    <div id="shift" hidden><b id="clk"></b><span id="shN"></span><span>Yoxlanılıb <b id="quo"></b></span><i><u id="leftB"></u></i><small id="left"></small></div>
+    <div class="ln"><span>Can</span><i><u id="hpB"></u></i></div>
+    <div class="ln"><span>Etibar</span><i><u id="repB"></u></i></div>
+    <div class="ln" id="susR" hidden><span>Şübhə</span><i><u id="susB"></u></i></div>
+    <ul id="team"></ul>
+  </div>
+  <div id="nav"><b id="mon"></b><button id="bMic" hidden></button><button id="bSay" aria-label="Çağırış"></button><button id="bMenu" aria-label="Menyu"></button></div>
+  <div id="calls" hidden></div>
+  <button id="begin" hidden><kbd>B</kbd> <span id="beginT"></span></button>
+  <div id="res" hidden role="status"></div>
+  <div id="carry" hidden></div>
+  <div id="prm"><button id="act" hidden><kbd id="actP">E</kbd><span id="actL"></span></button><button id="act2" hidden tabindex="-1"><kbd id="act2P">F</kbd><span id="act2L"></span></button></div>
+  <div id="tools"></div>
+  <div id="spd" hidden><b id="spdN">0</b><span>km/s</span></div>
+  <div id="dead" hidden><b>Yaralandınız</b><span>Yoldaşınız kömək edə bilər, yoxsa təcili yardım sizi bölməyə aparacaq.</span></div>
+  <div id="acts"><button id="bLight" aria-label="Fənər"></button><button id="bJump" aria-label="Tullan"></button><button id="bFire" aria-label="Atəş"></button><button id="bB" hidden><span id="bBl"></span></button><button id="bBrk" aria-label="Əyləc" hidden></button><button id="bGas" aria-label="Qaz" hidden></button><button id="bA"><span id="bAl"></span></button></div>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div class="ov" id="pan" role="dialog" aria-modal="true" aria-labelledby="pT" hidden><section><header><h2 id="pT"></h2><button id="pX" aria-label="Bağla">✕</button></header><div id="pB"></div></section></div>
+<div id="menu" hidden><div class="card">
+  <h1>Yol Patrulu</h1>
+  <p id="lead">Maşınları saxlayın, sənədləri yoxlayın, gizlədilmiş yükü tapın, qaçanı tutun.</p>
+  <button id="go" class="pri"></button><p id="goN"></p>
+  <div id="room" hidden><div class="cd"><span>Otaq kodu</span><b id="code"></b><button id="copy">Linki kopyala</button></div><button id="mMic"></button><ol id="seats"></ol></div>
+  <div id="net"><h2>Dostlarla, 4 nəfərədək</h2><label id="nmF"><span>Adınız</span><input id="nm" maxlength="18" autocomplete="nickname"></label><button id="bNew">Otaq yarat</button><div class="two"><input id="cd" maxlength="5" placeholder="Otaq kodu" aria-label="Otaq kodu" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="bJoin">Qoşul</button></div></div>
+  <p id="stat" role="status"></p>
+  <div class="set"><button id="snd"></button><button id="qual"></button><button id="help">Necə oynanılır</button></div>
+  <label class="sn"><span>Baxış sürəti</span><input type="range" id="sens" min=".4" max="2.2" step=".1"></label>
+  <div id="how" hidden>
+    <p><b>Saxlayın.</b> Yaxınlaşan maşına baxıb "Saxla" deyin, o, boş yerə çəkəcək.</p>
+    <p><b>Yoxlayın.</b> Vəsiqə və texpasportu maşınla tutuşdurun: tarix, nömrə, rəng. Alkotest edin, faralara baxın.</p>
+    <p><b>Axtarın.</b> Qapını, baqajı, kapotu açın. Alabaş iy tutduğu yeri göstərir. Tapdığınızı masaya təhvil verin, ya da cibinizə qoyub şübhəni artırın.</p>
+    <p><b>Qərar verin.</b> Sənəd və sürət pozuntusu cərimədir. Uyğunsuz nömrə və ya rəng, sərxoşluq, axtarış, qaçaq mal və silah həbsdir.</p>
+    <p><b>Təqib edin.</b> Qaçanı patrul maşını ilə vurub saxlayın, sərnişin təkərlərə atəş aça bilər. Tutulanı kameraya aparın.</p>
+    <p class="kb"><kbd>WASD</kbd> yeri <kbd>Shift</kbd> qaç <kbd>E</kbd> əməl <kbd>F</kbd> ikinci əməl <kbd>1–4</kbd> alət <kbd>Siçan</kbd> atəş, nişan <kbd>R</kbd> fənər <kbd>V</kbd> kamera <kbd>Z</kbd> çağırış <kbd>M</kbd> mikrofon</p>
+  </div>
+  <button id="quit" class="txt" hidden>Oyundan çıx</button>
+</div></div>
+<div id="load"><b>Yol Patrulu</b><div><i id="ldB"></i></div><span>Post qurulur…</span></div>
+<script>
+/* Skriptlər sıra ilə yüklənir; zəif internetdə düşən fayl 4 dəfəyədək yenidən istənilir */
+(function (L) {
+  var i = 0, n = 0, msg = document.querySelector('#load span');
+  function next() {
+    if (i >= L.length) return; var s = document.createElement('script'); s.src = L[i] + (n ? (L[i].indexOf('?') < 0 ? '?' : '&') + 'r=' + n : '');
+    s.onload = function () { i++; n = 0; next(); };
+    s.onerror = function () { s.remove(); if (++n > 4) { msg.textContent = 'Oyun yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.'; return; } setTimeout(next, 500 * n); };
+    document.body.append(s);
+  }
+  next();
+})(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'data.js?v=1', 'gfx.js?v=1', 'models.js?v=1', 'world.js?v=1', 'sfx.js?v=1', 'net.js?v=1', 'sim.js?v=1', 'game.js?v=1', 'ui.js?v=1']);
+</script>
+</body>
+</html>
