@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=38"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Adi Adam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="mk" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="tasks"></div>
+  <div id="clock"><b id="cT"></b><span id="cN"></span><i id="cQ" hidden><em></em></i></div>
+  <div id="me"><b id="mS"></b><span id="mA" aria-label="Boya güllələri"></span></div>
+  <button id="bMenu" aria-label="Menyu"><svg viewBox="0 0 24 24" width="22"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <div id="ev" hidden></div>
+  <div id="feed" role="status" aria-live="polite"></div>
+  <div id="cross"></div>
+  <div id="prog" hidden><i></i><span></span></div>
+  <div id="acts"><button id="bPhone">Telefon<kbd>Q</kbd></button><button id="bRun">Qaç<kbd>Shift</kbd></button><button id="bAct" disabled><span>İstifadə et</span><kbd>E</kbd></button><button id="bFire" disabled><span>İfşa et</span><kbd>F</kbd></button></div>
+  <div id="spec" hidden><button id="sP" aria-label="Əvvəlki">‹</button><span id="sN"></span><button id="sX" aria-label="Növbəti">›</button><button id="sF" class="pri">Nəticəni göstər</button></div>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="big" role="status" aria-live="assertive"></div>
+<div id="menu" hidden><div class="card">
+  <h1>Adi Adam</h1>
+  <p id="lead">İzdihama qarışın, tapşırıqları gizlicə yerinə yetirin, özünü ələ verən oyunçunu boya ilə ifşa edin.</p>
+  <div id="cfg">
+    <fieldset id="fMap"><legend>Məkan</legend></fieldset>
+    <fieldset id="fMode"><legend>Rejim</legend></fieldset><p id="modeN"></p>
+    <fieldset id="fWant"><legend>Rolunuz</legend></fieldset>
+    <fieldset id="fLvl"><legend>Botların səviyyəsi</legend></fieldset>
+    <div class="cnt"><span id="cntL">Oyunçu sayı (botlarla)</span><button id="cM" aria-label="Azalt">−</button><b id="cV"></b><button id="cP" aria-label="Artır">+</button></div>
+  </div>
+  <button id="go" class="pri">Oyna</button>
+  <div id="room" hidden><div class="cd"><span>Otaq kodu</span><b id="code"></b><button id="copy">Linki kopyala</button></div><ol id="seats"></ol><button id="quitR" class="txt">Otaqdan çıx</button></div>
+  <div id="net"><h2>Dostlarla onlayn, 8 nəfərədək</h2><label id="nmF"><span>Adınız</span><input id="nm" maxlength="18" autocomplete="nickname"></label><button id="bNew">Otaq yarat</button><div class="two"><input id="cd" maxlength="5" placeholder="Otaq kodu" aria-label="Otaq kodu" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="bJoin">Qoşul</button></div></div>
+  <p id="stat" role="status"></p>
+  <div class="set"><button id="help">Necə oynanılır</button><button id="snd"></button><button id="qual"></button></div>
+</div></div>
+<div class="ov" id="pan" role="dialog" aria-modal="true" aria-labelledby="pT" hidden><section><h2 id="pT"></h2><div id="pB"></div><div id="pF"></div></section></div>
+<div id="load"><b>Adi Adam</b><div><i id="ldB"></i></div><span>Məkan qurulur…</span></div>
+<script>
+/* Skriptlər sıra ilə yüklənir; zəif internetdə düşən fayl 4 dəfəyədək yenidən istənilir */
+(function (L) {
+  var i = 0, n = 0, msg = document.querySelector('#load span'), bar = document.getElementById('ldB');
+  function next() {
+    bar.style.width = i / L.length * 90 + '%'; if (i >= L.length) return; var s = document.createElement('script'); s.src = L[i] + (n ? (L[i].indexOf('?') < 0 ? '?' : '&') + 'r=' + n : '');
+    s.onload = function () { i++; n = 0; next(); };
+    s.onerror = function () { s.remove(); if (++n > 4) { msg.textContent = 'Oyun yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.'; return; } setTimeout(next, 500 * n); };
+    document.body.append(s);
+  }
+  next();
+})(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'data.js?v=1', 'maps.js?v=1', 'chars.js?v=1', 'sfx.js?v=1', 'net.js?v=1', 'sim.js?v=1', 'game.js?v=1', 'ui.js?v=1']);
+</script>
+</body>
+</html>

@@ -312,6 +312,14 @@ function cover(id) {
       <ellipse cx="150" cy="212" rx="15" ry="5" fill="#0b1626" opacity=".45"/><path d="M106 120Q128 130 142 160" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><circle cx="149" cy="176" r="14" fill="#fffdf6" stroke="${I}" stroke-width="3"/>
       <g stroke="${I}" stroke-width="4" stroke-linejoin="round"><g transform="translate(262 158) rotate(-24)"><path d="M-10 44h20l5 60h-30z" fill="#b67a45"/><path d="M-22 40L-12 58H12L22 40z" fill="#e8c48e"/><ellipse rx="46" ry="49" fill="#d23a30"/></g><path d="M286 214q22-12 40 8l84 62H322l-40-48q-6-14 4-22z" fill="#d9a07c"/><path d="M284 226q14 4 26-6M290 238q14 4 26-6" fill="none"/></g></svg>`;
   }
+  if (id === 'adi') {
+    /* Metroda eyni görünən adamlar; ortadakını nişan halqası və çəhrayı boya ələ verir */
+    const I = '#1b1a22', man = (x, y, s, t, b, h, k, cap) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13 58v62M13 58v62" stroke="${b}" stroke-width="19" stroke-linecap="round"/><path d="M-29 2Q-36 34-32 60M29 2Q36 34 32 60" fill="none" stroke="${t}" stroke-width="14" stroke-linecap="round"/><path d="M-27-10Q0-22 27-10L25 68H-25z" fill="${t}"/><path d="M-8-30h16v18H-8z" fill="${k}"/><ellipse cx="0" cy="-50" rx="24" ry="27" fill="${k}"/><path d="M-26-48Q-28-82 0-82T26-48Q18-64 0-64T-26-48z" fill="${h}"/>${cap ? `<path d="M-26-60Q-24-88 0-88T26-60z" fill="${cap}"/><path d="M-4-62h38v7H-4z" fill="${cap}"/>` : ''}<g fill="${I}"><ellipse cx="-9" cy="-48" rx="3.4" ry="4.6"/><ellipse cx="9" cy="-48" rx="3.4" ry="4.6"/></g><path d="M-6-35q6 4 12 0" fill="none" stroke="#7a2f2a" stroke-width="2.6" stroke-linecap="round"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c4"/><stop offset="1" stop-color="#f1ebdc"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/><path d="M0 38h400M0 76h400M0 114h400M0 152h400M50 0v170M110 0v170M170 0v170M230 0v170M290 0v170M350 0v170" stroke="#bdb39e" stroke-width="2"/>
+      <path d="M-5 60h410v112H-5z" fill="#e9ecef"/><path d="M-5 132h410v13H-5z" fill="#c22f2f"/><g fill="#33505e">${[8, 92, 236, 320].map(x => `<rect x="${x}" y="74" width="68" height="46" rx="7"/>`).join('')}</g><path d="M168 70h60v102h-60z" fill="#ffe9b4"/><path d="M-5 172h410v12H-5z" fill="#f2c230"/><path d="M-5 184h410v120H-5z" fill="#c9bda8"/><path d="M0 214h400M60 184L10 300M150 184l-20 116M250 184l20 116M340 184l50 116" stroke="#ad9f87" stroke-width="2"/>
+      ${man(42, 150, .72, '#3c8a63', '#39424e', '#4a2d1b', '#e2ad84')}${man(362, 150, .72, '#e0a93a', '#4a3b30', '#1d1614', '#c98f66', '#c8483a')}${man(118, 158, .92, '#2f6fa8', '#22252b', '#7a4a26', '#f0c8a4')}${man(290, 158, .92, '#6b4b8a', '#5a6472', '#6d6a68', '#e2ad84')}
+      <ellipse cx="204" cy="290" rx="62" ry="13" fill="none" stroke="#ff2f7d" stroke-width="7"/>${man(204, 156, 1.1, '#f4efe2', '#2a3345', '#2c1c14', '#f0c8a4')}<g fill="#ff2f7d"><circle cx="212" cy="184" r="19"/><circle cx="192" cy="172" r="9"/><circle cx="230" cy="168" r="7"/><circle cx="196" cy="204" r="8"/><path d="M208 198h9v28q-4 7-9 0z"/><circle cx="234" cy="196" r="5"/></g></svg>`;
+  }
   if (id === 'kelle') {
     /* Alov Qüllələri fonunda iki böyük başlı oyunçu, aralarında odlu top */
     const I = '#120f1c', leg = (x, c) => `<path d="M${x} 236v22" stroke="${c}" stroke-width="15" stroke-linecap="round"/>`;
@@ -477,7 +485,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -855,7 +863,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'adi-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
