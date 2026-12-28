@@ -42,7 +42,8 @@
     patrul:  { id: 'patrul',  name: 'Yol Patrulu', cx: 3, min: 30, pl: '1 - 4', desc: '3D polis postu: maşınları saxlayın, sənədləri tutuşdurun, gizlədilmiş yükü tapın, qaçanı təqib edib tutun. Hər növbənin norması artır, qazancla itinizi, radarı və patrul maşınını gücləndirirsiniz. Tək və ya 4 nəfərədək birlikdə, səsli söhbətlə.', added: 36 },
     kelle:   { id: 'kelle',   name: 'Kəllə Topu', cx: 2, min: 3, pl: '2', desc: 'Böyük başlı futbolçular, 1 × 1: topa başla və ayaqla vurun, qol atın. 8 oyunçu, 8 supergüc: rəqibi dondurun, divar qaldırın, odlu zərbə vurun. Dostunuzla onlayn, istəsəniz səsli söhbətlə, və ya 3 səviyyəli bota qarşı.', added: 37 },
     adi:     { id: 'adi',     name: 'Adi Adam', cx: 2, min: 6, pl: '1 - 8', desc: 'Metro, küçə və ofisdə izdihama qarışın: NPC kimi davranın, xırda tapşırıqları gizlicə yerinə yetirin və özünü ələ verən oyunçunu boya ilə ifşa edin. Hər dəqiqə ən az xallı çıxır. 2 rejim, 8 nəfərədək onlayn və ya botlara qarşı.', added: 38 },
-    muzey:   { id: 'muzey',   name: 'Gecə Növbəsi', cx: 3, min: 40, pl: '1 - 4', desc: '3D qorxu oyunu: köhnə muzeydə gecə nəzarətçisisiniz. Beş gecə, hər gecə başqa varlıq və başqa qayda: birində səs, birində işıq, birində baxış sizi ələ verir. Silah yoxdur, qəfil qorxutma var. Bir hekayə, iki sonluq. Tək və ya 4 nəfərədək birlikdə, səsli söhbətlə.', added: 39 }
+    muzey:   { id: 'muzey',   name: 'Gecə Növbəsi', cx: 3, min: 40, pl: '1 - 4', desc: '3D qorxu oyunu: köhnə muzeydə gecə nəzarətçisisiniz. Beş gecə, hər gecə başqa varlıq və başqa qayda: birində səs, birində işıq, birində baxış sizi ələ verir. Silah yoxdur, qəfil qorxutma var. Bir hekayə, iki sonluq. Tək və ya 4 nəfərədək birlikdə, səsli söhbətlə.', added: 39 },
+    gece:    { id: 'gece',    name: 'Muzeydə gecə', cx: 3, min: 15, pl: '1 - 4', desc: '3D qorxu oyunu: sizi gecə muzeydə qıfıllayıblar. İçəridə gözsüz bir varlıq gəzir və eşidir: addımınızı da, mikrofondakı səsinizi də. Elektriki qaytarın, dörd rəqəmli kodu tapın və çıxın. Silah yoxdur, qəfil qorxutma var. Tək və ya 4 nəfərədək birlikdə, səsli söhbətlə.', added: 40 }
   };
   /* Köhnə təsvirlər: admin paneldə dəyişdirilmədən saxlanmış nüsxələr yeni mətni örtməsin */
   var OLD_DESC = [
@@ -79,7 +80,7 @@
   function xpFor(lvl) { return 40 * (lvl - 1) * (lvl - 1); }
   function rankOf(lvl) { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (lvl >= x[0]) r = x[1]; }); return r; }
 
-  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay|krab|butulka|mafia|tennis|dino|patrul|kelle|adi|muzey)\/(index\.html)?$/);
+  var m = location.pathname.match(/\/(sahmat|sashki|domino|bilyard|nerd|kart|okey|rus|snuker|solitaire|poker|xo|loto|ludo|qutu|dord|ucbucaq|reqem|sudoku|zer|eseb|futbol|durna|koz|toplan|xaker|guve|qacis|himalay|krab|butulka|mafia|tennis|dino|patrul|kelle|adi|muzey|gece)\/(index\.html)?$/);
   var gameId = m ? m[1] : null;
 
   /* Oyun ayrıca açılıbsa (məs. dəvət linki ilə) — platformaya yönləndir: orada giriş yoxlanılır */

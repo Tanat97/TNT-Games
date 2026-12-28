@@ -312,6 +312,19 @@ function cover(id) {
       <ellipse cx="150" cy="212" rx="15" ry="5" fill="#0b1626" opacity=".45"/><path d="M106 120Q128 130 142 160" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><circle cx="149" cy="176" r="14" fill="#fffdf6" stroke="${I}" stroke-width="3"/>
       <g stroke="${I}" stroke-width="4" stroke-linejoin="round"><g transform="translate(262 158) rotate(-24)"><path d="M-10 44h20l5 60h-30z" fill="#b67a45"/><path d="M-22 40L-12 58H12L22 40z" fill="#e8c48e"/><ellipse rx="46" ry="49" fill="#d23a30"/></g><path d="M286 214q22-12 40 8l84 62H322l-40-48q-6-14 4-22z" fill="#d9a07c"/><path d="M284 226q14 4 26-6M290 238q14 4 26-6" fill="none"/></g></svg>`;
   }
+  if (id === 'gece') {
+    /* Dəhlizin sonunda gözsüz Dinləyən: üzü şaquli ağızdır, əli qulağında; öndə fənər tutan əl */
+    const I = '#060b0a', tooth = [...Array(9)].map((_, i) => { const y = 74 + i * 9, w = 15 * Math.sin((i + 1) / 10 * Math.PI); return `<path d="M${200 - w - 1} ${y - 4}l${w * .8} 4-${w * .8} 4zM${200 + w + 1} ${y}l-${w * .8} 4 ${w * .8} 4z"/>`; }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d6e4c9"/><stop offset=".6" stop-color="#6f8f7d"/><stop offset="1" stop-color="#17302b" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#0b1715"/>
+      <path d="M0 0L128 62V206L0 300zM400 0L272 62V206L400 300z" fill="#142824"/><path d="M0 300L128 206H272L400 300z" fill="#1c2f2a"/><path d="M150 300L176 206H224L250 300z" fill="#6b1624"/><path d="M128 62H272V206H128z" fill="#20403a"/>
+      <g fill="#0b1715" stroke="#8d7434" stroke-width="5"><path d="M24 74L70 88V170L24 188zM376 74L330 88V170L376 188z"/><path d="M88 92L112 99V158L88 166zM312 92L288 99V158L312 166z"/></g><circle cx="200" cy="140" r="142" fill="url(#${u})"/>
+      <path d="M182 34h36v15h-36z" fill="#2fd07f"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M186 226l-10 74M214 226l10 74" stroke-width="25"/><path d="M186 226l-10 74M214 226l10 74" stroke="#77786c" stroke-width="16"/><path d="M160 156L138 226L146 288" fill="none" stroke-width="23"/><path d="M160 156L138 226L146 288" fill="none" stroke="#8d8e80" stroke-width="14"/>
+      <path d="M156 146Q200 128 244 146L228 232H172z" fill="#9b9c8d"/><path d="M178 168q22 10 44 0M180 184q20 10 40 0M182 200q18 9 36 0" fill="none" stroke="#5d5f55" stroke-width="4"/><path d="M190 126h20v18h-20z" fill="#8d8e80"/>
+      <path d="M160 84q-22-16-22 12 2 28 26 24zM240 84q22-16 22 12-2 28-26 24z" fill="#8d8e80"/><path d="M200 46q44 0 44 48-2 50-44 50t-44-50q0-48 44-48z" fill="#b9b9a6"/><path d="M200 62Q232 110 200 164Q168 110 200 62z" fill="#3a0a10"/>
+      <path d="M242 156L288 176L262 112" fill="none" stroke-width="23"/><path d="M242 156L288 176L262 112" fill="none" stroke="#8d8e80" stroke-width="14"/><path d="M262 112l-6-24M262 112l4-26M262 112l14-20" stroke-width="13"/><path d="M262 112l-6-24M262 112l4-26M262 112l14-20" stroke="#a5a696" stroke-width="6"/></g><g fill="#efe6c4">${tooth}</g>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M400 262l-46-16-40 34 22 30h70z" fill="#23415f"/><path d="M296 236l70 36-14 28-72-40z" fill="#2b3134"/><path d="M280 224l28 14-18 36-26-16z" fill="#4a5357"/><ellipse cx="272" cy="241" rx="10" ry="20" transform="rotate(26 272 241)" fill="#fff6d0"/><path d="M322 254q14-12 26 0l8 34q-18 12-34-4z" fill="#d9a07c"/></g></svg>`;
+  }
   if (id === 'muzey') {
     /* Qaranlıq zal: fənər işığında sarkofaqdan çıxan mumiya, arxada gözləri izləyən portret */
     const I = '#0b0a10';
@@ -495,7 +508,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['muzey', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['gece', 'muzey', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -873,7 +886,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'adi-name', 'muzey-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'adi-name', 'muzey-name', 'gece-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
@@ -912,6 +925,7 @@ const SAVES = {
   'dino-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   'patrul-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   /* Gecə Növbəsi: açılmış gecələr, keçilmiş gecələr və finala çatma sayı itmir */
+  'gece-1': { json: true, merge: (a, b) => { const best = { ...(a.best || {}) }; Object.entries(b.best || {}).forEach(([k, v]) => { best[k] = best[k] ? Math.min(best[k], v) : v; }); return { done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y), best, won: Math.max(a.won | 0, b.won | 0) }; } },
   'muzey-1': { json: true, merge: (a, b) => ({ open: Math.max(a.open | 0, b.open | 0, 1), won: Math.max(a.won | 0, b.won | 0), done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) },
   'krab-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),

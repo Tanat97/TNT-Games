@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=40"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Muzeydə gecə</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="mk" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="cross" aria-hidden="true"></div>
+  <div id="info"><div id="clk"></div><div id="gT"></div><div id="gC"></div><div id="car" hidden></div><ul id="team"></ul></div>
+  <div id="nav"><button id="bMic" hidden></button><button id="bMap" aria-label="Plan"></button><button id="bMenu" aria-label="Menyu"></button></div>
+  <div id="nz" aria-hidden="true"><i><b id="nzB"></b></i></div>
+  <div id="dig" hidden role="status"></div>
+  <div id="pad" hidden role="dialog" aria-label="Kod kilidi"><b id="padV"></b><span id="padK"></span><div id="padB"></div></div>
+  <button id="act" hidden tabindex="-1"><kbd id="actP">E</kbd><span id="actL"></span></button>
+  <div id="stm"><i id="stmB"></i></div>
+  <div id="dead" hidden><b>Tutuldunuz</b><span id="deadT"></span></div>
+  <div id="ttl" hidden></div>
+  <p id="sub" hidden role="status"></p>
+  <div id="map" hidden><canvas id="mapC" aria-label="Muzeyin planı"></canvas></div>
+  <div id="pads"><button id="bLow" aria-label="Əyil"></button><button id="bLit" aria-label="Fənər"></button><button id="bAct"><span id="bAl">Əməl</span></button></div>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="menu" hidden><div class="card">
+  <h1>Muzeydə gecə</h1>
+  <p id="lead">Sizi muzeydə qıfıllayıblar. İçəridə gözsüz bir şey gəzir: addımınızı və mikrofondakı səsinizi eşidir. Qulaqcıq taxın.</p>
+  <div id="nights" role="group" aria-label="Çətinliyi seçin"></div><p id="brief"></p>
+  <button id="go" class="pri"></button>
+  <div id="room" hidden><div class="cd"><span>Otaq kodu</span><b id="code"></b><button id="copy">Linki kopyala</button></div><ol id="seats"></ol><button id="mMic" hidden></button></div>
+  <div id="net"><h2>Dostlarla, 4 nəfərədək</h2><label id="nmF"><span>Adınız</span><input id="nm" maxlength="18" autocomplete="nickname"></label><button id="bNew">Otaq yarat</button><div class="two"><input id="cd" maxlength="5" placeholder="Otaq kodu" aria-label="Otaq kodu" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="bJoin">Qoşul</button></div></div>
+  <p id="stat" role="status"></p>
+  <div class="set"><button id="bEar"></button><button id="snd"></button><button id="qual"></button><button id="help" aria-expanded="false">Necə oynanılır</button></div>
+  <div id="how" hidden>
+    <p><b>Məqsəd.</b> Qoruyucuları tapıb işığı qaytarın, dörd vərəqdən kodu yığın, foyedəki qapıdan çıxın. Əşyaların və kodun yeri hər dəfə dəyişir.</p>
+    <p><b>Dinləyən.</b> Kordur. Qaçış uzaqdan, yeriş yaxından, əyilib yerimək lap yaxından eşidilir. Onlayn otaqda mikrofonla danışsanız, onu da eşidir: pıçıldayın. Sağdakı qulaq nə qədər səs saldığınızı göstərir.</p>
+    <p><b>Aldatmaq.</b> Telefon, saat, qrammofon, musiqi qutusu və metal yeşik onu bir neçə saniyə özünə çəkir. Planda boz nöqtələrdir.</p>
+    <p><b>Gizlənmək.</b> Şkafa girin və susun. Nəzarət otağına heç nə girmir.</p>
+    <p><b>Heykəllər.</b> Örtülü heykəl yalnız baxılmayanda yeriyir.</p>
+    <p><b>Dostlar.</b> Tutulan dostun yanında durub onu qaldırın. Qapı açılanda yerdə qalan içəridə qalır. Tək oynayanda 2 ehtiyat şansınız var.</p>
+    <p class="tc">Solda barmağınızı çəkib yeriyin, uzağa çəksəniz qaçacaqsınız. Sağda sürüşdürüb ətrafa baxın.</p>
+    <p class="kb"><kbd>WASD</kbd> yeri <kbd>Shift</kbd> qaç <kbd>C</kbd> əyil <kbd>E</kbd> əməl <kbd>F</kbd> fənər <kbd>Tab</kbd> plan <kbd>G</kbd> əşyanı qoy <kbd>V</kbd> mikrofon <kbd>Esc</kbd> menyu</p>
+  </div>
+  <label class="sl"><span>Baxış sürəti</span><input type="range" id="sens" min=".4" max="2.2" step=".1"></label>
+  <label class="sl"><span>Parlaqlıq</span><input type="range" id="bri" min=".6" max="2" step=".05"></label>
+  <button id="quit" class="txt" hidden>Oyundan çıx</button>
+</div></div>
+<div id="pan" role="dialog" aria-modal="true" hidden><div id="panB"></div></div>
+<div id="load"><b>Muzeydə gecə</b><div><i id="ldB"></i></div><span>Qapılar bağlanır…</span></div>
+<script>
+/* Skriptlər sıra ilə yüklənir; zəif internetdə düşən fayl 4 dəfəyədək yenidən istənilir */
+(function (L) {
+  var i = 0, n = 0, msg = document.querySelector('#load span');
+  function next() {
+    if (i >= L.length) return; var s = document.createElement('script'); s.src = L[i] + (n ? (L[i].indexOf('?') < 0 ? '?' : '&') + 'r=' + n : '');
+    s.onload = function () { i++; n = 0; next(); };
+    s.onerror = function () { s.remove(); if (++n > 4) { msg.textContent = 'Oyun yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.'; return; } setTimeout(next, 500 * n); };
+    document.body.append(s);
+  }
+  next();
+})(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'data.js?v=1', 'gfx.js?v=1', 'models.js?v=1', 'world.js?v=1', 'sfx.js?v=1', 'net.js?v=1', 'sim.js?v=1', 'game.js?v=1', 'ui.js?v=1']);
+</script>
+</body>
+</html>
