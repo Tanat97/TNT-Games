@@ -27,7 +27,7 @@
 
   /* ---------- düymələr ---------- */
   const keys = {}, ptr = new Map(); let tapBits = 0;
-  const KEY = { ArrowLeft: 1, KeyA: 1, ArrowRight: 2, KeyD: 2, ArrowUp: 4, KeyW: 4, Space: 4, KeyX: 8, KeyJ: 8, KeyC: 16, KeyK: 16, Digit1: 32, Digit2: 64, Digit3: 128, Numpad1: 32, Numpad2: 64, Numpad3: 128 };
+  const KEY = { ArrowLeft: 1, KeyA: 1, ArrowRight: 2, KeyD: 2, ArrowUp: 4, KeyW: 4, Space: 4, KeyQ: 8, KeyE: 16, Digit1: 32, Digit2: 64, Digit3: 128, Numpad1: 32, Numpad2: 64, Numpad3: 128 };
   const live = () => G.mode === 'bot' || G.mode === 'net';
   /* Basılıb dərhal buraxılan düymə də bir addım sayılsın deyə tapBits saxlanılır. Ekran çevrilibsə, sağ-sol dəyişir. */
   function bits() { let b = tapBits; tapBits = 0; if (!G.paused && $('pause').hidden) { Object.values(keys).forEach(v => { b |= v; }); ptr.forEach(v => { b |= v; }); } else b = 0; if ((b & 3) === 3) b &= ~3; if (G.me === 1) b = b & ~3 | (b & 1 ? 2 : 0) | (b & 2 ? 1 : 0); return b; }
