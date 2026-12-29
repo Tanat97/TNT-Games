@@ -47,13 +47,13 @@ Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script 
 - Onlayn əlaqə: PeerJS-in standart TURN serverləri artıq işləmir. Fərqli şəbəkələrdəki oyunçular üçün TURN məlumatı admin paneldə "Onlayn əlaqə" bölməsindən yazılır (Firestore `config/turn`) və `tnt.js` onu bütün oyunlara, `voice.js` isə səsli söhbətə qoşur.
 - Ehtiyat yol: birbaşa əlaqə ~3 saniyəyə alınmasa (məs. mobil internet), oyunun mesajları Firebase Realtime Database üzərindən gedir (`relay.js`, qaydalar `database.rules.json`). Oyunların kodunda əlavə iş lazım deyil. Səsli söhbət də eyni qaydada: birbaşa səs yolu alınmasa, sıxılmış səs (12 kHz ADPCM, danışan zaman ~8 KB/s) bu yolla ötürülür. TURN yazılsa, səs keyfiyyəti daha yaxşı olur və Firebase trafiki az işlənir.
 
-## Moyka (moyka/)
+## Moyka Simulyatoru (moyka/)
 
-3D moyka simulyasiyası, 1–4 oyunçu (bot yoxdur). Bütün rəqəmlər `moyka/data.js`-dədir, biznesin hesabı `moyka/sim.js`-də (DOM-suz).
-- Maşın yuma: yaxalama → köpük → ovma → durulama → qurutma, əlavə olaraq salon, mum, cila. Alətlər hər mərhələni sürətləndirir.
-- Təmir, genişlənmə və bəzəklər ulduz xalı verir. Ulduz qiyməti, müştəri axınını və bahalı maşınları artırır.
-- Şöbə: bir gündə `DAY_CARS` (15) maşın yuyulan təqvim günü "iş günü" sayılır, gündə ən çox 1. İlk şöbəyə 3 iş günü + 3 ulduz + 15 000₼ lazımdır, ona görə ən tezi 3-cü gün açılır. 4 dost gündə ~75 dəqiqə oynasa 3-cü gün, tək oyunçu 4–5-ci gün açır.
-- Oflayn: avtomat tunel və digər şöbələr oyunçu yoxkən 8 saatadək yarım sürətlə qazandırır. Gündəlik bonus və 3 gündəlik tapşırıq var.
-- Onlayn: otağı quran biznesin sahibidir və hesablayır (`moyka/net.js`, krab ilə eyni PeerJS sxemi). Qonaqlar sahibin moykasında işləyir, qazanc sahibin moykasına gedir, öz moykaları dəyişmir.
-- Yaddaş: `moyka-1` (`app.js` SAVES, ən çox oynanılan saniyə qalır).
-
+Birinci şəxsdən 3D moyka simulyatoru, 1–4 oyunçu (bot yoxdur). Bütün rəqəmlər `moyka/data.js`-dədir, biznesin və maşın səthinin hesabı `moyka/sim.js`-də (DOM-suz).
+- Yuma: maşının səthi xanalara bölünüb, hər xanada palçıq, köpük, su və mum qatı var. Alət kameranın baxdığı yerə təsir edir: su palçığı yaxalayır, köpük vurulur, süngər köpüklü yerdə palçığı tam silir, su köpüyü aparır, dəsmal qurudur. Sonra maşın "Təhvil ver" ilə qaytarılır, ödəniş təmizlik və vaxta görədir.
+- Alətlər sol divardakı rəfdən götürülür, "Alət kəməri" ilə hər yerdən dəyişilir. Mağaza oyundakı planşetdədir.
+- Zibil: həyətdəki zibili əl ilə zibil qutusuna daşımaq ilk təmirdir.
+- Şöbə: bir gündə `DAY_CARS` (15) maşın yuyulan təqvim günü "iş günü" sayılır, gündə ən çox 1. İlk şöbəyə 3 iş günü + 3 ulduz + 15 000₼ lazımdır.
+- Oflayn: avtomat tunel və digər şöbələr oyunçu yoxkən 8 saatadək yarım sürətlə qazandırır.
+- Onlayn: otağı quran biznesin sahibidir və hesablayır (`moyka/net.js`, PeerJS). Alətlərin zərbələri hamıya ötürülür, maşının səthi hər 4 saniyədə yenilənir.
+- Yaddaş: `moyka-2` (`app.js` SAVES). Köhnə versiyanın yaddaşı `moyka-1` idi.

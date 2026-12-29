@@ -1,10 +1,10 @@
-/* MOYKA — onlayn otaq (PeerJS), 4 nəfərədək. Biznesi otağı quran hesablayır (sim.js) və paylayır;
+/* MOYKA 2 — onlayn otaq (PeerJS), 4 nəfərədək. Biznesi otağı quran hesablayır (sim.js) və paylayır;
    hər kəs öz işçisini özü idarə edir. Dostlar istənilən vaxt qoşula və qayıda bilər. */
 (function () {
   'use strict';
-  const PFX = 'tnt-moyka-v1-', LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', MAX = 4, SILENT = 12000, SN = 6;
+  const PFX = 'tnt-moyka-v2-', LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', MAX = 4, SILENT = 12000, SN = 7;
   const rid = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => x.toString(36)).join('');
-  const KEY = 'moyka-key' + (window.name || ''); let key = null;
+  const KEY = 'moyka2-key' + (window.name || ''); let key = null;
   try { key = sessionStorage.getItem(KEY); } catch (e) { /* blocked */ }
   if (!key) { key = rid(4); try { sessionStorage.setItem(KEY, key); } catch (e) { /* blocked */ } }
   const N = window.MY.Net = { on: false, host: false, code: '', me: 0, seats: [], MAX, SN, create, join, leave, state, ask, cast, to, flow, hooks: { room() {}, state() {}, ask() {}, world() {}, seat() {}, end() {}, status() {} } };

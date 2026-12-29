@@ -932,6 +932,7 @@ const SAVES = {
   'krab-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   /* Moyka: ən çox oynanılmış (saniyə ilə) biznes bütöv qalır */
   'moyka-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
+  'moyka-2': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };

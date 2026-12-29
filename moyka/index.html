@@ -2,12 +2,13 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
-<script src="../tnt.js?v=42"></script>
+<script src="../tnt.js?v=43"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Moyka Simulyasiyası</title>
+<title>Moyka Simulyatoru</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
 </head>
 <body>
 <canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
@@ -18,17 +19,25 @@
     <div id="money" role="status"><b id="mv">0</b><span>₼</span></div>
     <div id="stock" title="Şampun"></div>
   </div>
-  <button id="dayb" aria-label="İş günü"><span id="dayT"></span><i><u id="dayF"></u></i></button>
-  <div id="nav"><button id="bShop"></button><button id="bTask"></button><button id="bMenu"></button></div>
-  <button id="act" aria-label="Yu"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="trk"/><circle cx="50" cy="50" r="46" id="actR" class="rng"/></svg><span id="actI"></span><b id="actT"></b></button>
+  <button id="dayb" aria-label="Bugünkü iş"><span id="dayT"></span><i><u id="dayF"></u></i></button>
+  <div id="nav"><button id="bTab"></button><button id="bMenu"></button></div>
+  <div id="cross" aria-hidden="true"><i></i></div>
+  <div id="prompt" hidden><kbd>E</kbd><span id="promptT"></span></div>
+  <div id="carp" hidden></div>
+  <p id="hint" role="status"></p>
+  <div id="belt" hidden></div>
+  <div id="tpad">
+    <button id="bAct" hidden><span id="bActT"></span></button>
+    <button id="bUse" aria-label="Aləti işlət"><span id="bUseI"></span><b id="bUseT"></b></button>
+  </div>
   <div id="stick" hidden><i></i></div>
 </div>
 <div id="pops" aria-hidden="true"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
-<section id="pan" hidden><header><div id="tabs" role="tablist"></div><button id="pX" aria-label="Bağla">✕</button></header><div id="pTop"></div><div id="pBody"></div></section>
+<section id="pan" hidden role="dialog" aria-label="Planşet"><div class="tab"><header><div id="tabs" role="tablist"></div><button id="pX" aria-label="Bağla">✕</button></header><div id="pTop"></div><div id="pBody"></div></div></section>
 <div class="ov" id="dlg" hidden><div class="card" id="dBody"></div></div>
 <div class="ov" id="menu" hidden><div class="card">
-  <h1>Moyka<br><small>simulyasiyası</small></h1>
+  <h1>Moyka<small>simulyatoru</small></h1>
   <p class="lead" id="lead"></p>
   <button id="go" class="pri"></button>
   <div id="roomBox" hidden><p>Otaq kodu <b id="codeBig"></b></p><ol id="seats"></ol><div class="row"><button id="copyL">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
@@ -39,16 +48,31 @@
     <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
   </div>
   <p id="stat" role="status"></p>
-  <div class="row sm"><button id="snd"></button><button id="qual"></button><button id="help">Necə oynanılır</button></div>
+  <div class="row sm"><button id="snd"></button><button id="qual"></button><button id="help" aria-expanded="false">Necə oynanılır</button></div>
+  <div id="how" hidden>
+    <p><b>Məqsəd.</b> Köhnə moykanı işlədin: maşınları əl ilə yuyun, qazancla təmir edin, alətləri yeniləyin, yeni yuma yerləri və şöbələr açın.</p>
+    <p><b>Yuma qaydası.</b> 1) Su ilə palçığı yaxalayın. 2) Köpük vurun. 3) Süngərlə ovun. 4) Köpüyü yaxalayın. 5) Qurulayın. Sonra maşına baxıb <b>Təhvil ver</b>. Nə qədər təmiz və tez olsa, bir o qədər ulduz və bəxşiş.</p>
+    <p><b>Alətlər.</b> Sol divardakı rəfdən götürülür. Alət kəməri alsanız, hər yerdən dəyişə bilərsiniz. Planşetdən yenisini alın.</p>
+    <p><b>Zibil.</b> Həyətdəki təkərləri, kisələri və qutuları götürüb zibil qutusuna atın: bu, ilk təmirdir və pulsuzdur.</p>
+    <p class="tc">Solda barmağınızı çəkib yeriyin, sağda sürüşdürüb baxın. Sağ aşağıdakı düyməni basıb saxlayın: alət işləyir.</p>
+    <p class="kb"><kbd>WASD</kbd> yeri <kbd>Shift</kbd> qaç <kbd>Siçan</kbd> bax <kbd>Sol klik</kbd> aləti işlət <kbd>E</kbd> götür, təhvil ver <kbd>1–6</kbd> alət <kbd>Q</kbd> aləti burax <kbd>Tab</kbd> planşet <kbd>Esc</kbd> menyu</p>
+  </div>
+  <label class="sl"><span>Baxış sürəti</span><input type="range" id="sens" min=".4" max="2.2" step=".1"></label>
+  <button id="reset" class="txt">Oyunu sıfırdan başla</button>
 </div></div>
-<div id="load"><b>Moyka</b><span>Həyət hazırlanır…</span></div>
-<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.lastElementChild.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1"></script>
-<script src="sim.js?v=1"></script>
-<script src="net.js?v=1"></script>
-<script src="scene.js?v=1"></script>
-<script src="game.js?v=1"></script>
-<script src="ui.js?v=1"></script>
+<div id="load"><b>Moyka</b><div><i id="ldB"></i></div><span>Moyka açılır…</span></div>
+<script>
+/* Skriptlər sıra ilə yüklənir; zəif internetdə düşən fayl 4 dəfəyədək yenidən istənilir */
+(function (L) {
+  var i = 0, n = 0, msg = document.querySelector('#load span'), bar = document.getElementById('ldB');
+  function next() {
+    if (i >= L.length) return; var s = document.createElement('script'); s.src = L[i] + (n ? (L[i].indexOf('?') < 0 ? '?' : '&') + 'r=' + n : '');
+    s.onload = function () { i++; n = 0; bar.style.width = (i / L.length * 90) + '%'; next(); };
+    s.onerror = function () { s.remove(); if (++n > 4) { msg.textContent = 'Oyun yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.'; return; } setTimeout(next, 500 * n); };
+    document.body.append(s);
+  }
+  next();
+})(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'data.js?v=2', 'sim.js?v=2', 'models.js?v=2', 'gfx.js?v=2', 'net.js?v=2', 'game.js?v=2', 'ui.js?v=2']);
+</script>
 </body>
 </html>
