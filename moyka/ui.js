@@ -26,7 +26,7 @@
   const UI = MY.UI = {};
   const toolName = k => { const s = Game.cur(), l = s ? s.tools[k] : 0; return D.TOOLS[k].lv[Math.max(0, l)][0]; };
   UI.toolName = toolName;
-  const STEP = { water: ['Su ilə palçığı yaxalayın', 'water'], foam: ['Köpük vurun', 'foam'], sponge: ['Süngərlə ovun', 'sponge'], rinse: ['Köpüyü su ilə yaxalayın', 'water'], dry: ['Qurulayın', 'dry'], wax: ['Mum çəkin', 'wax'], tire: ['Təkərləri parıldadın', 'tire'], done: ['Hazırdır: təhvil verin', 'check'] };
+  const STEP = { water: ['Su ilə palçığı yaxalayın', 'water'], foam: ['Köpük vurun', 'foam'], sponge: ['Süngərlə ovun', 'sponge'], rinse: ['Su ilə yaxalayın: köpük kiri aparır', 'water'], dry: ['Qurulayın', 'dry'], wax: ['Mum çəkin', 'wax'], tire: ['Təkərləri parıldadın', 'tire'], done: ['Hazırdır: təhvil verin', 'check'] };
   document.body.classList.toggle('touch', Game.touch);
 
   /* ---------- göstəricilər ---------- */
@@ -67,7 +67,7 @@
     const me = Game.me, I = Game.carInfo, V = Game.view() || { b: [] }; let t = '';
     const b = S.br[S.cur], anyCar = V.b.some(y => y[0] === 2);
     if (me.carry >= 0) t = 'Zibil qutusu həyətin sol arxa küncündədir';
-    else if (I && I.q.step !== 'done') { const need = STEP[I.q.step][1]; if (!me.tool) t = 'Alət sol divardakı rəfdədir'; else if (need !== me.tool) t = `İndi lazımdır: ${toolName(need)}` + (S.tools[need] < 0 ? ' (planşetdən alın)' : S.tools.belt >= 0 ? '' : ' (rəfdə)'); else t = Game.touch ? 'Düyməni basıb saxlayın və maşının üstündə gəzdirin' : 'Sol düyməni basıb saxlayın və maşının üstündə gəzdirin'; }
+    else if (I && I.q.step !== 'done') { const need = STEP[I.q.step][1]; if (!me.tool) t = 'Alət sol divardakı rəfdədir'; else if (need !== me.tool) t = `İndi lazımdır: ${toolName(need)}` + (S.tools[need] < 0 ? ' (planşetdən alın)' : S.tools.belt >= 0 ? '' : ' (rəfdə)'); else { const w = I.q.step === 'dry' ? 'mavi yerləri qurulayın' : I.q.step === 'foam' ? 'narıncı yerlərə köpük vurun' : I.q.step === 'rinse' || I.q.step === 'sponge' ? 'narıncı yerləri yaxalayın' : 'maşının üstündə gəzdirin'; t = (Game.touch ? 'Düyməni saxlayın: ' : 'Sol düyməni saxlayın: ') + w + ', yeriyə də bilərsiniz'; } }
     else if (I && I.q.step === 'done') t = Game.touch ? 'Maşına baxıb "Təhvil ver" düyməsini basın' : 'Maşına baxıb E basın: təhvil verin';
     else if (!anyCar && !b.fix.trash) t = 'Müştəri gələnə qədər həyətdəki zibili zibil qutusuna daşıyın';
     else if (!anyCar) t = 'Müştəri gözlənilir…';
@@ -99,11 +99,11 @@
   /* ---------- təhvil vermə ---------- */
   UI.handover = bay => {
     const c = Object.values(Game.cars).find(x => x.bay === bay && x.yph === 2); if (!c) return;
-    const I = Game.carInfo && Game.carInfo.bay === bay ? Game.carInfo : null, q = I ? I.q : Sim.quality(c.m.grid, {}), stars = q.score >= 0.96 ? 5 : q.score >= 0.9 ? 4 : q.score >= 0.8 ? 3 : q.score >= 0.6 ? 2 : 1;
+    const I = Game.carInfo && Game.carInfo.bay === bay ? Game.carInfo : null, q = I ? I.q : Sim.quality(c.m.grid, {}), stars = q.score >= 0.93 ? 5 : q.score >= 0.85 ? 4 : q.score >= 0.72 ? 3 : q.score >= 0.55 ? 2 : 1;
     const bar = (n, v) => `<span>${n}</span><i><u style="width:${Math.round(v * 100)}%"></u></i><b>${Math.round(v * 100)}%</b>`;
     const svcMiss = I && ((I.svc.wax && q.wax < 0.8) || (I.svc.tire && q.tire < 0.9));
     dlg(`<h3>Maşını təhvil verirsiniz?</h3><div class="q">${bar('Təmiz', q.clean)}${bar('Quru', q.dry)}${I && I.svc.wax ? bar('Mum', q.wax) : ''}${I && I.svc.tire ? bar('Təkər', q.tire) : ''}</div>
-      <p class="st5">${'★'.repeat(stars)}<i>${'★'.repeat(5 - stars)}</i></p><p class="lead">${q.score < 0.85 ? 'Maşın hələ çirklidir: müştəri az ödəyəcək və narazı qalacaq.' : svcMiss ? 'Sifariş olunan əlavə xidmət bitməyib, onun pulu ödənilməyəcək.' : 'Müştəri razı qalacaq.'}</p>
+      <p class="st5">${'★'.repeat(stars)}<i>${'★'.repeat(5 - stars)}</i></p><p class="lead">${q.score < 0.8 ? 'Maşın hələ çirklidir: müştəri az ödəyəcək və narazı qalacaq.' : svcMiss ? 'Sifariş olunan əlavə xidmət bitməyib, onun pulu ödənilməyəcək.' : 'Müştəri razı qalacaq.'}</p>
       <div class="row"><button id="hNo">Yumağa davam</button><button id="hYes" class="pri">Təhvil ver</button></div>`);
     $('hNo').onclick = () => close(); $('hYes').onclick = () => { close(); Game.deliver(bay); };
   };
@@ -201,6 +201,8 @@
   // toxunuş düymələri
   const hold = (id, dn, up) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Sfx.wake(); b.classList.add('dn'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* köhnə */ } dn(); }); const u = () => { b.classList.remove('dn'); if (up) up(); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('contextmenu', e => e.preventDefault()); };
   hold('bUse', () => { Game.inp.use = true; }, () => { Game.inp.use = false; });
+  // böyük düyməni basılı saxlayıb barmağı sürüşdürmək nişanı çevirir
+  { const b = $('bUse'); let px = null, py = 0; b.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; }); b.addEventListener('pointermove', e => { if (px == null || !Game.inp.use) return; Game.look((e.clientX - px) * 2.4, (e.clientY - py) * 2.2); px = e.clientX; py = e.clientY; }); const s = () => { px = null; }; b.addEventListener('pointerup', s); b.addEventListener('pointercancel', s); }
   hold('bAct', () => Game.act());
   UI.key = e => {
     if (e.code === 'Escape') { if (!$('dlg').hidden) { close(); return true; } if (!$('pan').hidden) { UI.tablet(false); return true; } if (Game.started && $('menu').hidden) { menu(true); return true; } if (Game.started) { play(); return true; } return false; }

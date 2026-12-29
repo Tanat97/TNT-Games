@@ -200,7 +200,7 @@
       fragmentShader: 'uniform sampler2D map; varying vec3 vC; void main(){ vec4 t = texture2D(map, gl_PointCoord); if (t.a < 0.02) discard; gl_FragColor = vec4(vC, t.a * 0.85); }' });
     const obj = new T.Points(g, m); obj.frustumCulled = false; obj.renderOrder = 3;
     let at = 0;
-    const KIND = { water: [0.78, 0.88, 1, 0.05, 0.25], foam: [1, 1, 1, 0.1, 0.8], mist: [0.92, 0.96, 1, 0.22, 0.04], dust: [0.75, 0.72, 0.68, 0.12, 0.2], wax: [1, 0.95, 0.75, 0.05, 0.3], tire: [0.3, 0.3, 0.32, 0.04, 0.4], drip: [0.8, 0.88, 1, 0.03, 1] };
+    const KIND = { water: [0.78, 0.88, 1, 0.05, 0.25], foam: [1, 1, 1, 0.1, 0.8], mist: [0.92, 0.96, 1, 0.22, 0.04], dust: [0.75, 0.72, 0.68, 0.12, 0.2], mud: [0.36, 0.29, 0.21, 0.05, 0.9], wax: [1, 0.95, 0.75, 0.05, 0.3], tire: [0.3, 0.3, 0.32, 0.04, 0.4], drip: [0.8, 0.88, 1, 0.03, 1] };
     /* from → to istiqamətində n hissəcik */
     function emit(k, from, to, n, spread, speed) {
       const K = KIND[k]; const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, L = Math.hypot(dx, dy, dz) || 1, sp = speed || 14;

@@ -103,9 +103,10 @@
     });
     addEventListener('keyup', e => { keys[e.code] = 0; axes(); if (e.code === 'Space') Game.inp.use = false; });
     addEventListener('blur', release);
-    cv.addEventListener('mousedown', e => { if (touch) return; Sfx.wake(); if (!Game.started || Game.paused) return; if (!document.pointerLockElement) { Game.lock(); return; } if (e.button === 0) Game.inp.use = true; if (e.button === 2) Game.act(); });
+    cv.addEventListener('mousedown', e => { if (touch) return; Sfx.wake(); if (!Game.started || Game.paused) return; if (!document.pointerLockElement) Game.lock(); if (e.button === 0) Game.inp.use = true; if (e.button === 2) Game.act(); });
     addEventListener('mouseup', e => { if (e.button === 0) Game.inp.use = false; });
-    addEventListener('mousemove', e => { if (document.pointerLockElement === cv && Game.started && !Game.paused) Game.look(clamp(e.movementX, -250, 250), clamp(e.movementY, -250, 250)); });
+    // kilid yoxdursa (bəzi brauzerlər): sol düymə basılıykən sürüşdürmək də baxışı çevirir
+    addEventListener('mousemove', e => { if (!Game.started || Game.paused || touch) return; if (document.pointerLockElement === cv || (e.buttons & 1)) Game.look(clamp(e.movementX, -250, 250), clamp(e.movementY, -250, 250)); });
     addEventListener('contextmenu', e => { if (Game.started) e.preventDefault(); });
     document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== cv && Game.started && !Game.paused && !touch) { release(); MY.UI.pauseFromLock(); } });
     // toxunuş: sol tərəfdə joystik, sağ tərəfdə baxış
@@ -157,7 +158,7 @@
   function setPath(c, pts, speed) { c.path = [[c.x, c.z]].concat(pts); c.s = 0; c.len = pathLen(c.path); c.sp = speed; }
   function gridFor(m) {
     const id = m[0]; if (!guest()) { const c = own.car(id); return c ? c.g : null; }
-    if (!grids[id]) grids[id] = Sim.grid(m[4], m[3]); return grids[id];
+    if (!grids[id]) grids[id] = Sim.grid(m[4], m[3], m[1]); return grids[id];
   }
   function dropCar(id) { const c = cars[id]; if (!c) return; G.scene.remove(c.m.group); M.disposeCar(c.m); if (c.cust) { G.scene.remove(c.cust); c.cust.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } delete cars[id]; delete grids[id]; }
   function ensure(id, ty, colr, look, x, z, h) {
@@ -215,7 +216,9 @@
         M.pose(cu, t + c.id, pose); cu.userData.at = [pa[0], pa[1]]; c.mood = c.meta[8] ? -1 : 1 - (c.meta[6] || 0) / ((Game.view() || {}).pat || D.BAY_PAT);
       } else c.walk = 0;
       // səthin şəkli
+      if (c.yph === 2 && c.m.grid) { c.evT = (c.evT || 0) + dt; if (c.evT > 0.6) { c.evT = 0; c.dirty = 1; } }   // quruma görünsün
       if (c.dirty && c.m.grid) { c.drawT -= dt; if (c.drawT <= 0) { M.drawLayer(c.m); c.dirty = 0; c.drawT = 0.07; } }
+      if (c.m.hint) { const on = c.yph === 2 && !!c.m.grid && c.m.hintMode > 0; c.m.hint.visible = on; if (on) c.m.hint.material.opacity = 0.3 + 0.34 * (0.5 + 0.5 * Math.sin(t * 5)); }
     });
   }
   Game.cars = cars;
@@ -276,7 +279,7 @@
     const def = D.TOOLS[k], L = def.lv[lv], pow = L[2] * Sim.tool(s, 'gloves')[2] * Sim.speedOf(s.br[s.cur]), reach = L[3], rad = L[4];
     usingNow = true; const blower = k === 'dry' && lv >= 2, spray = def.kind === 'spray' || blower;
     sprayK = blower ? 'blow' : k;
-    const h = G.ray(bodies(true), reach + 0.4); const from = tipWorld();
+    const h = G.ray(bodies(k === 'tire'), reach + 0.4); const from = tipWorld();   // su və köpük təkərin arxasına da çatır
     if (spray) {
       G.dir(far).multiplyScalar(reach).add(G.cam.position); const to = h ? h.point : far;
       const pk = k === 'foam' ? 'foam' : k === 'tire' ? 'tire' : blower ? 'mist' : 'water';
@@ -289,10 +292,11 @@
     const dist = h.distance, fall = spray ? clamp(1.25 - dist / reach * 0.6, 0.45, 1) : 1;
     if (!spray && dist > reach) { sprayK = ''; return; }
     if (!spray) { contactNow = true; if (Math.random() < 0.3) G.fx.burst(k === 'sponge' ? 'foam' : k === 'wax' ? 'wax' : 'mist', h.point, 1, 0.6); }
-    if (h.object.userData.kind === 'wheel') { if (k === 'tire') { const hit = [id, 5, h.object.userData.i, 0, 0, +(0.6 * pow * dt).toFixed(4)]; applyHit(hit); pending.push(hit); } return; }
+    if (h.object.userData.kind === 'wheel') { if (k === 'tire') { const hit = [id, 5, h.object.userData.i, 0, 0, +(1.6 * pow * dt).toFixed(4)]; applyHit(hit); pending.push(hit); } return; }
     if (k === 'tire') return;
     if (k === 'foam' && c.m.grid && !c.m.grid.sh) { if (guest()) { if (!c.askSoap) { c.askSoap = 1; N.ask({ q: 'soap', id }); } } else { const sc = own.car(id); if (sc) own.soap(sc); } }
     const uv = h.uv; if (!uv) return;
+    { const gg = c.m.grid, n = Math.min(D.NV - 1, Math.floor(uv.y * D.NV)) * D.NU + Math.min(D.NU - 1, Math.floor(uv.x * D.NU)); if (gg && (k === 'water' ? gg.d[n] > 0.15 : k === 'sponge' ? gg.d[n] > 0.06 : false) && Math.random() < dt * (k === 'water' ? 26 : 12)) G.fx.burst('mud', h.point, k === 'water' ? 4 : 2, k === 'water' ? 1.6 : 0.7); }
     const hit = [id, TOOLI[k], +uv.x.toFixed(4), +uv.y.toFixed(4), rad, +(pow * fall * dt).toFixed(4)];
     applyHit(hit); pending.push(hit);
   }
@@ -433,7 +437,7 @@
       if (!own) return;
       if (m.q === 'full') { N.to(i, { k: 'S', S: own.dump() }); N.to(i, { k: 'v', v: own.view() }); own.R.bays.forEach(y => { if (y.car) N.to(i, { k: 'g', id: y.car.id, b: Sim.pack(y.car.g) }); }); }
       else if (m.q === 'buy') { const r = own.buy(String(m.id || '')); N.to(i, { k: 'r', ok: r.ok, msg: r.msg }); if (r.ok) save(); }
-      else if (m.q === 'hit' && Array.isArray(m.h)) { const h = m.h.slice(0, 300).filter(x => Array.isArray(x) && x.length === 6 && x.every(v => typeof v === 'number' && isFinite(v)) && x[1] >= 0 && x[1] <= 5 && x[4] <= 0.7 && x[5] <= 0.6); h.forEach(applyHit); if (h.length) N.cast({ k: 'h', s: i, h }); }
+      else if (m.q === 'hit' && Array.isArray(m.h)) { const h = m.h.slice(0, 300).filter(x => Array.isArray(x) && x.length === 6 && x.every(v => typeof v === 'number' && isFinite(v)) && x[1] >= 0 && x[1] <= 5 && x[4] <= 1.2 && x[5] <= 0.8); h.forEach(applyHit); if (h.length) N.cast({ k: 'h', s: i, h }); }
       else if (m.q === 'soap') { const c = own.car(m.id); if (c) { own.soap(c); N.cast({ k: 'sh', id: c.id, v: c.g.sh }); } }
       else if (m.q === 'grab') { if (!own.grab(m.k | 0, i)) N.to(i, { k: 'nograb' }); }
       else if (m.q === 'drop') own.drop(i, !!m.bin);
@@ -443,7 +447,7 @@
       if (m.k === 'S') { guestS = Sim.sane(m.S); }
       else if (m.k === 'v') { guestV = m.v; }
       else if (m.k === 'h' && Array.isArray(m.h)) { if (m.s !== N.me) m.h.forEach(applyHit); }
-      else if (m.k === 'g') { const c = cars[m.id]; let g = c && c.m.grid; if (!g) g = grids[m.id] = grids[m.id] || Sim.grid(0, 1); if (Sim.unpack(g, m.b) && c) c.dirty = 1; }
+      else if (m.k === 'g') { const c = cars[m.id]; let g = c && c.m.grid; if (!g) g = grids[m.id] = grids[m.id] || Sim.grid(0, 1, c ? c.meta[1] : -1); if (Sim.unpack(g, m.b) && c) c.dirty = 1; }
       else if (m.k === 'sh') { const c = cars[m.id]; if (c && c.m.grid) c.m.grid.sh = m.v; }
       else if (m.k === 'ev') events(m.e || []);
       else if (m.k === 'r') { MY.UI.bought({ ok: m.ok, msg: m.msg }, true); }

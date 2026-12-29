@@ -101,7 +101,7 @@
     if (pats) return pats; const W = TW, H = TH, r = MY.Sim.rng(77);
     const mk = f => { const c = M.canvas(W, H); f(c.getContext('2d')); return c; };
     const grime = mk(x => {
-      x.fillStyle = '#6a5c49'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#4f4131'; x.fillRect(0, 0, W, H);
       for (let i = 0; i < 6000; i++) { const v = r(); x.fillStyle = `rgba(${v < 0.5 ? '52,44,33' : '128,114,92'},${0.15 + r() * 0.3})`; x.fillRect(r() * W, r() * H, 1 + r() * 1.5, 1 + r() * 1.5); }
       for (let i = 0; i < 140; i++) { const a = r() * W, b = r() * H, s = 2 + r() * 6; x.fillStyle = `rgba(58,48,36,${0.25 + r() * 0.35})`; x.beginPath(); x.ellipse(a, b, s * 1.6, s * 0.7, 0, 0, 7); x.fill(); }
       for (let i = 0; i < 120; i++) { x.strokeStyle = `rgba(${r() < 0.5 ? '48,40,30' : '140,126,104'},${0.25 + r() * 0.3})`; x.lineWidth = 0.6 + r() * 0.8; const a = r() * W, b = r() * H; x.beginPath(); x.moveTo(a, b); x.lineTo(a + (r() - 0.5) * 3, b + (b < H / 2 ? -1 : 1) * (4 + r() * 12)); x.stroke(); }
@@ -119,10 +119,19 @@
       mx.putImageData(img, 0, 0); const mid = P.mid.getContext('2d'); mid.globalCompositeOperation = 'copy'; mid.imageSmoothingEnabled = true; mid.drawImage(P.mask, 0, 0, P.mid.width, P.mid.height); tx.globalCompositeOperation = 'copy'; tx.imageSmoothingEnabled = true; tx.drawImage(P.mid, 0, 0, TW, TH); tx.globalCompositeOperation = 'source-in'; tx.drawImage(pat, 0, 0); x.globalCompositeOperation = op || 'source-over'; x.drawImage(P.tmp, 0, 0);
     };
     x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, TW, TH);
-    layer(n => { const d = g.d[n]; return d < 0.03 ? 0 : Math.min(255, (d < 0.4 ? d * 1.15 : 0.46 + (d - 0.4) * 0.75) * 255); }, P.grime);
+    layer(n => { const d = g.d[n]; return d < 0.03 ? 0 : Math.min(255, (d < 0.4 ? d * 1.7 : 0.68 + (d - 0.4) * 0.55) * 255); }, P.grime);
     layer(n => g.w[n] * 150, P.drops);
     layer(n => Math.min(255, g.f[n] * 420), P.foam);
     car.layTex.needsUpdate = true;
+    // işarə qatı: hələ kirli qalan yerlər (narıncı), kir yoxdursa yaş yerlər (mavi)
+    if (car.hint) {
+      const rm = MY.Sim.reach(g.ty); let dirty = 0, wet = 0; for (let n = D.NU; n < NC - D.NU; n++) { if (rm && !rm[n]) continue; if (g.d[n] >= 0.18) dirty++; if (g.w[n] >= 0.3 && g.f[n] < 0.12) wet++; }
+      const mode = dirty > 0 ? 1 : wet > NC * 0.02 ? 2 : 0; car.hintMode = mode;
+      for (let n = 0; n < NC; n++) { const q = n * 4; a[q] = a[q + 1] = a[q + 2] = 255; a[q + 3] = n < D.NU || n >= NC - D.NU || (rm && !rm[n]) ? 0 : mode === 1 ? (g.d[n] >= 0.18 ? 255 : Math.min(140, g.d[n] / 0.18 * 140)) : mode === 2 ? (g.w[n] >= 0.3 && g.f[n] < 0.12 ? 220 : 0) : 0; }
+      mx.putImageData(img, 0, 0); const hc = car.hintC.getContext('2d'); hc.globalCompositeOperation = 'copy'; hc.imageSmoothingEnabled = true; hc.drawImage(P.mask, 0, 0, car.hintC.width, car.hintC.height);
+      hc.globalCompositeOperation = 'source-in'; hc.fillStyle = mode === 2 ? '#5fd0ff' : '#ff9a1f'; hc.fillRect(0, 0, car.hintC.width, car.hintC.height);
+      car.hint.material.map.needsUpdate = true;
+    }
     let wx = 0, wt = 0; for (let n = 0; n < NC; n += 3) { wx += g.x[n]; wt += g.w[n]; } wx /= NC / 3; wt /= NC / 3;
     car.body.material.clearcoatRoughness = lerp(0.16, 0.02, wx); car.body.material.roughness = lerp(0.45, 0.28, Math.max(wx, wt * 0.6));
     g.tires.forEach((t, i) => { const w = car.wheels[i]; if (w) { w.userData.tire.material.roughness = lerp(0.92, 0.35, t); w.userData.tire.material.color.setScalar(lerp(0.065, 0.025, t)); } });
@@ -155,11 +164,13 @@
     // güzgülər
     [-1, 1].forEach(s => { const mr = box(0.16, 0.1, 0.08, M.mat('#1a1b1e', { r: 0.4 }), s * (S.hw(0.66) + 0.06), S.belt(0.66) + 0.06, (0.66 - 0.5) * def.L); g.add(mr); });
     body.userData = { kind: 'body' };
-    const car = { group: g, body, ov, lay, layTex, wheels, grid, def, ty, L: def.L, P: MY.Sim.perim(def) };
+    const hintC = M.canvas(D.NU * 4, D.NV * 4), hintT = new T.CanvasTexture(hintC); hintT.flipY = false;
+    const hint = new T.Mesh(bodyGeo(ty, 0.014), new T.MeshBasicMaterial({ map: hintT, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 })); hint.renderOrder = 3; hint.raycast = () => { }; g.add(hint);
+    const car = { group: g, body, ov, lay, layTex, wheels, grid, def, ty, L: def.L, P: MY.Sim.perim(def), hint, hintC, hintMode: 0 };
     if (grid) M.drawLayer(car);
     return car;
   };
-  M.disposeCar = car => { car.body.material.map.dispose(); car.body.material.roughnessMap.dispose(); car.body.material.dispose(); car.layTex.dispose(); car.ov.material.dispose(); car.wheels.forEach(w => w.userData.tire.material.dispose()); };
+  M.disposeCar = car => { car.body.material.map.dispose(); car.body.material.roughnessMap.dispose(); car.body.material.dispose(); car.layTex.dispose(); car.ov.material.dispose(); if (car.hint) { car.hint.material.map.dispose(); car.hint.material.dispose(); } car.wheels.forEach(w => w.userData.tire.material.dispose()); };
 
   /* ================= ADAM ================= */
   const SKIN = ['#f1c7a5', '#e0ac87', '#c68b62', '#a26a45', '#7d4e32', '#f5d2b8'], HAIR = ['#1d1714', '#3b2a1e', '#6b4a2e', '#8f6a45', '#b9b4ad', '#2a2a2a'], SHIRT = ['#2d4f7a', '#8a2f3a', '#e6e2d8', '#3b6b4c', '#5b5f66', '#c9a243', '#1f2228', '#7a4b8c', '#4a7fb0', '#d66a3b'], PANTS = ['#2c3340', '#1f2226', '#4b5568', '#5a4a3a', '#2f3a2c', '#7a7366'];

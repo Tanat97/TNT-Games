@@ -15,14 +15,23 @@
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /* ---------- maşının səthi ---------- */
-  function grid(seed, dirt) {
-    const r = rng(seed), g = { d: new Float32Array(NC), f: new Float32Array(NC), w: new Float32Array(NC), x: new Float32Array(NC), tires: [0, 0, 0, 0], sh: 0 };
+  /* Əl çatan hüceyrələr (D.REACH, bitlər) — boşluqlar qonşularla doldurulur */
+  const reachC = {};
+  function reach(ty) {
+    if (ty == null || ty < 0 || !D.REACH || !D.REACH[ty]) return null; if (reachC[ty]) return reachC[ty];
+    let s; try { s = typeof atob === 'function' ? atob(D.REACH[ty]) : Buffer.from(D.REACH[ty], 'base64').toString('binary'); } catch (e) { return null; }
+    const a = new Uint8Array(NC); for (let n = 0; n < NC; n++) a[n] = (s.charCodeAt(n >> 3) >> (n & 7)) & 1;
+    const o = new Uint8Array(NC); for (let j = 0; j < D.NV; j++) for (let i = 0; i < D.NU; i++) { const n = j * D.NU + i; if (j === 0 || j === D.NV - 1) continue; const nb = (i > 0 ? a[n - 1] : 1) + (i < D.NU - 1 ? a[n + 1] : 1) + a[n - D.NU] + a[n + D.NU]; o[n] = a[n] || nb >= 3 ? 1 : 0; }
+    return (reachC[ty] = o);
+  }
+  function grid(seed, dirt, ty) {
+    const r = rng(seed), g = { d: new Float32Array(NC), f: new Float32Array(NC), w: new Float32Array(NC), x: new Float32Array(NC), tires: [0, 0, 0, 0], sh: 0, ty: ty == null ? -1 : ty }, rm = reach(g.ty);
     // bir neçə palçıq ləkəsi + aşağı hissə daha çirkli
     const blobs = []; for (let i = 0; i < 7 + dirt * 3; i++) blobs.push([r(), 0.08 + r() * 0.84, 0.05 + r() * 0.12, 0.08 + r() * 0.22]);
     for (let j = 0; j < D.NV; j++) for (let i = 0; i < D.NU; i++) {
       const u = (i + 0.5) / D.NU, v = (j + 0.5) / D.NV, low = clamp((Math.abs(v - 0.5) * 2 - 0.55) / 0.45, 0, 1), end = clamp((Math.abs(u - 0.5) * 2 - 0.75) / 0.25, 0, 1);
       let b = 0; blobs.forEach(([bu, bv, rr, k]) => { const du = (u - bu) / rr, dv = (v - bv) / (rr * 1.4), q = du * du + dv * dv; if (q < 1) b += k * (1 - q); });
-      g.d[j * D.NU + i] = clamp(0.5 + 0.1 * dirt + 0.28 * low + 0.12 * end + b + (r() - 0.5) * 0.08, 0.46, 1);
+      g.d[j * D.NU + i] = j === 0 || j === D.NV - 1 || (rm && !rm[j * D.NU + i]) ? 0 : clamp(0.5 + 0.1 * dirt + 0.28 * low + 0.12 * end + b + (r() - 0.5) * 0.08, 0.46, 1);   // alt kənar (görünməyən) təmiz
     }
     return g;
   }
@@ -36,33 +45,34 @@
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const a = (i - ci) / du, b = (j - cj) / dv, q = a * a + b * b; if (q > 1) continue;
       const k = (1 - q) * amt, n = j * D.NU + i; let d = g.d[n], f = g.f[n], w = g.w[n], x = g.x[n];
-      if (tool === 'water') { f = Math.max(0, f - 5.5 * k); if (d > NOFOAM) d = Math.max(NOFOAM, d - 2.6 * k); w = Math.min(1, w + 5 * k); }
-      else if (tool === 'foam') { f = Math.min(1, f + (g.sh > 0 ? 4 : 1.1) * k); w = Math.min(1, w + 4 * k); }
-      else if (tool === 'sponge') { if (f > 0.12) { d = Math.max(0, d - 3 * k); } else if (d > NOFOAM) d = Math.max(NOFOAM, d - 0.6 * k); }
-      else if (tool === 'dry') { if (f < 0.15) w = Math.max(0, w - 4.6 * k); }
-      else if (tool === 'wax') { if (w < 0.3 && d < 0.15 && f < 0.12) x = Math.min(1, x + 2.6 * k); }
+      // su: köpüklü yerdə palçığı tam aparır (köpük + yaxalama), köpüksüz yerdə əvvəl tez, sonra yavaş
+      if (tool === 'water') { if (f > 0.04) { d = Math.max(0, d - 16 * k); f = Math.max(0.03, f - 5 * k); if (d < 0.05) f = Math.max(0, f - 6 * k); } else { d = d > NOFOAM ? Math.max(NOFOAM, d - 8 * k) : Math.max(0, d - 3 * k); } w = Math.min(1, w + 14 * k); }
+      else if (tool === 'foam') { f = Math.min(1, f + (g.sh > 0 ? 12 : 4) * k); w = Math.min(1, w + 10 * k); d = Math.max(0, d - 1.5 * k); }
+      else if (tool === 'sponge') { if (f > 0.06) d = Math.max(0, d - 9 * k); else d = Math.max(0, d - 3.2 * k); }
+      else if (tool === 'dry') { if (f < 0.2) w = Math.max(0, w - 13 * k); }
+      else if (tool === 'wax') { if (w < 0.45 && d < 0.2 && f < 0.15) x = Math.min(1, x + 7 * k); }
       if (d !== g.d[n] || f !== g.f[n] || w !== g.w[n] || x !== g.x[n]) { g.d[n] = d; g.f[n] = f; g.w[n] = w; g.x[n] = x; ch = 1; }
     }
     return ch;
   }
   /* Səthin vəziyyəti: təmiz, quru, mum faizləri və növbəti addım */
   function quality(g, svc) {
-    let clean = 0, dry = 0, wax = 0, dirty = 0, raw = 0, foam = 0, wet = 0, dsum = 0;
-    for (let n = 0; n < NC; n++) {
+    let clean = 0, dry = 0, wax = 0, dirty = 0, raw = 0, foam = 0, wet = 0, dsum = 0, NQ = 0; const rm = reach(g.ty);
+    // ən alt kənar sıralar (maşının altı) və əl çatmayan yerlər sayılmır
+    for (let n = D.NU; n < NC - D.NU; n++) {
+      if (rm && !rm[n]) continue; NQ++;
       const d = g.d[n], f = g.f[n], w = g.w[n];
-      dsum += d; if (d < 0.15 && f < 0.1) clean++; if (w < 0.25) dry++; if (g.x[n] > 0.6) wax++;
-      if (d >= 0.15) { dirty++; if (f < 0.12) raw++; } if (f >= 0.1) foam++; if (w >= 0.25) wet++;
+      dsum += d; if (d < 0.18 && f < 0.12) clean++; if (w < 0.3) dry++; if (g.x[n] > 0.55) wax++;
+      if (d >= 0.18) { dirty++; if (f < 0.06) raw++; } if (f >= 0.12) foam++; if (w >= 0.3) wet++;
     }
-    const q = { clean: clean / NC, dry: dry / NC, wax: wax / NC, tire: (g.tires[0] + g.tires[1] + g.tires[2] + g.tires[3]) / 4, mud: dsum / NC };
+    NQ = NQ || 1; const q = { clean: clean / NQ, dry: dry / NQ, wax: wax / NQ, tire: (g.tires[0] + g.tires[1] + g.tires[2] + g.tires[3]) / 4, mud: dsum / NQ };
     q.score = q.clean * 0.82 + q.dry * 0.18;
     let s;
-    if (q.mud > 0.5 && raw > NC * 0.5) s = 'water';
-    else if (dirty > NC * 0.04 && raw > dirty * 0.5) s = 'foam';
-    else if (dirty > NC * 0.04) s = 'sponge';
-    else if (foam > NC * 0.04) s = 'rinse';
-    else if (wet > NC * 0.06) s = 'dry';
-    else if (svc && svc.wax && q.wax < 0.8) s = 'wax';
-    else if (svc && svc.tire && q.tire < 0.9) s = 'tire';
+    if (raw > NQ * 0.1) s = 'foam';
+    else if (dirty > NQ * 0.1 || foam > NQ * 0.1) s = 'rinse';
+    else if (wet > NQ * 0.12) s = 'dry';
+    else if (svc && svc.wax && q.wax < 0.75) s = 'wax';
+    else if (svc && svc.tire && q.tire < 0.85) s = 'tire';
     else s = 'done';
     q.step = s; return q;
   }
@@ -170,7 +180,7 @@
       if (S.tools.wax >= 0 && Math.random() < .42) svc.wax = 1;
       if (S.tools.tire >= 0 && Math.random() < .45) svc.tire = 1;
       const seed = Math.floor(Math.random() * 2147483647);
-      return { id: uid++, ty, col: Math.floor(Math.random() * D.COLORS.length), dirt, seed, svc, t: 0, look: Math.floor(Math.random() * 1e6), g: grid(seed, dirt), sad: 0 };
+      return { id: uid++, ty, col: Math.floor(Math.random() * D.COLORS.length), dirt, seed, svc, t: 0, look: Math.floor(Math.random() * 1e6), g: grid(seed, dirt, ty), sad: 0 };
     }
     const patience = () => (br().fix.roof ? 1.2 : 1);
     const qMax = () => br().fix.bench ? 4 : 2;
@@ -185,8 +195,8 @@
       let add = 0, nadd = 0;
       if (c.svc.wax && q.wax >= 0.8) { add += D.ADD.wax[S.tools.wax >= 1 ? 1 : 0]; nadd++; }
       if (c.svc.tire && q.tire >= 0.9) { add += D.ADD.tire; nadd++; }
-      const qf = q.score >= 0.95 ? 1 : q.score >= 0.85 ? 0.85 : q.score >= 0.7 ? 0.6 : 0.3;
-      let stars = q.score >= 0.96 ? 5 : q.score >= 0.9 ? 4 : q.score >= 0.8 ? 3 : q.score >= 0.6 ? 2 : 1;
+      const qf = q.score >= 0.92 ? 1 : q.score >= 0.8 ? 0.85 : q.score >= 0.65 ? 0.6 : 0.3;
+      let stars = q.score >= 0.93 ? 5 : q.score >= 0.85 ? 4 : q.score >= 0.72 ? 3 : q.score >= 0.55 ? 2 : 1;
       if (late > 0.85 && stars > 3) stars--; if ((c.svc.wax && q.wax < 0.8) || (c.svc.tire && q.tire < 0.9)) stars = Math.max(1, stars - 1);
       const pay = Math.round((T.base * [1, 1.2, 1.4][c.dirt - 1] * qf + add + (b.fix.cafe ? D.ADD.cafe : 0)) * m);
       const tip = stars === 5 && late < 0.55 ? Math.round(pay * 0.2) : stars >= 4 && late < 0.4 ? Math.round(pay * 0.1) : 0;
@@ -222,7 +232,8 @@
         if (i >= nb) { y.ph = 0; y.car = null; return; }
         y.t += dt;
         if (y.ph === 1 && y.t >= D.IN_T) { y.ph = 2; y.t = 0; bump(); }
-        else if (y.ph === 2) { y.car.t += dt; if (y.car.t > bayPat()) { y.ph = 4; y.t = 0; y.car.sad = 1; y.car.res = null; S.angry++; emit({ k: 'angry', b: i }); bump(); } }
+        else if (y.ph === 2) { const gg = y.car.g; if (gg) for (let n = 0; n < NC; n++) if (gg.w[n] > 0 && gg.f[n] < 0.1) gg.w[n] = Math.max(0, gg.w[n] - 0.03 * dt);   // öz-özünə quruyur
+          y.car.t += dt; if (y.car.t > bayPat()) { y.ph = 4; y.t = 0; y.car.sad = 1; y.car.res = null; S.angry++; emit({ k: 'angry', b: i }); bump(); } }
         else if (y.ph === 4 && y.t >= D.WALK_T + 1) { if (y.car.res) finish(i, y.car); y.ph = 3; y.t = 0; bump(); }
         else if (y.ph === 3 && y.t >= D.OUT_T) { y.ph = 0; y.t = 0; y.car = null; bump(); }
       });
@@ -272,6 +283,6 @@
     return self;
   }
 
-  MY.Sim = { create, fresh, sane, catalog, starsOf, prestige, baysOf, tool, speedOf, passiveOf, tunnelRate, trashLeft, dayKey, prevKey, grid, hit, quality, pack, unpack, perim, rng, NC };
+  MY.Sim = { create, fresh, sane, catalog, starsOf, prestige, baysOf, tool, speedOf, passiveOf, tunnelRate, trashLeft, dayKey, prevKey, grid, reach, hit, quality, pack, unpack, perim, rng, NC };
   if (typeof module !== 'undefined') module.exports = MY;
 })(typeof window !== 'undefined' ? window : globalThis);

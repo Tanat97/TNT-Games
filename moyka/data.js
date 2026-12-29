@@ -49,12 +49,12 @@
   /* Alətlər: kind — spray (uzaqdan), wipe (toxunaraq). lv: [ad, qiymət, güc, çatma (m), fırça radiusu (m)]
      Bütün biznes üçün ortaqdır (şöbələrə də keçir) */
   D.TOOLS = {
-    water: { name: 'Su', kind: 'spray', lv: [['Bağ şlanqı', 0, 1, 3.2, 0.36], ['Təzyiqli aparat', 450, 1.7, 3.8, 0.4], ['Pro Karçer', 2600, 2.6, 4.4, 0.45], ['Sənaye Karçeri', 7500, 3.6, 5, 0.52]] },
-    foam: { name: 'Köpük', kind: 'spray', lv: [['Əl çiləyicisi', 0, 1, 2.4, 0.36], ['Köpük topu', 650, 1.8, 3.4, 0.48], ['Köpük lansı', 3200, 2.8, 4.2, 0.58]] },
-    sponge: { name: 'Ovma', kind: 'wipe', lv: [['Köhnə süngər', 0, 1, 1.6, 0.32], ['Mikrofibra əlcək', 320, 1.7, 1.6, 0.36], ['Fırlanan fırça', 2500, 2.8, 1.8, 0.44]] },
-    dry: { name: 'Qurutma', kind: 'wipe', lv: [['Köhnə dəsmal', 0, 1, 1.6, 0.34], ['Mikrofibra dəsmal', 380, 1.7, 1.6, 0.4], ['Hava üfürücü', 2300, 2.8, 2.6, 0.5]] },
-    wax: { name: 'Mum', kind: 'wipe', opt: true, lv: [['Mum dəsti', 900, 1, 1.6, 0.34], ['Cila maşını', 4200, 2.2, 1.7, 0.42]], desc: 'Müştərilər mum da istəyəcək: hər belə maşına +8₼, cila maşını ilə +14₼' },
-    tire: { name: 'Təkər', kind: 'spray', opt: true, lv: [['Təkər parıldadıcısı', 450, 1, 2.2, 0.3]], desc: 'Müştərilər təkər parıltısı da istəyəcək: hər belə maşına +4₼' },
+    water: { name: 'Su', kind: 'spray', lv: [['Bağ şlanqı', 0, 1, 3.2, 0.75], ['Təzyiqli aparat', 450, 1.7, 3.8, 0.8], ['Pro Karçer', 2600, 2.6, 4.4, 0.88], ['Sənaye Karçeri', 7500, 3.6, 5, 0.95]] },
+    foam: { name: 'Köpük', kind: 'spray', lv: [['Əl çiləyicisi', 0, 1, 2.4, 0.75], ['Köpük topu', 650, 1.8, 3.4, 0.9], ['Köpük lansı', 3200, 2.8, 4.2, 1.0]] },
+    sponge: { name: 'Ovma', kind: 'wipe', lv: [['Köhnə süngər', 0, 1, 1.6, 0.55], ['Mikrofibra əlcək', 320, 1.7, 1.6, 0.62], ['Fırlanan fırça', 2500, 2.8, 1.8, 0.72]] },
+    dry: { name: 'Qurutma', kind: 'wipe', lv: [['Köhnə dəsmal', 0, 1, 1.6, 0.6], ['Mikrofibra dəsmal', 380, 1.7, 1.6, 0.68], ['Hava üfürücü', 2300, 2.8, 2.6, 0.85]] },
+    wax: { name: 'Mum', kind: 'wipe', opt: true, lv: [['Mum dəsti', 900, 1, 1.6, 0.6], ['Cila maşını', 4200, 2.2, 1.7, 0.7]], desc: 'Müştərilər mum da istəyəcək: hər belə maşına +8₼, cila maşını ilə +14₼' },
+    tire: { name: 'Təkər', kind: 'spray', opt: true, lv: [['Təkər parıldadıcısı', 450, 1, 2.2, 0.41]], desc: 'Müştərilər təkər parıltısı da istəyəcək: hər belə maşına +4₼' },
     belt: { name: 'Kəmər', kind: 'none', opt: true, lv: [['Alət kəməri', 150, 1]], desc: 'Alətləri rəfə getmədən dəyişin: 1–6 düymələri və ya aşağıdakı panel' },
     boots: { name: 'Ayaqqabı', kind: 'none', lv: [['Adi ayaqqabı', 0, 1], ['İdman ayaqqabısı', 350, 1.2], ['Pro rezin çəkmə', 1800, 1.4]], desc: 'Daha sürətli yeriyirsiniz' },
     gloves: { name: 'Əlcək', kind: 'none', lv: [['Çılpaq əl', 0, 1], ['Rezin əlcək', 700, 1.15], ['Pro əlcək', 3200, 1.3]], desc: 'Bütün alətlər daha tez işləyir' }
@@ -127,4 +127,6 @@
     { k: 'buy', n: 2, rew: 60, t: n => `${n} şey alın və ya təmir edin` },
     { k: 'perfect', n: 5, rew: 100, t: n => `${n} maşını 5 ulduzla təhvil verin` }
   ];
+  /* Hər maşın növü üçün əlin çatdığı səth hissələri (furqonun damı kimi yerlər sayılmır) */
+  D.REACH = ["/v/77SGs/P//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////v98ewoo=", "v7D/+VnQ//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8L+5+fBf0=", "/ff//1/3/f//////////////////////////////////////////////////////////////////////////////////////////////////+////zsAAPj//78AAID///8LAAD4//+/AACA////CwAA+P//vwAAgP///wsAAPj//78DAID//////7////////////////////////////////////////////////////////////////////////////////////////////////////9////vdd8=", "/////////v//////////////////////////////////////////////////////////////////////////////////////92/v/f//AQAAAAD8PwAAAADA/wEAAAAA/D8AAAAAwP8BAAAAAPw/AAAAAMD/AwAAAAD8HwAAAADA/wMAAAAA/B8AAAAAwP////be/////////////////////////////////////////////////////////////////////////////////////////////////+8=", "t5rlfwTQ/f///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////3+rWf5HAN0="];
 })(typeof window !== 'undefined' ? window : globalThis);
