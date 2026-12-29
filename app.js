@@ -384,6 +384,20 @@ function cover(id) {
       <path d="M200 140L262 64A98 98 0 0 1 294 112z" fill="#e8402c" opacity=".6"/><path d="M200 140L138 216A98 98 0 0 1 106 168z" fill="#1487c4" opacity=".6"/>
       <g transform="translate(207 150) rotate(56) scale(.86)"><path d="${P}" fill="${I}" opacity=".4"/></g><g transform="translate(200 140) rotate(56) scale(.86)"><path d="${P}" fill="url(#${u})" stroke="${I}" stroke-width="6" stroke-linejoin="round"/><path d="M-17-108h34v16h-34z" fill="#ffd23f" stroke="${I}" stroke-width="5"/><path d="M-34 6h68v58h-68z" fill="#fff4dc"/><path d="M-34 10h68v7h-68zM-34 53h68v7h-68z" fill="#e8402c"/><path d="M0 22l13 13L0 48-13 35z" fill="#e8402c"/><path d="M-24-6V86" stroke="#c9ffe2" stroke-width="6" stroke-linecap="round" opacity=".8"/></g></svg>`;
   }
+  if (id === 'moyka') {
+    /* Moyka: köpüklü maşın, su şırnağı və neon "MOYKA" lövhəsi */
+    const I = '#10182a', bub = [[96, 128, 18], [130, 112, 24], [172, 104, 20], [214, 108, 26], [254, 116, 19], [288, 132, 16], [118, 150, 14], [300, 156, 13], [196, 92, 15]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+    const drops = [...Array(14)].map((_, i) => `<path d="M${330 + (i % 3) * 9} ${40 + i * 9}q-${18 + i * 4} ${8 + i} -${40 + i * 7} ${30 + i * 2}"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc8ff"/><stop offset="1" stop-color="#1f6fb5"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <rect x="40" y="24" width="320" height="16" rx="4" fill="#e9ecef" opacity=".85"/><path d="M52 40V214M348 40V214" stroke="#e9ecef" stroke-width="10" opacity=".85"/>
+      <rect x="128" y="0" width="144" height="26" rx="6" fill="${I}"/><text x="200" y="20" font-size="20" font-weight="900" text-anchor="middle" fill="#38e1ff" font-family="Rubik,Arial,sans-serif" letter-spacing="3">MOYKA</text>
+      <path d="M0 214h400v61H0z" fill="#3c3e42"/><path d="M0 246h60M100 246h60M200 246h60M300 246h60" stroke="#f4f1e6" stroke-width="5"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M70 208V170Q72 150 96 146L136 140 168 110Q178 102 196 102H262Q282 102 292 116L314 142Q340 146 342 170V208z" fill="#e8402c"/><path d="M180 116h38v26h-50zM230 116h34q12 0 18 10l10 16h-62z" fill="#b8e6ff"/></g>
+      <g stroke="${I}" stroke-width="5"><circle cx="122" cy="208" r="22" fill="#2a2d34"/><circle cx="292" cy="208" r="22" fill="#2a2d34"/></g><circle cx="122" cy="208" r="8" fill="#c9ced4"/><circle cx="292" cy="208" r="8" fill="#c9ced4"/>
+      <g fill="#fff" stroke="#cfe9ff" stroke-width="3">${bub}</g><g fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" opacity=".9">${drops}</g>
+      <g transform="translate(352 34) rotate(28)" stroke="${I}" stroke-width="4"><rect x="-8" y="-6" width="16" height="44" rx="4" fill="#f2c230"/><rect x="-5" y="-26" width="10" height="22" fill="#2a2d34"/></g>
+      <path d="M60 120l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffcf4a" stroke="${I}" stroke-width="3"/></svg>`;
+  }
   if (id === 'krab') {
     /* Dəniz dibində koloniyasının qarşısında qısqaclarını qaldıran krab */
     const I = '#04202b', leg = s => [[52, 196, 74, 236], [60, 208, 92, 246], [66, 218, 108, 254]].map(p => `<path d="M${200 + s * 40} ${p[1] - 6}Q${200 + s * (p[2] + 14)} ${p[1] - 16} ${200 + s * p[2]} ${p[3]}"/>`).join('');
@@ -498,7 +512,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -876,7 +890,7 @@ function setAvatar(file) {
   img.onerror = () => toast('Şəkil oxunmadı');
   img.src = url;
 }
-function syncNames() { if (prof) ['guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'adi-name', 'gece-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
+function syncNames() { if (prof) ['moyka-name', 'guve-name', 'futbol-name', 'himalay-name', 'krab-name', 'butulka-name', 'mafia-name', 'tennis-name', 'dino-name', 'patrul-name', 'kelle-name', 'adi-name', 'gece-name', 'sahmatName', 'sashkiName', 'nerd-name', 'dom.name', 'b8name', 'kart-name', 'okey-name', 'poker-name', 'xo-name', 'loto-name', 'ludo-name', 'qutu-name', 'dord-name', 'ucbucaq-name', 'reqem-name', 'sudoku-name', 'zer-name', 'koz-name', 'toplan-name'].forEach(k => { try { localStorage.setItem(k, prof.nick); } catch (e) {} }); }
 
 async function loadProfile(u) {
   const d = await db.doc('users/' + u.uid).get();
@@ -916,6 +930,8 @@ const SAVES = {
   'patrul-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   'gece-1': { json: true, merge: (a, b) => { const best = { ...(a.best || {}) }; Object.entries(b.best || {}).forEach(([k, v]) => { best[k] = best[k] ? Math.min(best[k], v) : v; }); return { done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y), best, won: Math.max(a.won | 0, b.won | 0) }; } },
   'krab-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
+  /* Moyka: ən çox oynanılmış (saniyə ilə) biznes bütöv qalır */
+  'moyka-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=42"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Moyka Simulyasiyası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun səhnəsi"></canvas>
+<div id="lbl" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="top">
+    <div id="biz"><b id="site"></b><span id="stars" aria-label="Ulduz"></span></div>
+    <div id="money" role="status"><b id="mv">0</b><span>₼</span></div>
+    <div id="stock" title="Şampun"></div>
+  </div>
+  <button id="dayb" aria-label="İş günü"><span id="dayT"></span><i><u id="dayF"></u></i></button>
+  <div id="nav"><button id="bShop"></button><button id="bTask"></button><button id="bMenu"></button></div>
+  <button id="act" aria-label="Yu"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="trk"/><circle cx="50" cy="50" r="46" id="actR" class="rng"/></svg><span id="actI"></span><b id="actT"></b></button>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="pops" aria-hidden="true"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<section id="pan" hidden><header><div id="tabs" role="tablist"></div><button id="pX" aria-label="Bağla">✕</button></header><div id="pTop"></div><div id="pBody"></div></section>
+<div class="ov" id="dlg" hidden><div class="card" id="dBody"></div></div>
+<div class="ov" id="menu" hidden><div class="card">
+  <h1>Moyka<br><small>simulyasiyası</small></h1>
+  <p class="lead" id="lead"></p>
+  <button id="go" class="pri"></button>
+  <div id="roomBox" hidden><p>Otaq kodu <b id="codeBig"></b></p><ol id="seats"></ol><div class="row"><button id="copyL">Linki kopyala</button><button id="rLeave">Otaqdan çıx</button></div></div>
+  <div id="setup">
+    <h2>Dostlarla, 4 nəfərədək</h2>
+    <label class="fld"><span>Adınız</span><input id="nm" maxlength="14" placeholder="Məsələn, Elvin" autocomplete="nickname"></label>
+    <button id="bNew">Dostları öz moykama çağır</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="Otaq kodu" autocapitalize="characters" autocomplete="off" aria-label="Otaq kodu"><button id="bJoin">Qoşul</button></div>
+  </div>
+  <p id="stat" role="status"></p>
+  <div class="row sm"><button id="snd"></button><button id="qual"></button><button id="help">Necə oynanılır</button></div>
+</div></div>
+<div id="load"><b>Moyka</b><span>Həyət hazırlanır…</span></div>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden)l.lastElementChild.textContent='Oyun açılmadı. Brauzerdə WebGL (3D qrafika) aktiv olmalıdır. Səhifəni yeniləyin və ya başqa brauzerdə açın.'})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="scene.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+</body>
+</html>
