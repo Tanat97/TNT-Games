@@ -1,6 +1,6 @@
 # TNT Games
 
-Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker, Gizlən qaç, Türmədən Qaçış, Himalaya dırmanış, Krab Koloniyası, Butulka, Mafiya, Stolüstü tennis, Dino Laboratoriyası, Yol Patrulu, Kəllə Topu, Adi Adam, Muzeydə gecə və Moyka.
+Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker, Gizlən qaç, Türmədən Qaçış, Himalaya dırmanış, Krab Koloniyası, Butulka, Mafiya, Stolüstü tennis, Dino Laboratoriyası, Yol Patrulu, Kəllə Topu, Adi Adam, Muzeydə gecə, Moyka və Bakı Yarışı.
 
 **Oyna:** https://tanat97.github.io/TNT-Games/
 
@@ -57,3 +57,10 @@ Birinci şəxsdən 3D moyka simulyatoru, 1–4 oyunçu (bot yoxdur). Bütün rə
 - Oflayn: avtomat tunel və digər şöbələr oyunçu yoxkən 8 saatadək yarım sürətlə qazandırır.
 - Onlayn: otağı quran biznesin sahibidir və hesablayır (`moyka/net.js`, PeerJS). Alətlərin zərbələri hamıya ötürülür, maşının səthi hər 4 saniyədə yenilənir.
 - Yaddaş: `moyka-2` (`app.js` SAVES). Köhnə versiyanın yaddaşı `moyka-1` idi.
+
+## Bakı Yarışı (yaris/)
+
+3D küçə yarışı, 1 oyunçu: 5 bota qarşı və ya vaxta qarşı, 3 dövrə. Məntiq `yaris/sim.js`-dədir (DOM-suz: fizika, rəqiblər, dövrə və sıra), qrafika və interfeys `yaris/game.js`-də (three.js 0.170, import map ilə).
+- Trek: 2,7 km, Bulvar, Qala divarları arasındakı döngələr, Alov qüllələri. Modellər, teksturlar, 360° panorama və tüstü sprite-ları Blender 5.3-də skriptlə hazırlanıb (`assets/`), trekin nöqtələri `assets/track.json`-dadır.
+- İdarə: klaviatura və ya toxunma düymələri (avto-qaz), driftlə nitro yığılır. Telefonda yalnız yatay ekranda oynanılır.
+- Yaddaş: `yaris-1` (`app.js` SAVES): ayarlar, rejimlər üzrə rekord dövrə, qələbələr.

@@ -384,6 +384,19 @@ function cover(id) {
       <path d="M200 140L262 64A98 98 0 0 1 294 112z" fill="#e8402c" opacity=".6"/><path d="M200 140L138 216A98 98 0 0 1 106 168z" fill="#1487c4" opacity=".6"/>
       <g transform="translate(207 150) rotate(56) scale(.86)"><path d="${P}" fill="${I}" opacity=".4"/></g><g transform="translate(200 140) rotate(56) scale(.86)"><path d="${P}" fill="url(#${u})" stroke="${I}" stroke-width="6" stroke-linejoin="round"/><path d="M-17-108h34v16h-34z" fill="#ffd23f" stroke="${I}" stroke-width="5"/><path d="M-34 6h68v58h-68z" fill="#fff4dc"/><path d="M-34 10h68v7h-68zM-34 53h68v7h-68z" fill="#e8402c"/><path d="M0 22l13 13L0 48-13 35z" fill="#e8402c"/><path d="M-24-6V86" stroke="#c9ffe2" stroke-width="6" stroke-linecap="round" opacity=".8"/></g></svg>`;
   }
+  if (id === 'yaris') {
+    /* Bakı Yarışı: qürub, üç alov qülləsi, dəniz və Bulvarda qaçan qırmızı maşın */
+    const I = '#1a1020', fl = (x, h, w, c) => `<path d="M${x} 214C${x - w} ${214 - h * .45} ${x - w * .7} ${214 - h * .8} ${x + w * .25} ${214 - h}C${x + w * .2} ${214 - h * .7} ${x + w} ${214 - h * .45} ${x + w * .7} 214z" fill="${c}" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3a6b"/><stop offset=".55" stop-color="#d9786a"/><stop offset="1" stop-color="#ffc27a"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <circle cx="318" cy="150" r="30" fill="#ffe2a0" opacity=".9"/><path d="M0 190h400v30H0z" fill="#2c4a63"/><path d="M0 196h400M0 206h400" stroke="#ffd59a" stroke-width="2" opacity=".35"/>
+      <path d="M40 214h18v-60h14v60h26v-84h20v84h18v-40h22v40" fill="#5a3f55" opacity=".7"/>
+      ${fl(150, 140, 26, '#ff7a1a')}${fl(196, 120, 22, '#ff9a2a')}${fl(236, 104, 19, '#ffb43a')}
+      <path d="M0 214h400v61H0z" fill="#33323a"/><path d="M0 214h400" stroke="#f4f1e6" stroke-width="4"/><path d="M0 222h400" stroke="#c8202a" stroke-width="6" stroke-dasharray="22 22"/>
+      <path d="M150 275L196 230M250 275L204 230" stroke="#f4f1e6" stroke-width="5" opacity=".7"/>
+      <g stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M148 262v-22q2-14 18-17l12-14q6-6 16-6h12q10 0 16 6l12 14q16 3 18 17v22z" fill="#d71920"/><path d="M180 212h40l9 13h-58z" fill="#2a3a52"/><path d="M140 222h120v8H140z" fill="#16181b"/></g>
+      <path d="M192 206v56M208 206v56" stroke="#f4f4f0" stroke-width="6"/><g fill="#ff2a2a"><rect x="156" y="240" width="22" height="7" rx="2"/><rect x="222" y="240" width="22" height="7" rx="2"/></g>
+      <g stroke="${I}" stroke-width="5"><rect x="152" y="256" width="22" height="16" rx="4" fill="#141414"/><rect x="226" y="256" width="22" height="16" rx="4" fill="#141414"/></g></svg>`;
+  }
   if (id === 'moyka') {
     /* Moyka: köpüklü maşın, su şırnağı və neon "MOYKA" lövhəsi */
     const I = '#10182a', bub = [[96, 128, 18], [130, 112, 24], [172, 104, 20], [214, 108, 26], [254, 116, 19], [288, 132, 16], [118, 150, 14], [300, 156, 13], [196, 92, 15]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
@@ -512,7 +525,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['yaris', 'moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -693,7 +706,7 @@ async function searchPeople() {
 
 /* ---------- player ---------- */
 /* Üfüqi telefon ekranına sığmayan oyunlar: telefonu çevirməyi xahiş edirik */
-const SIDEWAYS = ['eseb', 'koz'];   // enli səhnəli oyunlar: şaquli telefonda çox kiçik görünür
+const SIDEWAYS = ['eseb', 'koz', 'yaris'];   // enli səhnəli oyunlar: şaquli telefonda çox kiçik görünür
 function openPlayer(id, suffix) {
   room = null;
   pullSaves(); TNT_track(id); startSession(id, suffix);
@@ -933,6 +946,8 @@ const SAVES = {
   /* Moyka: ən çox oynanılmış (saniyə ilə) biznes bütöv qalır */
   'moyka-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   'moyka-2': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
+  /* Bakı Yarışı: ayarlar ən çox oynanılandan, rekord dövrələr ən kiçik, qələbələr ən çox */
+  'yaris-1': { json: true, merge: (a, b) => { const best = { ...(b.best || {}) }; Object.entries(a.best || {}).forEach(([k, v]) => { best[k] = best[k] ? Math.min(best[k], v) : v; }); return Object.assign({}, (+a.n || 0) >= (+b.n || 0) ? a : b, { best, wins: Math.max(a.wins | 0, b.wins | 0), n: Math.max(a.n | 0, b.n | 0) }); } },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
 };

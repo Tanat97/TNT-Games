@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=44"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Bakı Yarışı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="cv" aria-label="Yarış səhnəsi"></canvas>
+<div id="hud" hidden>
+  <div id="tl">
+    <div class="box" id="posBox"><small>Sıra</small><b><span id="posV">1</span><i>/<span id="posN">6</span></i></b></div>
+    <div class="box"><small>Dövrə</small><b><span id="lapV">1</span><i>/<span id="lapsN">3</span></i></b></div>
+    <div class="box tm"><small>Vaxt</small><b id="lapT">0:00.00</b><small>Ən yaxşı <span id="bestT">–</span></small></div>
+  </div>
+  <ol id="board"></ol>
+  <div id="tr"><button id="bCam" aria-label="Kameranı dəyiş">🎥</button><button id="bPause" aria-label="Fasilə">⏸</button></div>
+  <canvas id="mini" aria-label="Trekin xəritəsi"></canvas>
+  <div id="speed"><b id="spd">0</b><small>km/s</small><div id="nbar"><i id="nit"></i></div></div>
+  <p id="msg" role="status"></p>
+  <div id="pad">
+    <div class="lft"><button data-t="l" aria-label="Sola">◀</button><button data-t="r" aria-label="Sağa">▶</button></div>
+    <div class="rgt"><button data-t="nitro" id="nitroB" aria-label="Nitro">N₂O</button><button data-t="brake" class="br" aria-label="Əyləc">ƏYLƏC</button><button data-t="gas" class="gs" aria-label="Qaz">QAZ</button></div>
+  </div>
+</div>
+<div class="ov" id="menu" hidden><div class="card">
+  <h1>Bakı<small>yarışı</small></h1>
+  <p class="lead">Bulvar boyunca, Qala divarlarının arasından, Alov qüllələrinin işığında 3 dövrə.</p>
+  <div class="seg" id="modeSel"><button data-v="race">Yarış · 6 maşın</button><button data-v="tt">Vaxta qarşı</button></div>
+  <div class="seg" id="diffRow"><span>Rəqiblər</span><div id="diffSel"><button data-v="0">Asan</button><button data-v="1">Orta</button><button data-v="2">Çətin</button></div></div>
+  <div class="cols"><span>Maşının rəngi</span><div id="colSel"></div></div>
+  <button id="go" class="pri">Yarışa başla</button>
+  <p id="rec"></p>
+  <div class="row sm"><button id="snd"></button><button id="qual"></button><button id="autoG"></button><button id="help">Necə oynanılır</button></div>
+  <div id="how" hidden>
+    <p><b>Məqsəd.</b> 3 dövrəni hamıdan tez bitir. Döngələrdən əvvəl əyləc ver, səddlərə dəymə: zərbə sürəti alır.</p>
+    <p><b>Nitro.</b> Driftdə (bərk döngədə yana sürüşəndə) zolaq dolur. Düz yolda N₂O düyməsini basıb saxla.</p>
+    <p class="tc">Solda ◀ ▶ ilə dön, sağda QAZ və ƏYLƏC. Avto-qaz açıqdırsa, maşın özü qaz verir, sən yalnız əyləc verirsən.</p>
+    <p class="kb"><kbd>↑</kbd><kbd>W</kbd> qaz <kbd>↓</kbd><kbd>S</kbd> əyləc <kbd>←</kbd><kbd>→</kbd> dön <kbd>Shift</kbd> nitro <kbd>Space</kbd> əl əyləci <kbd>C</kbd> kamera <kbd>R</kbd> trekə qayıt <kbd>Esc</kbd> fasilə</p>
+  </div>
+</div></div>
+<div class="ov" id="pause" hidden><div class="card sm">
+  <h2>Fasilə</h2>
+  <button id="pGo" class="pri">Davam et</button>
+  <div class="row"><button id="pRe">Yenidən başla</button><button id="pMenu">Menyu</button></div>
+</div></div>
+<div class="ov" id="res" hidden><div class="card">
+  <h2 id="resT"></h2>
+  <table><thead><tr><th>#</th><th>Sürücü</th><th>Vaxt</th><th>Ən yaxşı dövrə</th></tr></thead><tbody id="resRows"></tbody></table>
+  <p id="resNote"></p>
+  <button id="again" class="pri">Yenidən yarış</button>
+  <button id="toMenu">Menyu</button>
+</div></div>
+<div id="rot" role="alert"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/><path d="M20 9a8 8 0 0 1 0 6M22 7a11 11 0 0 1 0 10"/></svg><b>Telefonu yan çevirin</b><span>Bakı Yarışı yalnız yatay ekranda oynanılır.</span></div>
+<div id="load"><b>Bakı Yarışı</b><div><i id="ldB"></i></div><span id="ldT">Trek yüklənir…</span></div>
+<script type="module" src="game.js?v=1"></script>
+</body>
+</html>
