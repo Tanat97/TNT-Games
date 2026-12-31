@@ -384,6 +384,27 @@ function cover(id) {
       <path d="M200 140L262 64A98 98 0 0 1 294 112z" fill="#e8402c" opacity=".6"/><path d="M200 140L138 216A98 98 0 0 1 106 168z" fill="#1487c4" opacity=".6"/>
       <g transform="translate(207 150) rotate(56) scale(.86)"><path d="${P}" fill="${I}" opacity=".4"/></g><g transform="translate(200 140) rotate(56) scale(.86)"><path d="${P}" fill="url(#${u})" stroke="${I}" stroke-width="6" stroke-linejoin="round"/><path d="M-17-108h34v16h-34z" fill="#ffd23f" stroke="${I}" stroke-width="5"/><path d="M-34 6h68v58h-68z" fill="#fff4dc"/><path d="M-34 10h68v7h-68zM-34 53h68v7h-68z" fill="#e8402c"/><path d="M0 22l13 13L0 48-13 35z" fill="#e8402c"/><path d="M-24-6V86" stroke="#c9ffe2" stroke-width="6" stroke-linecap="round" opacity=".8"/></g></svg>`;
   }
+  if (id === 'peyin') {
+    /* Peyin Ferması: kənd otlağı, ləkəli inək, ulduzlu peyin yığını, milçəklər və qırmızı əl arabası */
+    const I = '#1e140a', pat = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="8" rx="34" ry="9" fill="${I}" opacity=".35"/><path d="M-32 6q-2-12 14-14 2-12 18-12t18 12q16 2 14 14z" fill="#6a4424" stroke="${I}" stroke-width="5" stroke-linejoin="round"/><path d="M-14-8q2-12 16-12" fill="none" stroke="#9a6a3a" stroke-width="4" stroke-linecap="round"/></g>`;
+    const fly = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="-5" cy="-4" rx="6" ry="3.5" fill="#fff" opacity=".8"/><ellipse cx="5" cy="-4" rx="6" ry="3.5" fill="#fff" opacity=".8"/><ellipse rx="3.5" ry="5" fill="${I}"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f2"/><stop offset="1" stop-color="#e8f4d8"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>
+      <path d="M0 120l60-52 40 30 70-70 60 56 50-40 70 64 50-24v120H0z" fill="#9ab4b8"/><path d="M140 52l30-24 22 22-18 4-12-6-10 10z M268 64l22-16 18 16-14 2z" fill="#fff"/>
+      <path d="M0 150q100-40 200-14t200-10v149H0z" fill="#6fae3c"/><path d="M0 190q120-24 220-6t180-4v95H0z" fill="#5a9a2e"/>
+      <g stroke="${I}" stroke-width="5" stroke-linecap="round"><path d="M14 132v58M64 128v58M114 128v58M164 132v58"/><path d="M8 146h162M8 170h162" stroke="#a37a4a" stroke-width="8"/></g>
+      <g transform="translate(-30 -26) scale(.92)" stroke="${I}" stroke-width="5" stroke-linejoin="round">
+        <path d="M238 104q4-26 44-26h58q30 0 34 26l4 46q0 12-12 12H244q-12 0-12-12z" fill="#fbf7ee"/>
+        <path d="M262 92q16-8 24 8-10 14-26 4z M314 84q22-4 28 12-12 18-30 6z M248 132q16-6 22 10-14 12-24 2z M336 128q14-4 20 8-6 12-20 4z" fill="${I}" stroke="none"/>
+        <path d="M244 158v52M268 160v52M330 160v52M354 158v52" stroke="${I}" stroke-width="13" stroke-linecap="round"/><path d="M244 158v46M268 160v46M330 160v46M354 158v46" stroke="#fbf7ee" stroke-width="7" stroke-linecap="round"/>
+        <path d="M374 98q28-6 30 18l-2 34q-2 12-14 12h-14q-12 0-12-12z" fill="#fbf7ee"/><ellipse cx="392" cy="152" rx="18" ry="13" fill="#f0a6a2"/><circle cx="386" cy="150" r="2.5" fill="${I}"/><circle cx="398" cy="150" r="2.5" fill="${I}"/><circle cx="380" cy="118" r="4" fill="${I}" stroke="none"/>
+        <path d="M368 94l-8-14M398 92l8-14" stroke="#e8dcc0" stroke-width="7" stroke-linecap="round"/><path d="M238 108q-16 10-12 40" fill="none" stroke-width="4"/><ellipse cx="306" cy="168" rx="14" ry="9" fill="#f0a6a2"/>
+      </g>
+      ${pat(150, 178, 1.15)}${pat(215, 192, 0.85)}${pat(96, 196, 0.75)}
+      <g font-family="Rubik,Arial,sans-serif" font-weight="900" font-size="24" fill="#ffcf2a" stroke="${I}" stroke-width="4" paint-order="stroke"><text x="114" y="148">★★★</text></g>
+      ${fly(132, 128, 20)}${fly(178, 140, -15)}${fly(226, 166, 10)}
+      <g transform="translate(-170 -40)" stroke="${I}" stroke-width="5" stroke-linejoin="round"><path d="M210 236l70-4-8 30h-52z" fill="#c8402a"/><path d="M214 234q34-22 62-2" fill="#7a5030"/><circle cx="276" cy="262" r="11" fill="#2a2a2a"/><path d="M212 240l-34 20" stroke-width="7" stroke-linecap="round"/></g>
+      <g transform="translate(-60 -40)" stroke="${I}" stroke-width="5" stroke-linecap="round"><path d="M174 120l-28 96" stroke="#a37a4a" stroke-width="8"/><path d="M132 210l26 10-8 24-24-10z" fill="#c8ccd2" stroke-linejoin="round"/></g></svg>`;
+  }
   if (id === 'yaris') {
     /* Bakı Yarışı: qürub, üç alov qülləsi, dəniz və Bulvarda qaçan qırmızı maşın */
     const I = '#1a1020', fl = (x, h, w, c) => `<path d="M${x} 214C${x - w} ${214 - h * .45} ${x - w * .7} ${214 - h * .8} ${x + w * .25} ${214 - h}C${x + w * .2} ${214 - h * .7} ${x + w} ${214 - h * .45} ${x + w * .7} 214z" fill="${c}" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`;
@@ -525,7 +546,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['yaris', 'moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['peyin', 'yaris', 'moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {
@@ -947,6 +968,7 @@ const SAVES = {
   'moyka-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   'moyka-2': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   /* Bakı Yarışı: ayarlar ən çox oynanılandan, rekord dövrələr ən kiçik, qələbələr ən çox */
+  'peyin-1': { json: true, merge: (a, b) => (+a.n || 0) >= (+b.n || 0) ? a : b },
   'yaris-1': { json: true, merge: (a, b) => { const best = { ...(b.best || {}) }; Object.entries(a.best || {}).forEach(([k, v]) => { best[k] = best[k] ? Math.min(best[k], v) : v; }); return Object.assign({}, (+a.n || 0) >= (+b.n || 0) ? a : b, { best, wins: Math.max(a.wins | 0, b.wins | 0), n: Math.max(a.n | 0, b.n | 0) }); } },
   eseb30: { json: true, merge: (a, b) => ({ max: Math.max(a.max | 0, b.max | 0), max2: Math.max(a.max2 | 0, b.max2 | 0), deaths: Math.max(a.deaths | 0, b.deaths | 0),
     done: [...new Set([...(a.done || []), ...(b.done || [])])].sort((x, y) => x - y) }) }
