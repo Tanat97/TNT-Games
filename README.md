@@ -1,6 +1,6 @@
 # TNT Games
 
-Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker, Gizlən qaç, Türmədən Qaçış, Himalaya dırmanış, Krab Koloniyası, Butulka, Mafiya, Stolüstü tennis, Dino Laboratoriyası, Yol Patrulu, Kəllə Topu, Adi Adam, Muzeydə gecə, Moyka və Bakı Yarışı.
+Dostlarla brauzerdə oyun platforması: Şahmat, Şaşki, Nərd, Domino Telefon 3D, 8 Ball Bilyard, Rus Bilyardı, Snuker, Son Kart, Okey, Solitaire Classic, Poker, X/0, Loto, Ludo, Qutunu Bağla, Dördlük, Üçbucaq Zənciri, Rəqəm Yolu, Sudoku, Zər, Əsəb, Mini Futbol, Durna Yuvası, Köz Karvanı, Toplan və Məstan, Xaker, Gizlən qaç, Türmədən Qaçış, Himalaya dırmanış, Krab Koloniyası, Butulka, Mafiya, Stolüstü tennis, Dino Laboratoriyası, Yol Patrulu, Kəllə Topu, Adi Adam, Muzeydə gecə, Moyka, Bakı Yarışı və OILROT: Abşeron.
 
 **Oyna:** https://tanat97.github.io/TNT-Games/
 
@@ -30,7 +30,7 @@ Oyun platformada açıq və tab görünən olduqca vaxt sayılır (hər dəqiqə
 | `tnt.js` | Oyunlarla platforma arasında körpü (nəticə və otaq xəbərləri) |
 | `firebase-config.js` | Firebase layihəsinin veb açarı (gizli deyil) |
 | `firestore.rules` | Verilənlər bazasının təhlükəsizlik qaydaları (Firebase konsolunda dərc olunub) |
-| `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/`, `eseb/`, `futbol/`, `durna/`, `koz/`, `toplan/`, `xaker/`, `guve/`, `qacis/`, `himalay/`, `krab/`, `butulka/`, `mafia/`, `tennis/`, `dino/`, `patrul/`, `kelle/`, `adi/`, `gece/`, `moyka/` | Oyunlar |
+| `sahmat/`, `sashki/`, `nerd/`, `domino/`, `bilyard/`, `rus/`, `snuker/`, `kart/`, `okey/`, `solitaire/`, `poker/`, `xo/`, `loto/`, `ludo/`, `qutu/`, `dord/`, `ucbucaq/`, `reqem/`, `sudoku/`, `zer/`, `eseb/`, `futbol/`, `durna/`, `koz/`, `toplan/`, `xaker/`, `guve/`, `qacis/`, `himalay/`, `krab/`, `butulka/`, `mafia/`, `tennis/`, `dino/`, `patrul/`, `kelle/`, `adi/`, `gece/`, `moyka/`, `oilrot/` | Oyunlar |
 
 Yeni oyun əlavə etmək üçün: oyunu ayrıca qovluğa qoyun, sonuna `<script src="../tnt.js"></script>` əlavə edin, oyun bitəndə `TNT.report('id', {result, mode, level})`, onlayn otaq yarananda `TNT.room('#KOD')` çağırın, sonra `tnt.js`-dəki `GAMES` siyahısına və `app.js`-dəki `cover()` funksiyasına əlavə edin.
 
@@ -64,3 +64,12 @@ Birinci şəxsdən 3D moyka simulyatoru, 1–4 oyunçu (bot yoxdur). Bütün rə
 - Trek: 2,7 km, Bulvar, Qala divarları arasındakı döngələr, Alov qüllələri. Modellər, teksturlar, 360° panorama və tüstü sprite-ları Blender 5.3-də skriptlə hazırlanıb (`assets/`), trekin nöqtələri `assets/track.json`-dadır.
 - İdarə: klaviatura və ya toxunma düymələri (avto-qaz), driftlə nitro yığılır. Telefonda yalnız yatay ekranda oynanılır.
 - Yaddaş: `yaris-1` (`app.js` SAVES): ayarlar, rejimlər üzrə rekord dövrə, qələbələr.
+
+## OILROT: Abşeron (oilrot/)
+
+Birinci şəxsdən 3D co-op zombi atıcısı, 1–4 oyunçu, boş yerləri botlar doldurur. Kompüter üçündür (klaviatura və siçan). Eyni oyunun Steam üçün Windows versiyası ayrıca yığılır; bu qovluq onun sayt nüsxəsidir.
+- Onlayn: otağı quran oyunu hesablayır (`js/sim.js`), qalanlar ona qoşulur. Sayt körpüsü `js/webbridge.js`: PeerJS adı `tnt-oilrot-v1-<kod>`, ona görə səsli söhbət və Firebase ehtiyat yolu platformadan özü qoşulur. Dəvət linki `?otaq=KOD`.
+- Səsli söhbət: saytın səs zolağı, oyunun içində V mikrofonu açır və bağlayır. Mikrofon yalnız açılanda istənir, söhbət yazılmır.
+- Mikrofonsuz əlaqə: Z nişan alınan yerə işarə qoyur (zombiyə, əşyaya və ya yerə), B hazır sözlər siyahısını açır (1–8). Sözlər `assets/vo/` qovluğundadır: eSpeak NG ilə Azərbaycan dilində sintez olunub, radio filtrindən keçirilib, hər qəhrəmanın öz səsi var.
+- Qrafika: Blender modelləri, insanlar Microsoft Rocketbox (MIT), silahlar Poly Haven (CC0) və CC BY 4.0 müəllifləri. Tam siyahı `oilrot/CREDITS.md` faylında və oyunun menyusundadır.
+- three.js 0.170 CDN-dən yüklənir.

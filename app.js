@@ -125,6 +125,7 @@ const errText = e => ({
 let uid0 = 0;
 function cover(id) {
   if (G[id] && G[id].img) return `<img class="cimg" src="${esc(G[id].img)}" alt="">`;
+  if (id === 'oilrot') return '<img class="cimg" src="oilrot/cover.jpg?v=1" alt="">';   // OILROT: oyunun öz kadrı (neft mədəni, gecə, alov)
   const u = 'c' + (uid0++), W = 400, H = 275;
   if (id === 'sahmat') {
     let sq = ''; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2) sq += `<rect x="${c * 50}" y="${r * 34.4}" width="50" height="34.4"/>`;
@@ -546,7 +547,7 @@ const CATS = {
   cue: ['Bilyard', ['bilyard', 'rus', 'snuker']],
   dice: ['Zər', ['zer', 'qutu', 'nerd', 'ludo']],
   puzzle: ['Tapmaca', ['qacis', 'durna', 'sudoku', 'reqem', 'solitaire']],
-  arcade: ['Arkada', ['peyin', 'yaris', 'moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
+  arcade: ['Arkada', ['oilrot', 'peyin', 'yaris', 'moyka', 'gece', 'adi', 'kelle', 'patrul', 'dino', 'tennis', 'mafia', 'butulka', 'krab', 'himalay', 'qacis', 'guve', 'xaker', 'toplan', 'koz', 'futbol', 'eseb']]
 };
 let gCat = 'all';
 async function vHome(el) {

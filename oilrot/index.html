@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<script src="../tnt.js?v=48"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OILROT: Abşeron</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading" class="screen on"><div class="logo"><h1>OILROT</h1><h2>ABŞERON</h2></div><div id="loadbar"><i></i></div><div id="loadlabel"></div></div>
+<div id="menu" class="screen"></div>
+<div id="lobby" class="screen"></div>
+<div id="hud" class="screen">
+  <div id="objective"></div>
+  <div id="msgs"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hit"></div>
+  <div id="dmgind"></div>
+  <div id="prompt"></div>
+  <div id="hold"><i></i></div>
+  <div id="team"></div>
+  <div id="ammo"></div>
+</div>
+<div id="pause"><div id="pausebox"></div></div>
+<div id="end"></div>
+<div id="clicktoplay">Klikləyin · Click to play</div>
+<script src="js/webbridge.js?v=3"></script>
+<script type="module" src="js/main.js?v=3"></script>
+</body>
+</html>
